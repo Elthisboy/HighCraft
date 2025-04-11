@@ -1,0 +1,45 @@
+{
+	"schemaVersion": 1,
+	"id": "highcraft",
+	"version": "${version}",
+	"name": "HighCraft: Mental Journey",
+	"description": "This is an example description! Tell everyone what your mod is about!",
+	"authors": [
+		"By El_this_boy!",
+		" Anto_niapaz!"
+	],
+	"contact": {
+		"homepage": "https://fabricmc.net/",
+		"sources": "https://github.com/FabricMC/fabric-example-mod"
+	},
+	"license": "CC-BY-NC-SA-4.0",
+	"icon": "assets/highcraft/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.elthisboy.highcraft.HighCraft"
+		],
+		"client": [
+			"com.elthisboy.highcraft.HighCraftMentalJourneyClient"
+		],
+		"fabric-datagen": [
+			"com.elthisboy.highcraft.HighCraftMentalJourneyDataGenerator"
+		]
+	},
+	"mixins": [
+		"highcraft-mental-journey.mixins.json",
+		{
+			"config": "highcraft-mental-journey.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.16.13",
+		"minecraft": "~1.21.1",
+		"java": ">=21",
+		"fabric-api": "*"
+	},
+	"suggests": {
+		"another-mod": "*"
+	}
+}
