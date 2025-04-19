@@ -2,10 +2,7 @@ package com.elthisboy.highcraft.init;
 
 import com.elthisboy.highcraft.HighCraft;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
-import net.minecraft.item.BlockItem;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemGroup;
-import net.minecraft.item.Items;
+import net.minecraft.item.*;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.text.Text;
@@ -14,7 +11,16 @@ import java.util.Optional;
 
 public class ItemInit {
 
-    public static final Item EXAMPLE = register("example", new Item(new Item.Settings().maxCount(1)));
+    //mariguana------------------------------------------------------------------------
+    public static final Item CANNABIS_SEED = register("cannabis_seed",
+            new AliasedBlockItem(BlockInit.CANNABIS_CROP, new Item.Settings()));
+    public static final Item MARIJAUNA_LEAVES = register("marijuana_leaves",new Item(new Item.Settings()));
+
+    public static final Item DRIED_MARIJAUNA = register("dried_marijuana",new Item(new Item.Settings()));
+
+    public static final Item JOINT = register("joint",new Item(new Item.Settings()));
+
+    public static final Item WEED_JOINT = register("weed_joint",new Item(new Item.Settings()));
 
 
 

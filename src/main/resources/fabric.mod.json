@@ -23,7 +23,7 @@
 			"com.elthisboy.highcraft.HighCraftMentalJourneyClient"
 		],
 		"fabric-datagen": [
-			"com.elthisboy.highcraft.HighCraftMentalJourneyDataGenerator"
+			"com.elthisboy.highcraft.HighCraftDataGenerator"
 		]
 	},
 	"mixins": [

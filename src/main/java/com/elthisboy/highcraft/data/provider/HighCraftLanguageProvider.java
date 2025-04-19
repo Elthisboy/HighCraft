@@ -3,6 +3,7 @@ package com.elthisboy.highcraft.data.provider;
 import com.elthisboy.highcraft.HighCraft;
 import com.elthisboy.highcraft.init.ItemGroupInit;
 
+import com.elthisboy.highcraft.init.ItemInit;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricLanguageProvider;
 import net.minecraft.registry.RegistryWrapper;
@@ -28,6 +29,15 @@ public class HighCraftLanguageProvider extends FabricLanguageProvider {
     @Override
     public void generateTranslations(RegistryWrapper.WrapperLookup wrapperLookup, TranslationBuilder translationBuilder) {
         addText(translationBuilder, ItemGroupInit.HICRAFT_TEXT, "HighCraft: Mental Journey");
+
+        //.................................................ITEMS................................................
+
+        translationBuilder.add(ItemInit.CANNABIS_SEED, "Cannabis Seed");
+        translationBuilder.add(ItemInit.MARIJAUNA_LEAVES, "Marijuana Leaves");
+        translationBuilder.add(ItemInit.DRIED_MARIJAUNA, "Dried Marijuana");
+        translationBuilder.add(ItemInit.JOINT, "Joint");
+        translationBuilder.add(ItemInit.WEED_JOINT, "Weed Joint");
+
 
     }
 }

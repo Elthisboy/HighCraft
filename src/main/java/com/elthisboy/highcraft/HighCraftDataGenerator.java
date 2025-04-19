@@ -10,7 +10,6 @@ public class HighCraftDataGenerator implements DataGeneratorEntrypoint {
         pack.addProvider(HighCraftProvider::new);
         pack.addProvider(HighCraftLanguageProvider::new);
         pack.addProvider(HighCraftBlockTableProvider::new);
-        pack.addProvider(HighCraftBlockTagProvider::new);
         pack.addProvider(HighCraftRecipeProvider::new);
         pack.addProvider(HighCraftItemTagProvider::new);
         pack.addProvider(HighCraftTagProvider::new);

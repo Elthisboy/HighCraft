@@ -1,6 +1,8 @@
 package com.elthisboy.highcraft;
 
+import com.elthisboy.highcraft.init.BlockInit;
 import com.elthisboy.highcraft.init.ItemGroupInit;
+import com.elthisboy.highcraft.init.ItemInit;
 import net.fabricmc.api.ModInitializer;
 
 import net.minecraft.util.Identifier;
@@ -15,9 +17,8 @@ public class HighCraft implements ModInitializer {
 	public void onInitialize() {
 		LOGGER.info("Loading...");
 
-		// This code runs as soon as Minecraft is in a mod-load-ready state.
-		// However, some things (like resources) may still be uninitialized.
-		// Proceed with mild caution.
+		BlockInit.load();
+		ItemInit.load();
 		ItemGroupInit.load();
 
 		LOGGER.info("HighCraft: Mental Journey loaded");

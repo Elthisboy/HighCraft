@@ -15,7 +15,7 @@ public class ItemGroupInit {
     public static final Text HICRAFT_TEXT = Text.translatable("itemGroup."+ HighCraft.MOD_ID+ ".titleGroup");
     public static final ItemGroup HICRAFT_GROUP = register("hicraft_group", FabricItemGroup.builder()
             .displayName(HICRAFT_TEXT)
-            .icon(Items.LIGHT::getDefaultStack)
+            .icon(ItemInit.MARIJAUNA_LEAVES::getDefaultStack)
             .entries((displayContext, entries) -> Registries.ITEM.getIds()
                     .stream()
                     .filter(key -> key.getNamespace().equals(HighCraft.MOD_ID))
