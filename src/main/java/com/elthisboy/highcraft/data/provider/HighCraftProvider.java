@@ -22,9 +22,15 @@ public class HighCraftProvider extends FabricModelProvider {
 
         itemModelGenerator.register(ItemInit.CANNABIS_SEED, Models.GENERATED);
         itemModelGenerator.register(ItemInit.MARIJAUNA_LEAVES, Models.GENERATED);
-        itemModelGenerator.register(ItemInit.DRIED_MARIJAUNA, Models.GENERATED);
-        itemModelGenerator.register(ItemInit.JOINT, Models.GENERATED);
-        itemModelGenerator.register(ItemInit.WEED_JOINT, Models.GENERATED);
+        itemModelGenerator.register(ItemInit.DRIED_MARIJUANA, Models.GENERATED);
+
+        //coca
+
+        itemModelGenerator.register(ItemInit.COCA_SEED, Models.GENERATED);
+        itemModelGenerator.register(ItemInit.COCA_LEAVES, Models.GENERATED);
+        itemModelGenerator.register(ItemInit.COCA_PASTE, Models.GENERATED);
+        itemModelGenerator.register(ItemInit.UNREFINED_COCA, Models.GENERATED);
+        itemModelGenerator.register(ItemInit.COCA, Models.GENERATED);
 
 
     }

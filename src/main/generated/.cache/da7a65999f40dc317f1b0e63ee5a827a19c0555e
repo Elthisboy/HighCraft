@@ -1,5 +1,5 @@
-// 1.21.1	2025-04-19T16:42:24.4174209	HighCraft: Mental Journey/Recipes
+// 1.21.1	2025-04-22T23:18:21.5826654	HighCraft: Mental Journey/Recipes
 541470c1361b2a2e0a57a32b176ffe91cf208ac3 data\highcraft\recipe\dried_marijuana_from_smelting_marijuana_leaves.json
-a952d0acb44d104f0a9e37ce8c7e237a39fa910d data\highcraft\advancement\recipes\misc\joint.json
+be743d862275e79c7773f146d6d8dfb26b39cced data\highcraft\recipe\weed_joint.json
+abbe033004e35a2452b740776b4d8e9a7ddc1a17 data\highcraft\advancement\recipes\misc\weed_joint.json
 b0154d0159802c89257c9d6161b34be1641ecc3a data\highcraft\advancement\recipes\misc\dried_marijuana_from_smelting_marijuana_leaves.json
-231b51245b6ae2749362989476d7761a7ac9f4c3 data\highcraft\recipe\joint.json

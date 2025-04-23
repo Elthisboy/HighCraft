@@ -1,10 +1,22 @@
 package com.elthisboy.highcraft;
 
+import com.elthisboy.highcraft.init.ItemInit;
 import net.fabricmc.api.ClientModInitializer;
+import net.minecraft.client.item.ModelPredicateProviderRegistry;
+import net.minecraft.util.Identifier;
 
 public class HighCraftMentalJourneyClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
-		// This entrypoint is suitable for setting up client-specific logic, such as rendering.
+
+
+		// Predicate para cambiar el modelo mientras se usa
+		ModelPredicateProviderRegistry.register(
+				ItemInit.WEED_JOINT,
+                Identifier.of(HighCraft.MOD_ID, "in_use"),
+		(stack, world, entity, seed) -> {
+					return entity != null && entity.isUsingItem() && entity.getActiveItem() == stack ? 1.0F : 0.0F;
+				}
+		);
 	}
 }

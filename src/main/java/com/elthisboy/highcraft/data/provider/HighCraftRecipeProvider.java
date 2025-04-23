@@ -20,19 +20,22 @@ public class HighCraftRecipeProvider extends FabricRecipeProvider {
     @Override
     public void generate(RecipeExporter recipeExporter) {
 
-        ShapedRecipeJsonBuilder.create(RecipeCategory.MISC, ItemInit.JOINT,2)
+        ShapedRecipeJsonBuilder.create(RecipeCategory.MISC, ItemInit.WEED_JOINT,2)
                 .input('P', Items.PAPER)
+                .input('W', ItemInit.DRIED_MARIJUANA)
+                .pattern("PPP")
+                .pattern("WWW")
                 .pattern("PPP")
                 .criterion(FabricRecipeProvider.hasItem(Items.PAPER), conditionsFromItem(Items.QUARTZ))
                 .offerTo(recipeExporter);
 
         offerSmelting(recipeExporter,
-                List.of(ItemInit.MARIJAUNA_LEAVES),           // Entrada(s)
-                RecipeCategory.MISC,                   // Categoría
-                ItemInit.DRIED_MARIJAUNA,                         // Resultado
-                0.35f,                                 // Experiencia
-                200,                                   // Tiempo de cocción en ticks
-                "dried_marijuana"                              // Nombre base del archivo JSON
+                List.of(ItemInit.MARIJAUNA_LEAVES),              // Entrada(s)
+                RecipeCategory.MISC,                             // Categoría
+                ItemInit.DRIED_MARIJUANA,                        // Resultado
+                0.35f,                                           // Experiencia
+                200,                                             // Tiempo de cocción en ticks
+                "dried_marijuana"                                // Nombre base del archivo JSON
         );
         //
     }

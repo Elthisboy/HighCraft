@@ -34,9 +34,16 @@ public class HighCraftLanguageProvider extends FabricLanguageProvider {
 
         translationBuilder.add(ItemInit.CANNABIS_SEED, "Cannabis Seed");
         translationBuilder.add(ItemInit.MARIJAUNA_LEAVES, "Marijuana Leaves");
-        translationBuilder.add(ItemInit.DRIED_MARIJAUNA, "Dried Marijuana");
-        translationBuilder.add(ItemInit.JOINT, "Joint");
+        translationBuilder.add(ItemInit.DRIED_MARIJUANA, "Dried Marijuana");
         translationBuilder.add(ItemInit.WEED_JOINT, "Weed Joint");
+
+        translationBuilder.add(ItemInit.COCA_SEED, "Coca Seed");
+        translationBuilder.add(ItemInit.COCA_LEAVES, "Coca Leaves");
+        translationBuilder.add(ItemInit.COCA_PASTE, "Coca paste");
+        translationBuilder.add(ItemInit.UNREFINED_COCA, "Unrefined Coca");
+        translationBuilder.add(ItemInit.COCA, "Coca");
+
+
 
 
     }

@@ -1,6 +1,7 @@
 package com.elthisboy.highcraft.init;
 
 import com.elthisboy.highcraft.HighCraft;
+import com.elthisboy.highcraft.items.SmokableJoint;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.minecraft.item.*;
 import net.minecraft.registry.Registries;
@@ -16,11 +17,22 @@ public class ItemInit {
             new AliasedBlockItem(BlockInit.CANNABIS_CROP, new Item.Settings()));
     public static final Item MARIJAUNA_LEAVES = register("marijuana_leaves",new Item(new Item.Settings()));
 
-    public static final Item DRIED_MARIJAUNA = register("dried_marijuana",new Item(new Item.Settings()));
+    public static final Item DRIED_MARIJUANA = register("dried_marijuana",new Item(new Item.Settings()));
 
-    public static final Item JOINT = register("joint",new Item(new Item.Settings()));
+    public static final Item WEED_JOINT = register("weed_joint",new SmokableJoint(new Item.Settings()));
 
-    public static final Item WEED_JOINT = register("weed_joint",new Item(new Item.Settings()));
+
+    //coca
+    public static final Item COCA_SEED = register("coca_seed",
+            new AliasedBlockItem(BlockInit.COCA_CROP, new Item.Settings()));
+    public static final Item COCA_LEAVES = register("coca_leaves",new Item(new Item.Settings()));
+
+    public static final Item COCA_PASTE = register("coca_paste",new Item(new Item.Settings()));
+
+    public static final Item UNREFINED_COCA = register("unrefined_coca",new Item(new Item.Settings()));
+
+    public static final Item COCA = register("coca",new Item(new Item.Settings()));
+
 
 
 
