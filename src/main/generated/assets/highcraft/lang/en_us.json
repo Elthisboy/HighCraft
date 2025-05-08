@@ -1,12 +1,7 @@
 {
   "item.highcraft.cannabis_seed": "Cannabis Seed",
-  "item.highcraft.coca": "Coca",
-  "item.highcraft.coca_leaves": "Coca Leaves",
-  "item.highcraft.coca_paste": "Coca paste",
-  "item.highcraft.coca_seed": "Coca Seed",
   "item.highcraft.dried_marijuana": "Dried Marijuana",
   "item.highcraft.marijuana_leaves": "Marijuana Leaves",
-  "item.highcraft.unrefined_coca": "Unrefined Coca",
   "item.highcraft.weed_joint": "Weed Joint",
   "itemGroup.highcraft.titleGroup": "HighCraft: Mental Journey"
 }

@@ -24,16 +24,6 @@ public class BlockInit {
                     .pistonBehavior(PistonBehavior.DESTROY)
             ));
 
-    public static final Block COCA_CROP = register("coca_crop",
-            new CannabisCropBlock(AbstractBlock.Settings.create()
-                    .nonOpaque()
-                    .noCollision()
-                    .ticksRandomly()
-                    .breakInstantly()
-                    .sounds(BlockSoundGroup.CROP)
-                    .pistonBehavior(PistonBehavior.DESTROY)
-            ));
-
 
 
     public static <T extends Block> T register(String name, T block){

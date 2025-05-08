@@ -54,32 +54,5 @@ public class HighCraftBlockTableProvider extends FabricBlockLootTableProvider {
                         )
                 )
         );
-
-        addDrop(BlockInit.COCA_CROP, LootTable.builder()
-                .pool(LootPool.builder()
-                        .rolls(ConstantLootNumberProvider.create(1)) // Siempre evalúa este pool
-                        .conditionally(BlockStatePropertyLootCondition.builder(BlockInit.COCA_CROP)
-                                .properties(StatePredicate.Builder.create().exactMatch(ageProperty, 7))) // Condición: solo cuando age=7
-                        .with(ItemEntry.builder(ItemInit.COCA_LEAVES) // Hojas de té
-                                .apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0F, 4.0F))) // Entre 1 y 4 hojas
-                        )
-                )
-                .pool(LootPool.builder()
-                        .rolls(ConstantLootNumberProvider.create(1)) // Siempre evalúa este pool
-                        .conditionally(BlockStatePropertyLootCondition.builder(BlockInit.COCA_CROP)
-                                .properties(StatePredicate.Builder.create().exactMatch(ageProperty, 7))) // Condición: solo cuando age=7
-                        .with(ItemEntry.builder(ItemInit.COCA_SEED) // SEMILLAS
-                                .apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(2.0F, 4.0F))) // Entre 1 y 3 semillas
-                        )
-                )
-                .pool(LootPool.builder()
-                        .rolls(ConstantLootNumberProvider.create(1)) // Siempre evalúa este pool
-                        .conditionally(BlockStatePropertyLootCondition.builder(BlockInit.CANNABIS_CROP)
-                                .properties(StatePredicate.Builder.create().exactMatch(ageProperty, 1))) // Condición: solo cuando age=1
-                        .with(ItemEntry.builder(ItemInit.CANNABIS_SEED) // SEMILLAS
-                                .apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0F, 1.0F))) // Entre 1 y 1 semillas
-                        )
-                )
-        );
     }
 }

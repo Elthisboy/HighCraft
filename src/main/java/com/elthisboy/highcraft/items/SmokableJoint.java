@@ -34,7 +34,7 @@ public class SmokableJoint extends Item {
 
     @Override
     public UseAction getUseAction(ItemStack stack) {
-        return UseAction.TOOT_HORN; // o EAT, según prefieras
+        return UseAction.BOW; // o EAT, según prefieras
     }
 
     @Override
@@ -65,14 +65,23 @@ public class SmokableJoint extends Item {
         if (!world.isClient) {
             // Aplica un efecto, por ejemplo, regeneración por 5 segundos
             if (user instanceof PlayerEntity player) {
-                player.addStatusEffect(new StatusEffectInstance(StatusEffects.NAUSEA, 200, 3)); // 5 segundos
-                player.addStatusEffect(new StatusEffectInstance(StatusEffects.JUMP_BOOST, 300, 2)); // 5 segundos
-                player.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 400, 5)); // 5 segundos
-                player.addStatusEffect(new StatusEffectInstance(StatusEffects.HUNGER, 400, 4)); // 5 segundos
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.NAUSEA, 1000, 10)); // 50 segundos de nivel 10
+
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.JUMP_BOOST, 300, 1)); // 15 segundos
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING, 400, 1)); // 20 segundos
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 400, 5)); // 20 segundos
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.HUNGER, 800, 15)); // 40 segundos
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 400, 1)); // 20 segundos
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.MINING_FATIGUE, 400, 5)); // 20 segundos
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON, 20, 1)); // 1 segundos
+
+
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.BLINDNESS, 10, 1)); // 1 segundos
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.LEVITATION, 10, 2)); // 1 segundos
 
                 // Reproduce sonido
                 world.playSound(null, player.getBlockPos(), SoundEvents.ENTITY_GENERIC_EXTINGUISH_FIRE,
-                        SoundCategory.PLAYERS, 1.0F, 1.0F);
+                        SoundCategory.PLAYERS, 0.35F, 1.0F);
             }
         }
 

@@ -1,9 +1,4 @@
-// 1.21.1	2025-04-22T23:18:21.5806719	HighCraft: Mental Journey/Model Definitions
-3a1751ffaa0dcefffc3209b3eefbfbe1c392ef1c assets\highcraft\models\item\unrefined_coca.json
-7167ee83d0e88827c1c963ef57d900a3c7264df3 assets\highcraft\models\item\coca_leaves.json
-38f4e6029b0059ac91307d45e934b6a7671a68b6 assets\highcraft\models\item\coca.json
-b47e4e8acff36cfb390865b32aa0553661bdf4b6 assets\highcraft\models\item\cannabis_seed.json
+// 1.21.1	2025-05-07T20:15:02.4774601	HighCraft: Mental Journey/Model Definitions
 00f44a787c1e64b8073ab77d111166a1da62da59 assets\highcraft\models\item\dried_marijuana.json
-ec648b0da62240480df16cad972c81da829f9b5c assets\highcraft\models\item\coca_seed.json
+b47e4e8acff36cfb390865b32aa0553661bdf4b6 assets\highcraft\models\item\cannabis_seed.json
 ebe07510fad06d02d8561ab0b7cd429619a926c1 assets\highcraft\models\item\marijuana_leaves.json
-fa52aafaef560a7c0d81ffb958e8da6269e3f47d assets\highcraft\models\item\coca_paste.json

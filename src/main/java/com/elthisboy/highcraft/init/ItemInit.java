@@ -22,16 +22,6 @@ public class ItemInit {
     public static final Item WEED_JOINT = register("weed_joint",new SmokableJoint(new Item.Settings()));
 
 
-    //coca
-    public static final Item COCA_SEED = register("coca_seed",
-            new AliasedBlockItem(BlockInit.COCA_CROP, new Item.Settings()));
-    public static final Item COCA_LEAVES = register("coca_leaves",new Item(new Item.Settings()));
-
-    public static final Item COCA_PASTE = register("coca_paste",new Item(new Item.Settings()));
-
-    public static final Item UNREFINED_COCA = register("unrefined_coca",new Item(new Item.Settings()));
-
-    public static final Item COCA = register("coca",new Item(new Item.Settings()));
 
 
 
