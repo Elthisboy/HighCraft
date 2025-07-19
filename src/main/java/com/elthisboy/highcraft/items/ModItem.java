@@ -2,11 +2,12 @@ package com.elthisboy.highcraft.items;
 
 import com.elthisboy.highcraft.blocks.ModBlock;
 import com.elthisboy.highcraft.HighCraft;
-import com.elthisboy.highcraft.items.customs.DebugJoint;
 import com.elthisboy.highcraft.items.customs.SmokeableJoint;
 
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemNameBlockItem;
+import net.minecraft.world.item.Rarity;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -29,10 +30,16 @@ public class ModItem {
             ()-> new Item(new Item.Properties()));
 
     public static final RegistryObject<Item> WEED_JOINT = ITEMS.register("weed_joint",
-            ()-> new SmokeableJoint(new Item.Properties()));
-
-        public static final RegistryObject<Item> DEBUG_JOINT = ITEMS.register("debug_joint",
-                ()-> new DebugJoint(new Item.Properties()));
+            () -> new SmokeableJoint(new Item.Properties()
+                    .food(new FoodProperties.Builder()
+                            .nutrition(0)
+                            .alwaysEdible()  // ¡ESENCIAL para items usables!
+                            .fast()       // Permite uso rápido
+                            .build())
+                    .stacksTo(16)     // Cantidad máxima por stack
+                    .rarity(Rarity.UNCOMMON) // Opcional: cambia la rareza
+            )
+    );
 
 
 

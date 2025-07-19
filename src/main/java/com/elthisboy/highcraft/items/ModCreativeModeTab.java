@@ -19,7 +19,6 @@ public class ModCreativeModeTab {
                     .title(Component.translatable("creativetab.elthisboy.titlegroup"))
                     .displayItems((itemDisplayParameters, output) -> {
 
-                        output.accept(ModItem.DEBUG_JOINT.get()); // Ensure .get() is used
 
                         output.accept(ModItem.CANNABIS_SEED.get()); // Ensure .get() is used
                         output.accept(ModItem.MARIJAUNA_LEAVES.get()); // Ensure .get() is used
