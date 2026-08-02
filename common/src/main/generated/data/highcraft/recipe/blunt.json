@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "minecraft:bamboo"
+    },
+    "W": {
+      "item": "highcraft:dried_marijuana"
+    }
+  },
+  "pattern": [
+    "BBB",
+    "WWW",
+    "BBB"
+  ],
+  "result": {
+    "count": 2,
+    "id": "highcraft:blunt"
+  }
+}

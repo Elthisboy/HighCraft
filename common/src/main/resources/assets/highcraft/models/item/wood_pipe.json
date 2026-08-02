@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "highcraft:item/wood_pipe"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "highcraft:pipe_load": 1
+      },
+      "model": "highcraft:item/wood_pipe_loaded_normal"
+    },
+    {
+      "predicate": {
+        "highcraft:pipe_load": 2
+      },
+      "model": "highcraft:item/wood_pipe_loaded_premium"
+    },
+    {
+      "predicate": {
+        "highcraft:pipe_load": 3
+      },
+      "model": "highcraft:item/wood_pipe_loaded_primo"
+    },
+    {
+      "predicate": {
+        "highcraft:pipe_load": 4
+      },
+      "model": "highcraft:item/wood_pipe_loaded_legendary"
+    }
+  ]
+}

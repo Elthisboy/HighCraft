@@ -1,0 +1,40 @@
+{
+  "display": {
+    "icon": {
+      "id": "highcraft:dried_marijuana"
+    },
+    "title": {
+      "translate": "advancements.highcraft.dried.title"
+    },
+    "description": {
+      "translate": "advancements.highcraft.dried.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "dried": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "highcraft:dried_marijuana",
+              "highcraft:premium_dried_marijuana",
+              "highcraft:primo_dried_marijuana",
+              "highcraft:legendary_dried_marijuana"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "highcraft:first_harvest",
+  "requirements": [
+    [
+      "dried"
+    ]
+  ]
+}

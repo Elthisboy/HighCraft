@@ -1,0 +1,42 @@
+{
+  "display": {
+    "icon": {
+      "id": "highcraft:weed_joint"
+    },
+    "title": {
+      "translate": "advancements.highcraft.first_joint.title"
+    },
+    "description": {
+      "translate": "advancements.highcraft.first_joint.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "joint": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "highcraft:weed_joint",
+              "highcraft:premium_joint",
+              "highcraft:primo_joint",
+              "highcraft:legendary_joint",
+              "highcraft:blunt",
+              "highcraft:wood_pipe"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "highcraft:dried",
+  "requirements": [
+    [
+      "joint"
+    ]
+  ]
+}

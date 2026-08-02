@@ -1,0 +1,78 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "water": "highcraft:block/bong_water",
+    "particle": "highcraft:block/bong_water"
+  },
+  "elements": [
+    {
+      "from": [
+        4.4,
+        0.4,
+        4.4
+      ],
+      "to": [
+        11.6,
+        4.0,
+        11.6
+      ],
+      "shade": true,
+      "faces": {
+        "north": {
+          "texture": "#water",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#water",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#water",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#water",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#water",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#water",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

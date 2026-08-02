@@ -1,0 +1,25 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "highcraft:block/drying_rack"
+      }
+    },
+    {
+      "when": {
+        "drying_stage": "1|2|3"
+      },
+      "apply": {
+        "model": "highcraft:block/drying_rack_wet"
+      }
+    },
+    {
+      "when": {
+        "drying_stage": "4"
+      },
+      "apply": {
+        "model": "highcraft:block/drying_rack_dry"
+      }
+    }
+  ]
+}

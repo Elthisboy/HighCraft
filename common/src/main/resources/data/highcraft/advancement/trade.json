@@ -1,0 +1,42 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:emerald"
+    },
+    "title": {
+      "translate": "advancements.highcraft.trade.title"
+    },
+    "description": {
+      "translate": "advancements.highcraft.trade.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "traded": {
+      "trigger": "minecraft:villager_trade",
+      "conditions": {
+        "item": {
+          "items": [
+            "highcraft:cannabis_seed",
+            "highcraft:drying_rack",
+            "highcraft:bong",
+            "highcraft:grow_lamp",
+            "highcraft:weed_joint",
+            "highcraft:premium_joint",
+            "highcraft:primo_joint",
+            "highcraft:legendary_cannabis_brownie"
+          ]
+        }
+      }
+    }
+  },
+  "parent": "highcraft:root",
+  "requirements": [
+    [
+      "traded"
+    ]
+  ]
+}

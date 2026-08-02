@@ -1,0 +1,78 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "charge": "highcraft:block/bong_charge",
+    "particle": "highcraft:block/bong_charge"
+  },
+  "elements": [
+    {
+      "from": [
+        13.2,
+        7.5,
+        6.7
+      ],
+      "to": [
+        15.3,
+        8.5,
+        9.3
+      ],
+      "shade": true,
+      "faces": {
+        "north": {
+          "texture": "#charge",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#charge",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#charge",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#charge",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#charge",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#charge",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

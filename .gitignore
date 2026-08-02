@@ -1,0 +1,32 @@
+# Gradle
+.gradle/
+build/
+out/
+classes/
+
+# Entornos de ejecucion generados por los runs
+run/
+run-server/
+runs/
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+bin/
+
+# Sistema
+*.log
+.DS_Store
+
+# Jars listos para publicar (se regeneran con ./gradlew build)
+release/
+
+# Logs que dejan las tareas de datagen
+logs/
+*.log.gz

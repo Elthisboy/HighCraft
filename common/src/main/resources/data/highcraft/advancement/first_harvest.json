@@ -1,0 +1,40 @@
+{
+  "display": {
+    "icon": {
+      "id": "highcraft:marijuana_leaves"
+    },
+    "title": {
+      "translate": "advancements.highcraft.first_harvest.title"
+    },
+    "description": {
+      "translate": "advancements.highcraft.first_harvest.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "leaves": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "highcraft:marijuana_leaves",
+              "highcraft:premium_marijuana_leaves",
+              "highcraft:primo_marijuana_leaves",
+              "highcraft:legendary_marijuana_leaves"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "highcraft:root",
+  "requirements": [
+    [
+      "leaves"
+    ]
+  ]
+}

@@ -1,0 +1,88 @@
+plugins {
+    id 'net.neoforged.moddev'
+}
+
+neoForge {
+    version = neoforge_version
+
+    parchment {
+        minecraftVersion = parchment_minecraft
+        mappingsVersion = parchment_version
+    }
+
+    runs {
+        client {
+            client()
+            gameDirectory = file('run')
+        }
+        server {
+            server()
+            gameDirectory = file('run-server')
+        }
+    }
+
+    mods {
+        "highcraft" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+configurations {
+    commonJava {
+        canBeResolved = true
+    }
+    commonResources {
+        canBeResolved = true
+    }
+}
+
+// Mods de terceros que solo sirven para probar integraciones en desarrollo.
+// NeoForge no los descubre por estar en el classpath: tienen que estar en
+// run/mods, asi que se copian ahi antes de arrancar el juego.
+configurations {
+    testMods
+}
+
+tasks.register('installTestMods', Copy) {
+    description = 'Copia los mods opcionales (Jade) a run/mods para poder probarlos.'
+    from configurations.testMods
+    into layout.projectDirectory.dir('run/mods')
+}
+
+tasks.matching { it.name in ['runClient', 'runServer'] }.configureEach {
+    dependsOn 'installTestMods'
+}
+
+dependencies {
+    // Jade es opcional: solo se compila contra el, no se distribuye con el mod.
+    compileOnly "maven.modrinth:jade:${jade_version}+neoforge"
+    testMods "maven.modrinth:jade:${jade_version}+neoforge"
+
+    // JEI y EMI, opcionales.
+    compileOnly "mezz.jei:jei-1.21.1-common-api:${jei_version}"
+    compileOnly "mezz.jei:jei-1.21.1-neoforge-api:${jei_version}"
+    compileOnly "maven.modrinth:emi:${emi_version}+neoforge"
+
+    // En el entorno de pruebas se carga JEI, no EMI: los dos a la vez se pisan.
+    // Para probar EMI, cambia esta linea por la version de emi.
+    testMods "mezz.jei:jei-1.21.1-neoforge:${jei_version}"
+
+    compileOnly project(':common')
+    commonJava project(path: ':common', configuration: 'commonJava')
+    commonResources project(path: ':common', configuration: 'commonResources')
+}
+
+tasks.named('compileJava', JavaCompile) {
+    source(configurations.commonJava)
+}
+
+tasks.named('processResources', ProcessResources) {
+    from configurations.commonResources
+}
+
+tasks.named('sourcesJar', Jar) {
+    from(configurations.commonJava)
+    from(configurations.commonResources)
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}

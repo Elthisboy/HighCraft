@@ -1,0 +1,37 @@
+{
+  "display": {
+    "icon": {
+      "id": "highcraft:grow_lamp"
+    },
+    "title": {
+      "translate": "advancements.highcraft.grow_lamp.title"
+    },
+    "description": {
+      "translate": "advancements.highcraft.grow_lamp.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "lamp": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "highcraft:grow_lamp"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "highcraft:first_harvest",
+  "requirements": [
+    [
+      "lamp"
+    ]
+  ]
+}

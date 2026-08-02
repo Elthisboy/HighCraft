@@ -1,0 +1,174 @@
+package com.elthisboy.highcraft.registry;
+
+import com.elthisboy.highcraft.content.CannabisTier;
+import com.elthisboy.highcraft.content.item.CannabisEdibleItem;
+import com.elthisboy.highcraft.content.item.CannabisMaterialItem;
+import com.elthisboy.highcraft.content.item.CannabisSeedItem;
+import com.elthisboy.highcraft.content.item.PipeItem;
+import com.elthisboy.highcraft.content.item.SmokeableItem;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemNameBlockItem;
+import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.EnumMap;
+import java.util.Map;
+import java.util.function.Supplier;
+
+/**
+ * Todos los items del mod.
+ *
+ * <p>Las variantes por calidad se declaran en bucle sobre {@link CannabisTier}:
+ * para anadir una calidad nueva basta con anadir la constante al enum y sus
+ * texturas, modelos y recetas. El orden de declaracion es tambien el orden en el
+ * que aparecen en la pestana del creativo.
+ *
+ * <p>Ojo: {@code RegistryEntry.get()} no se puede usar durante la inicializacion
+ * de clases, solo dentro de las lambdas de creacion o ya en juego.
+ */
+public final class ModItems {
+
+    private static final Map<CannabisTier, RegistryEntry<Item>> LEAVES = new EnumMap<>(CannabisTier.class);
+    private static final Map<CannabisTier, RegistryEntry<Item>> DRIED = new EnumMap<>(CannabisTier.class);
+    private static final Map<CannabisTier, RegistryEntry<Item>> JOINTS = new EnumMap<>(CannabisTier.class);
+    private static final Map<CannabisTier, RegistryEntry<Item>> EDIBLES = new EnumMap<>(CannabisTier.class);
+    private static final Map<CannabisTier, RegistryEntry<Item>> BUTTER = new EnumMap<>(CannabisTier.class);
+    private static final Map<CannabisTier, RegistryEntry<Item>> COOKIES = new EnumMap<>(CannabisTier.class);
+
+    public static final RegistryEntry<Item> CANNABIS_SEED;
+    public static final RegistryEntry<Item> BLUNT;
+    public static final RegistryEntry<Item> WOOD_PIPE;
+    public static final RegistryEntry<Item> FILTER_TIP;
+    public static final RegistryEntry<Item> DRYING_RACK;
+    public static final RegistryEntry<Item> BONG;
+    public static final RegistryEntry<Item> GROW_LAMP;
+    public static final RegistryEntry<Item> CURING_BARREL;
+    public static final RegistryEntry<Item> ROLLING_TABLE;
+
+    /** Ticks que cuesta fumarse un blunt: es mas grueso que un porro. */
+    private static final int BLUNT_USE_TICKS = 120;
+
+    /**
+     * Tope de pila del producto acabado. 64 porros o 64 brownies en un hueco
+     * quitaba toda la presion de tener que producir, asi que va a 16.
+     */
+    private static final int PRODUCT_STACK = 16;
+
+    private static Item.Properties product() {
+        return new Item.Properties().stacksTo(PRODUCT_STACK);
+    }
+
+    static {
+        CANNABIS_SEED = register("cannabis_seed",
+                () -> new CannabisSeedItem(ModBlocks.CANNABIS_CROP.get(), new Item.Properties()));
+
+        for (CannabisTier tier : CannabisTier.values()) {
+            LEAVES.put(tier, register(tier.id("marijuana_leaves"), () -> new CannabisMaterialItem(
+                    new Item.Properties(), tier, CannabisMaterialItem.Kind.LEAVES)));
+        }
+        for (CannabisTier tier : CannabisTier.values()) {
+            DRIED.put(tier, register(tier.id("dried_marijuana"), () -> new CannabisMaterialItem(
+                    new Item.Properties(), tier, CannabisMaterialItem.Kind.DRIED)));
+        }
+        for (CannabisTier tier : CannabisTier.values()) {
+            JOINTS.put(tier, register(tier.jointId(),
+                    () -> new SmokeableItem(product(), tier, tier.jointUseTicks())));
+        }
+
+        BLUNT = register("blunt",
+                () -> new SmokeableItem(product(), CannabisTier.NORMAL, BLUNT_USE_TICKS));
+        WOOD_PIPE = register("wood_pipe", () -> new PipeItem(new Item.Properties()));
+
+        FILTER_TIP = register("filter_tip", () -> new Item(product()));
+
+        // Mantequilla: paso intermedio entre la seca y la comida.
+        for (CannabisTier tier : CannabisTier.values()) {
+            BUTTER.put(tier, register(tier.id("cannabis_butter"), () -> new CannabisMaterialItem(
+                    product(), tier, CannabisMaterialItem.Kind.BUTTER)));
+        }
+        for (CannabisTier tier : CannabisTier.values()) {
+            EDIBLES.put(tier, register(tier.id("cannabis_brownie"),
+                    () -> new CannabisEdibleItem(product(), tier)));
+        }
+        for (CannabisTier tier : CannabisTier.values()) {
+            COOKIES.put(tier, register(tier.id("cannabis_cookie"),
+                    () -> new CannabisEdibleItem(product(), tier)));
+        }
+
+        DRYING_RACK = register("drying_rack",
+                () -> new BlockItem(ModBlocks.DRYING_RACK.get(), new Item.Properties()));
+        BONG = register("bong",
+                () -> new BlockItem(ModBlocks.BONG.get(), product()));
+        GROW_LAMP = register("grow_lamp",
+                () -> new BlockItem(ModBlocks.GROW_LAMP.get(), new Item.Properties()));
+        CURING_BARREL = register("curing_barrel",
+                () -> new BlockItem(ModBlocks.CURING_BARREL.get(), new Item.Properties()));
+        ROLLING_TABLE = register("rolling_table",
+                () -> new BlockItem(ModBlocks.ROLLING_TABLE.get(), new Item.Properties()));
+    }
+
+    private ModItems() {
+    }
+
+    private static RegistryEntry<Item> register(String name, Supplier<? extends Item> factory) {
+        return ModRegistries.register(Registries.ITEM, name, factory);
+    }
+
+    public static void init() {
+    }
+
+    // ── Acceso por calidad ───────────────────────────────────────────────────
+
+    public static Item leaves(CannabisTier tier) {
+        return LEAVES.get(tier).get();
+    }
+
+    public static Item dried(CannabisTier tier) {
+        return DRIED.get(tier).get();
+    }
+
+    public static Item joint(CannabisTier tier) {
+        return JOINTS.get(tier).get();
+    }
+
+    public static Item edible(CannabisTier tier) {
+        return EDIBLES.get(tier).get();
+    }
+
+    public static Item butter(CannabisTier tier) {
+        return BUTTER.get(tier).get();
+    }
+
+    public static Item cookie(CannabisTier tier) {
+        return COOKIES.get(tier).get();
+    }
+
+    // ── Reconocimiento de material ───────────────────────────────────────────
+
+    /** Calidad de unas hojas, o {@code null} si el stack no son hojas del mod. */
+    @Nullable
+    public static CannabisTier tierOfLeaves(ItemStack stack) {
+        return tierOf(LEAVES, stack);
+    }
+
+    /** Calidad de una marihuana seca, o {@code null} si el stack no lo es. */
+    @Nullable
+    public static CannabisTier tierOfDried(ItemStack stack) {
+        return tierOf(DRIED, stack);
+    }
+
+    @Nullable
+    private static CannabisTier tierOf(Map<CannabisTier, RegistryEntry<Item>> lookup, ItemStack stack) {
+        if (stack.isEmpty()) {
+            return null;
+        }
+        for (Map.Entry<CannabisTier, RegistryEntry<Item>> entry : lookup.entrySet()) {
+            if (stack.is(entry.getValue().get())) {
+                return entry.getKey();
+            }
+        }
+        return null;
+    }
+}

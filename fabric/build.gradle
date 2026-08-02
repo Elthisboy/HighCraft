@@ -1,0 +1,83 @@
+plugins {
+    id 'fabric-loom'
+}
+
+// El datagen escribe en el modulo comun, para que NeoForge use el mismo
+// resultado sin duplicar los providers. addToResources = false evita que la
+// carpeta se anhada dos veces al jar.
+fabricApi {
+    configureDataGeneration {
+        // OJO: el datagen BORRA del directorio de salida todo lo que no genera
+        // el mismo, asi que tiene que ser una carpeta suya. Los recursos hechos
+        // a mano viven en common/src/main/resources y no se tocan.
+        outputDirectory = rootProject.file('common/src/main/generated')
+        addToResources = false
+        modId = mod_id
+    }
+}
+
+loom {
+    runs {
+        client {
+            client()
+            ideConfigGenerated true
+            runDir 'run'
+        }
+        server {
+            server()
+            ideConfigGenerated true
+            runDir 'run-server'
+        }
+    }
+}
+
+configurations {
+    commonJava {
+        canBeResolved = true
+    }
+    commonResources {
+        canBeResolved = true
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings loom.layered {
+        officialMojangMappings()
+        parchment("org.parchmentmc.data:parchment-${parchment_minecraft}:${parchment_version}@zip")
+    }
+
+    modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+
+    // Jade, opcional. modCompileOnly para que Loom remapee su API.
+    modCompileOnly "maven.modrinth:jade:${jade_version}+fabric"
+    modLocalRuntime "maven.modrinth:jade:${jade_version}+fabric"
+
+    // JEI y EMI, opcionales.
+    modCompileOnly "mezz.jei:jei-1.21.1-common-api:${jei_version}"
+    modCompileOnly "mezz.jei:jei-1.21.1-fabric-api:${jei_version}"
+    modCompileOnly "maven.modrinth:emi:${emi_version}+fabric"
+    // En Fabric se prueba con EMI; en NeoForge, con JEI. Los dos a la vez se pisan.
+    modLocalRuntime "maven.modrinth:emi:${emi_version}+fabric"
+
+    // Solo para que el IDE resuelva las clases de :common; el codigo real se
+    // compila desde las fuentes (ver configurations de abajo).
+    compileOnly project(':common')
+    commonJava project(path: ':common', configuration: 'commonJava')
+    commonResources project(path: ':common', configuration: 'commonResources')
+}
+
+tasks.named('compileJava', JavaCompile) {
+    source(configurations.commonJava)
+}
+
+tasks.named('processResources', ProcessResources) {
+    from configurations.commonResources
+}
+
+tasks.named('sourcesJar', Jar) {
+    from(configurations.commonJava)
+    from(configurations.commonResources)
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}

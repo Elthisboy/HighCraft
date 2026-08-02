@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "highcraft:block/curing_barrel",
+    "top": "highcraft:block/curing_barrel_top",
+    "bottom": "highcraft:block/curing_barrel_top"
+  }
+}

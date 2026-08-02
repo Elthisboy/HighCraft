@@ -1,0 +1,25 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "highcraft:block/bong"
+      }
+    },
+    {
+      "when": {
+        "filled": "true"
+      },
+      "apply": {
+        "model": "highcraft:block/bong_water"
+      }
+    },
+    {
+      "when": {
+        "charge": "1|2|3|4"
+      },
+      "apply": {
+        "model": "highcraft:block/bong_charge"
+      }
+    }
+  ]
+}

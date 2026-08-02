@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "highcraft:block/cannabis_crop_stage3"
+  }
+}

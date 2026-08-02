@@ -1,0 +1,79 @@
+{
+  "parent": "block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "layer": "highcraft:block/rolling_table_paper",
+    "particle": "highcraft:block/rolling_table_paper"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        13.02,
+        3.5
+      ],
+      "to": [
+        7.5,
+        13.7,
+        12.5
+      ],
+      "shade": true,
+      "faces": {
+        "north": {
+          "texture": "#layer",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#layer",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#layer",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#layer",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#layer",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#layer",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

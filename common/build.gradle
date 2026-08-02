@@ -1,0 +1,68 @@
+plugins {
+    id 'net.neoforged.moddev'
+}
+
+// ModDevGradle en "modo vanilla": nos da Minecraft descompilado con mappings
+// oficiales de Mojang, sin depender de ningun loader. Todo lo que compila aqui
+// funciona tal cual en Fabric y en NeoForge.
+neoForge {
+    neoFormVersion = neoform_version
+
+    parchment {
+        minecraftVersion = parchment_minecraft
+        mappingsVersion = parchment_version
+    }
+
+    // Los tests necesitan Minecraft en el classpath: hasta el enum de calidades
+    // referencia clases de Minecraft (ChatFormatting, Component).
+    addModdingDependenciesTo sourceSets.test
+}
+
+dependencies {
+    // Integracion opcional con Jade. Se usa el jar de NeoForge porque viene con
+    // los nombres oficiales de Mojang, igual que este modulo. compileOnly: el
+    // mod no hace falta para jugar.
+    compileOnly "maven.modrinth:jade:${jade_version}+neoforge"
+
+    // JEI y EMI, tambien opcionales: solo se ensena donde se usa el secadero.
+    compileOnly "mezz.jei:jei-1.21.1-common-api:${jei_version}"
+    compileOnly "maven.modrinth:emi:${emi_version}+neoforge"
+
+    testImplementation platform("org.junit:junit-bom:5.10.2")
+    testImplementation "org.junit.jupiter:junit-jupiter"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+tasks.named('test', Test) {
+    useJUnitPlatform()
+    testLogging {
+        events 'passed', 'failed', 'skipped'
+    }
+}
+
+// Los modulos de loader no dependen del jar de :common, sino de sus *fuentes*:
+// se compilan dentro de cada jar final. Asi no hace falta jar-in-jar ni que el
+// jugador instale una libreria extra.
+// Dos raices de recursos:
+//  - src/main/resources: hecho a mano (texturas, blockstates, modelos de bloque)
+//  - src/main/generated: lo que escribe :fabric:runDatagen, que limpia su carpeta
+sourceSets.main.resources.srcDir 'src/main/generated'
+
+configurations {
+    commonJava {
+        canBeResolved = false
+        canBeConsumed = true
+    }
+    commonResources {
+        canBeResolved = false
+        canBeConsumed = true
+    }
+}
+
+artifacts {
+    commonJava sourceSets.main.java.sourceDirectories.singleFile
+}
+
+sourceSets.main.resources.srcDirs.each { dir ->
+    artifacts.add('commonResources', dir)
+}

@@ -1,0 +1,37 @@
+{
+  "display": {
+    "icon": {
+      "id": "highcraft:bong"
+    },
+    "title": {
+      "translate": "advancements.highcraft.bong.title"
+    },
+    "description": {
+      "translate": "advancements.highcraft.bong.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "bong": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "highcraft:bong"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "highcraft:dried",
+  "requirements": [
+    [
+      "bong"
+    ]
+  ]
+}

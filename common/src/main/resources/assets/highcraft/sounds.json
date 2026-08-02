@@ -1,0 +1,26 @@
+{
+  "smoke_inhale": {
+    "subtitle": "subtitles.highcraft.smoke_inhale",
+    "sounds": [
+      "highcraft:smoke_inhale"
+    ]
+  },
+  "smoke_exhale": {
+    "subtitle": "subtitles.highcraft.smoke_exhale",
+    "sounds": [
+      "highcraft:smoke_exhale"
+    ]
+  },
+  "bong_bubble": {
+    "subtitle": "subtitles.highcraft.bong_bubble",
+    "sounds": [
+      "highcraft:bong_bubble"
+    ]
+  },
+  "rolling": {
+    "subtitle": "subtitles.highcraft.rolling",
+    "sounds": [
+      "highcraft:rolling"
+    ]
+  }
+}

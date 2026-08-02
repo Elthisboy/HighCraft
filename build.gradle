@@ -1,0 +1,102 @@
+plugins {
+    id 'java'
+    id 'idea'
+    id 'fabric-loom'            version "${loom_version}"         apply false
+    id 'net.neoforged.moddev'   version "${moddevgradle_version}" apply false
+}
+
+subprojects {
+    apply plugin: 'java'
+    apply plugin: 'idea'
+
+    version = mod_version
+    group = mod_group_id
+
+    base {
+        archivesName = "${archives_base_name}-${project.name}"
+    }
+
+    java {
+        toolchain.languageVersion = JavaLanguageVersion.of(21)
+        withSourcesJar()
+    }
+
+    repositories {
+        mavenCentral()
+        maven {
+            name = 'ParchmentMC'
+            url = 'https://maven.parchmentmc.org'
+        }
+        // JEI publica artefactos "solo API", que es justo lo que necesitamos.
+        maven {
+            name = 'BlameJared (JEI)'
+            url = 'https://maven.blamejared.com/'
+            content {
+                includeGroup 'mezz.jei'
+            }
+        }
+        // Mods opcionales con los que nos integramos (Jade, EMI). Se limita al
+        // grupo maven.modrinth para no ralentizar el resto de resoluciones.
+        exclusiveContent {
+            forRepository {
+                maven {
+                    name = 'Modrinth'
+                    url = 'https://api.modrinth.com/maven'
+                }
+            }
+            filter {
+                includeGroup 'maven.modrinth'
+            }
+        }
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        options.release = 21
+    }
+
+    tasks.withType(ProcessResources).configureEach {
+        filteringCharset = 'UTF-8'
+
+        // Hay dos raices de recursos (src/main/resources y src/main/generated).
+        // Si un archivo aparece en las dos, gana el hecho a mano, que es el que
+        // se declara primero. Sin esto Gradle aborta el build entero.
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
+        // Propiedades que se sustituyen dentro de fabric.mod.json / neoforge.mods.toml.
+        def props = [
+                mod_id         : mod_id,
+                mod_name       : mod_name,
+                mod_version    : mod_version,
+                mod_authors    : mod_authors,
+                mod_license    : mod_license,
+                mod_description: mod_description,
+                mod_homepage   : mod_homepage,
+                mod_sources    : mod_sources,
+
+                minecraft_version     : minecraft_version,
+                fabric_loader_version : fabric_loader_version,
+                fabric_api_version    : fabric_api_version,
+                neoforge_version      : neoforge_version,
+        ]
+        inputs.properties props
+
+        filesMatching(['fabric.mod.json', 'META-INF/neoforge.mods.toml']) {
+            expand props
+        }
+    }
+
+    jar {
+        from(rootProject.file('LICENSE')) {
+            rename { "${it}_${archives_base_name}" }
+        }
+        manifest {
+            attributes([
+                    'Specification-Title'   : mod_name,
+                    'Specification-Version' : mod_version,
+                    'Implementation-Title'  : mod_name,
+                    'Implementation-Version': mod_version,
+            ])
+        }
+    }
+}

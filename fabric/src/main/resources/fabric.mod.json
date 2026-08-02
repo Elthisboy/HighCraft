@@ -1,0 +1,45 @@
+{
+	"schemaVersion": 1,
+	"id": "${mod_id}",
+	"version": "${mod_version}",
+	"name": "${mod_name}",
+	"description": "${mod_description}",
+	"authors": [
+		"${mod_authors}"
+	],
+	"contact": {
+		"homepage": "${mod_homepage}",
+		"sources": "${mod_sources}"
+	},
+	"license": "${mod_license}",
+	"icon": "assets/highcraft/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.elthisboy.highcraft.fabric.HighCraftFabric"
+		],
+		"client": [
+			"com.elthisboy.highcraft.fabric.HighCraftFabricClient"
+		],
+		"fabric-datagen": [
+			"com.elthisboy.highcraft.fabric.datagen.HighCraftDataGenerator"
+		],
+		"jade": [
+			"com.elthisboy.highcraft.compat.jade.HighCraftJadePlugin"
+		],
+		"emi": [
+			"com.elthisboy.highcraft.compat.emi.HighCraftEmiPlugin"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=${fabric_loader_version}",
+		"minecraft": "~${minecraft_version}",
+		"java": ">=21",
+		"fabric-api": "*"
+	},
+	"suggests": {
+		"jade": "*",
+		"jei": "*",
+		"emi": "*"
+	}
+}

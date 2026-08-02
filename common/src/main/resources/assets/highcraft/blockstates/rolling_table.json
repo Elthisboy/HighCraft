@@ -1,0 +1,53 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "highcraft:block/rolling_table"
+      }
+    },
+    {
+      "when": {
+        "has_paper": "true"
+      },
+      "apply": {
+        "model": "highcraft:block/rolling_table_paper"
+      }
+    },
+    {
+      "when": {
+        "has_herb": "true",
+        "herb_tier": "0"
+      },
+      "apply": {
+        "model": "highcraft:block/rolling_table_herb_normal"
+      }
+    },
+    {
+      "when": {
+        "has_herb": "true",
+        "herb_tier": "1"
+      },
+      "apply": {
+        "model": "highcraft:block/rolling_table_herb_premium"
+      }
+    },
+    {
+      "when": {
+        "has_herb": "true",
+        "herb_tier": "2"
+      },
+      "apply": {
+        "model": "highcraft:block/rolling_table_herb_primo"
+      }
+    },
+    {
+      "when": {
+        "has_herb": "true",
+        "herb_tier": "3"
+      },
+      "apply": {
+        "model": "highcraft:block/rolling_table_herb_legendary"
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "cookingtime": 200,
+  "experience": 0.9,
+  "ingredient": {
+    "item": "highcraft:legendary_marijuana_leaves"
+  },
+  "result": {
+    "id": "highcraft:legendary_dried_marijuana"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "parent": "block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "content": "highcraft:block/drying_rack_wet",
+    "particle": "highcraft:block/drying_rack_wet"
+  },
+  "elements": [
+    {
+      "from": [
+        0.5,
+        8,
+        0.5
+      ],
+      "to": [
+        15.5,
+        8.4,
+        15.5
+      ],
+      "shade": false,
+      "faces": {
+        "up": {
+          "texture": "#content",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#content",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

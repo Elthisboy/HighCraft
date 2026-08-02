@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": {
+      "item": "minecraft:paper"
+    },
+    "W": {
+      "item": "highcraft:primo_dried_marijuana"
+    }
+  },
+  "pattern": [
+    "PPP",
+    "WWW",
+    "PPP"
+  ],
+  "result": {
+    "count": 2,
+    "id": "highcraft:primo_joint"
+  }
+}
