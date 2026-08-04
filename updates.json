@@ -1,0 +1,11 @@
+{
+  "homepage": "https://www.curseforge.com/minecraft/mc-mods/highcraft-mental-journey",
+  "promos": {
+    "1.21.1-latest": "2.0.2",
+    "1.21.1-recommended": "2.0.2"
+  },
+  "1.21.1": {
+    "2.0.1": "Crossbreeding now runs on a timer instead of a random-tick lottery. Primo and Legendary need an indoor grow. Plants get taller with quality, and the Grow Lamp is a real UV panel.",
+    "2.0.2": "Adds in-game update notifications and an issue tracker link. No gameplay changes."
+  }
+}

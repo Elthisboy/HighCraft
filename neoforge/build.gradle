@@ -1,5 +1,8 @@
+import net.darkhax.curseforgegradle.TaskPublishCurseForge
+
 plugins {
     id 'net.neoforged.moddev'
+    id 'net.darkhax.curseforgegradle'
 }
 
 neoForge {
@@ -85,4 +88,27 @@ tasks.named('sourcesJar', Jar) {
     from(configurations.commonJava)
     from(configurations.commonResources)
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+// ── Publicar en CurseForge ───────────────────────────────────────────────────
+// Mismo nombre de tarea que en fabric a proposito: ./gradlew publishCurseForge
+// desde la raiz sube los dos loaders de una vez.
+tasks.register('publishCurseForge', TaskPublishCurseForge) {
+    group = 'publishing'
+    description = 'Sube el jar de NeoForge al proyecto de CurseForge.'
+    dependsOn tasks.named('jar')
+
+    // El token NUNCA va en el repositorio: sale del entorno o de -Pcurseforge_token=...
+    apiToken = findProperty('curseforge_token') ?: System.getenv('CURSEFORGE_TOKEN') ?: ''
+
+    def file = upload(curseforge_project_id, tasks.named('jar').get().archiveFile.get().asFile)
+    file.displayName = "${mod_name} ${mod_version} (NeoForge)"
+    file.releaseType = 'release'
+    file.addModLoader('NeoForge')
+    file.addGameVersion(minecraft_version)
+    file.addJavaVersion('Java 21')
+    file.changelogType = 'markdown'
+    file.changelog = rootProject.file('CHANGELOG.md').text
+    // Opcionales: el mod funciona sin ellos. NeoForge no necesita Fabric API.
+    file.addOptional('jade', 'jei', 'emi')
 }

@@ -26,6 +26,20 @@ TIER_COUNT = 4
 # para que la hierba de la mesa se vea del mismo color que el item.
 TIERS = [("normal", None), ("premium", 0.42), ("primo", 0.78), ("legendary", 0.11)]
 
+# Una planta madura de calidad alta lleva una segunda mata encima, y cuanto mejor
+# es, mas frondosa: la calidad se ve de lejos por el tamanho, no por el color.
+# El indice es el de TIERS; None = solo la mata de abajo.
+TIER_TOP_STAGE = [None, 1, 3, 7]
+
+# Cuanto se mezcla el tono de la calidad con el verde original. Tenhir la textura
+# entera dejaba plantas moradas y naranjas que no parecian marihuana; con una
+# pizca se nota la calidad sin perder el verde.
+TIER_TINT = 0.28
+
+# Un modelo de bloque no puede pasar de 32 px, asi que la planta mas alta llega
+# justo a dos bloques.
+MODEL_CEILING = 32.0
+
 
 def write_json(path, data):
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -224,6 +238,78 @@ def cuboid(frm, to, texture, faces=None, shade=True, uv=None):
     return {"from": frm, "to": to, "shade": shade, "faces": face}
 
 
+def cross_planes(texture, y_from=0.0, y_to=16.0, row_from=0, row_to=16):
+    """
+    Los dos planos en aspa de `minecraft:block/cross`, entre las alturas dadas y
+    ensenhando solo las filas `row_from`..`row_to` de la textura.
+
+    En aspa y no los cuatro planos rectos de `minecraft:block/crop`: las etapas 0 a
+    6 del cultivo usan `block/cross`, y montar la madura con la otra forma hacia que
+    la planta cambiara de silueta justo al madurar.
+
+    Un modelo puede salirse del bloque (el limite es de -16 a 32 px), asi que la mata
+    de arriba se dibuja aqui mismo en vez de gastar un segundo bloque: no hay que
+    tocar colisiones, ni roturas, ni estados.
+    """
+    face = {"uv": [0, row_from, 16, row_to], "texture": texture}
+    turn = {"origin": [8, 8, 8], "axis": "y", "angle": 45, "rescale": True}
+    low, high = round(y_from, 3), round(y_to, 3)
+    return [
+        {"from": [0.8, low, 8], "to": [15.2, high, 8],
+         "rotation": turn, "shade": False,
+         "faces": {"north": face, "south": face}},
+        {"from": [8, low, 0.8], "to": [8, high, 15.2],
+         "rotation": turn, "shade": False,
+         "faces": {"west": face, "east": face}},
+    ]
+
+
+# Ancho en pixeles del tallo pelado de las texturas del cultivo. Una fila mas ancha
+# que esto ya lleva hoja.
+STEM_WIDTH = 3
+
+
+def row_widths(im):
+    """Cuantos pixeles pintados tiene cada fila de la textura."""
+    alpha = im.getchannel("A")
+    width, height = im.size
+    return [sum(1 for x in range(width) if alpha.getpixel((x, y)) > 0)
+            for y in range(height)]
+
+
+def opaque_rows(im):
+    """Primera y ultima fila (esta ya fuera) de la textura con algo pintado."""
+    box = im.getchannel("A").getbbox()
+    return (0, im.height) if box is None else (box[1], box[3])
+
+
+def leafy_rows(im):
+    """
+    Las filas que sirven para la mata de arriba: de la primera pintada hasta donde
+    acaban las hojas.
+
+    Las ultimas filas de estas texturas son tallo pelado, y dibujarlas dejaba un
+    palo flotando sobre la planta de abajo. Eso era justo el hueco que se veia.
+    """
+    widths = row_widths(im)
+    first = next((y for y, n in enumerate(widths) if n > 0), 0)
+    last = im.height
+    while last > first + 1 and widths[last - 1] <= STEM_WIDTH:
+        last -= 1
+    return first, last
+
+
+def tinted(im, hue):
+    """El verde de siempre con solo un toque del color de la calidad."""
+    return Image.blend(im, recolor(im, hue), TIER_TINT)
+
+
+def box(frm, to, per_face, shade=True):
+    """Un cuboide con una textura distinta en cada cara."""
+    return {"from": frm, "to": to, "shade": shade,
+            "faces": {face: {"texture": tex} for face, tex in per_face.items()}}
+
+
 def model(textures, elements, parent="block/block", ambient_occlusion=True):
     data = {"parent": parent}
     if not ambient_occlusion:
@@ -269,7 +355,7 @@ def joint_item_models():
 
     # El barril y la mesa son formas 3D: en el inventario se ensenha el modelo
     # del bloque en vez de inventarles una textura plana.
-    for block in ("curing_barrel", "rolling_table"):
+    for block in ("curing_barrel", "rolling_table", "grow_lamp"):
         write_json(os.path.join(ITEM_MODELS, block + ".json"),
                    {"parent": f"{NS}:block/{block}"})
 
@@ -286,6 +372,23 @@ def main():
     tile(table_side, "rolling_table_side", 89)
     tile(paper_stack, "rolling_table_paper", 90)
     tile(herb_pile, "rolling_table_herb", 91)
+
+    # La planta madura, coloreada por calidad: sin esto una premium y una normal
+    # se ven identicas y no hay forma de saber si el cruce ha funcionado.
+    ripe = Image.open(os.path.join(BLOCK_TEX, "cannabis_crop_stage7.png")).convert("RGBA")
+    for name, hue in TIERS:
+        if hue is not None:
+            save_png(tinted(ripe, hue), f"cannabis_crop_stage7_{name}")
+
+    # La mata de arriba, del mismo tono que la de abajo para que la planta se vea
+    # de una pieza. La de legendary es la etapa 7, que ya se acaba de generar.
+    for index, (name, hue) in enumerate(TIERS):
+        stage = TIER_TOP_STAGE[index]
+        if stage is None or stage == 7:
+            continue
+        source = Image.open(
+            os.path.join(BLOCK_TEX, f"cannabis_crop_stage{stage}.png")).convert("RGBA")
+        save_png(tinted(source, hue), f"cannabis_crop_stage{stage}_{name}")
     base_herb = Image.open(os.path.join(BLOCK_TEX, "rolling_table_herb.png")).convert("RGBA")
     for name, hue in TIERS:
         if hue is None:
@@ -352,10 +455,30 @@ def main():
         [cuboid([13.2, 7.5, 6.7], [15.3, 8.5, 9.3], "#charge", uv=full)]))
 
     # ── Lampara de cultivo ───────────────────────────────────────────────────
-    write_json(os.path.join(BLOCK_MODELS, "grow_lamp.json"), {
-        "parent": "minecraft:block/cube_all",
-        "textures": {"all": f"{NS}:block/grow_lamp"},
-    })
+    # Un panel colgado, no un cubo: chasis fino con el disipador arriba, la placa de
+    # diodos mirando al cultivo y un reborde alrededor, como los paneles de verdad.
+    # Cuelga de la parte de arriba del bloque para que se pueda poner bajo el techo.
+    lamp_tex = {
+        "diodes": f"{NS}:block/grow_lamp",
+        "chassis": f"{NS}:block/grow_lamp_side",
+        "sink": f"{NS}:block/grow_lamp_top",
+        "particle": f"{NS}:block/grow_lamp",
+    }
+    chassis_all = {face: "#chassis" for face in FACES}
+    write_json(os.path.join(BLOCK_MODELS, "grow_lamp.json"), model(lamp_tex, [
+        # Colgador hasta el techo.
+        box([7, 12, 7], [9, 16, 9], chassis_all),
+        # Cuerpo, con las aletas del disipador arriba.
+        box([1, 8, 1], [15, 12, 15], dict(chassis_all, up="#sink")),
+        # La placa de diodos. Solo se le ve la cara de abajo: el resto queda dentro
+        # del cuerpo y del reborde.
+        box([1.5, 7, 1.5], [14.5, 8, 14.5], {face: "#diodes" for face in FACES}),
+        # Reborde en los cuatro lados, que enmarca la placa y la deja hundida.
+        box([1, 6.5, 1], [15, 8, 2], chassis_all),
+        box([1, 6.5, 14], [15, 8, 15], chassis_all),
+        box([1, 6.5, 2], [2, 8, 14], chassis_all),
+        box([14, 6.5, 2], [15, 8, 14], chassis_all),
+    ], ambient_occlusion=False))
 
     # ── Barril de curado ─────────────────────────────────────────────────────
     write_json(os.path.join(BLOCK_MODELS, "curing_barrel.json"), {
@@ -411,6 +534,43 @@ def main():
         texture = "rolling_table_herb" if hue is None else f"rolling_table_herb_{name}"
         layer_model(f"rolling_table_herb_{name}", texture, herb_from, herb_to)
 
+    # ── Planta madura: color por calidad y, desde premium, una mata mas arriba ──
+    for index, (name, hue) in enumerate(TIERS):
+        base = "cannabis_crop_stage7" if hue is None else f"cannabis_crop_stage7_{name}"
+        path = os.path.join(BLOCK_MODELS, f"cannabis_crop_stage7_{name}.json")
+        stage = TIER_TOP_STAGE[index]
+
+        if stage is None:
+            write_json(path, {
+                "parent": "minecraft:block/cross",
+                "textures": {"cross": f"{NS}:block/{base}"},
+            })
+            continue
+
+        # La mata de arriba arranca donde acaba lo PINTADO de la de abajo, no donde
+        # acaba el bloque. Asi no queda el tramo de tallo vacio, y a la vez ningun
+        # pixel opaco se solapa con otro: las dos aspas son coplanares, y dos caras
+        # opacas en el mismo plano dan z-fighting (se veia todo rayado). Solapando
+        # solo contra filas transparentes no hay nada con lo que pelearse.
+        start = 16.0 - opaque_rows(ripe)[0]
+
+        # Y de la de arriba solo se dibujan sus hojas: su tallo de abajo sobra, que
+        # la planta de abajo ya pone el suyo.
+        first, last = leafy_rows(Image.open(
+            os.path.join(BLOCK_TEX, f"cannabis_crop_stage{stage}.png")).convert("RGBA"))
+        last = min(last, first + int(MODEL_CEILING - start))
+
+        write_json(path, model(
+            {
+                "particle": f"{NS}:block/{base}",
+                "cross": f"{NS}:block/{base}",
+                "top": f"{NS}:block/cannabis_crop_stage{stage}_{name}",
+            },
+            cross_planes("#cross")
+            + cross_planes("#top", start, start + (last - first), first, last),
+            ambient_occlusion=False,
+        ))
+
     print("Blockstates:")
 
     # ── Cultivo: multipart por edad (hace falta porque ahora hay quality) ────
@@ -418,7 +578,12 @@ def main():
         "multipart": [
             {"when": {"age": str(age)},
              "apply": {"model": f"{NS}:block/cannabis_crop_stage{age}"}}
-            for age in range(8)
+            for age in range(7)
+        ] + [
+            # Madura: el color delata la calidad.
+            {"when": {"age": "7", "quality": str(index)},
+             "apply": {"model": f"{NS}:block/cannabis_crop_stage7_{name}"}}
+            for index, (name, _) in enumerate(TIERS)
         ]
     })
 

@@ -48,6 +48,7 @@
   "highcraft.jade.rack.ready": "Listo: %s",
   "highcraft.jade.crop.quality": "Calidad: %s",
   "highcraft.jade.crop.crossbreedable": "Todavia puede mejorar cruzandose",
+  "highcraft.jade.crop.needs_greenhouse": "Necesita techo y una lampara de cultivo cerca",
   "config.jade.plugin_highcraft.bong": "Bong",
   "config.jade.plugin_highcraft.drying_rack": "Secadero",
   "config.jade.plugin_highcraft.cannabis_crop": "Cultivo de Cannabis",

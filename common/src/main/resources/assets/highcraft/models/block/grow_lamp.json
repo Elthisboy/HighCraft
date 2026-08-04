@@ -1,6 +1,243 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "block/block",
+  "ambientocclusion": false,
   "textures": {
-    "all": "highcraft:block/grow_lamp"
-  }
+    "diodes": "highcraft:block/grow_lamp",
+    "chassis": "highcraft:block/grow_lamp_side",
+    "sink": "highcraft:block/grow_lamp_top",
+    "particle": "highcraft:block/grow_lamp"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        12,
+        7
+      ],
+      "to": [
+        9,
+        16,
+        9
+      ],
+      "shade": true,
+      "faces": {
+        "north": {
+          "texture": "#chassis"
+        },
+        "east": {
+          "texture": "#chassis"
+        },
+        "south": {
+          "texture": "#chassis"
+        },
+        "west": {
+          "texture": "#chassis"
+        },
+        "up": {
+          "texture": "#chassis"
+        },
+        "down": {
+          "texture": "#chassis"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        8,
+        1
+      ],
+      "to": [
+        15,
+        12,
+        15
+      ],
+      "shade": true,
+      "faces": {
+        "north": {
+          "texture": "#chassis"
+        },
+        "east": {
+          "texture": "#chassis"
+        },
+        "south": {
+          "texture": "#chassis"
+        },
+        "west": {
+          "texture": "#chassis"
+        },
+        "up": {
+          "texture": "#sink"
+        },
+        "down": {
+          "texture": "#chassis"
+        }
+      }
+    },
+    {
+      "from": [
+        1.5,
+        7,
+        1.5
+      ],
+      "to": [
+        14.5,
+        8,
+        14.5
+      ],
+      "shade": true,
+      "faces": {
+        "north": {
+          "texture": "#diodes"
+        },
+        "east": {
+          "texture": "#diodes"
+        },
+        "south": {
+          "texture": "#diodes"
+        },
+        "west": {
+          "texture": "#diodes"
+        },
+        "up": {
+          "texture": "#diodes"
+        },
+        "down": {
+          "texture": "#diodes"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        6.5,
+        1
+      ],
+      "to": [
+        15,
+        8,
+        2
+      ],
+      "shade": true,
+      "faces": {
+        "north": {
+          "texture": "#chassis"
+        },
+        "east": {
+          "texture": "#chassis"
+        },
+        "south": {
+          "texture": "#chassis"
+        },
+        "west": {
+          "texture": "#chassis"
+        },
+        "up": {
+          "texture": "#chassis"
+        },
+        "down": {
+          "texture": "#chassis"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        6.5,
+        14
+      ],
+      "to": [
+        15,
+        8,
+        15
+      ],
+      "shade": true,
+      "faces": {
+        "north": {
+          "texture": "#chassis"
+        },
+        "east": {
+          "texture": "#chassis"
+        },
+        "south": {
+          "texture": "#chassis"
+        },
+        "west": {
+          "texture": "#chassis"
+        },
+        "up": {
+          "texture": "#chassis"
+        },
+        "down": {
+          "texture": "#chassis"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        6.5,
+        2
+      ],
+      "to": [
+        2,
+        8,
+        14
+      ],
+      "shade": true,
+      "faces": {
+        "north": {
+          "texture": "#chassis"
+        },
+        "east": {
+          "texture": "#chassis"
+        },
+        "south": {
+          "texture": "#chassis"
+        },
+        "west": {
+          "texture": "#chassis"
+        },
+        "up": {
+          "texture": "#chassis"
+        },
+        "down": {
+          "texture": "#chassis"
+        }
+      }
+    },
+    {
+      "from": [
+        14,
+        6.5,
+        2
+      ],
+      "to": [
+        15,
+        8,
+        14
+      ],
+      "shade": true,
+      "faces": {
+        "north": {
+          "texture": "#chassis"
+        },
+        "east": {
+          "texture": "#chassis"
+        },
+        "south": {
+          "texture": "#chassis"
+        },
+        "west": {
+          "texture": "#chassis"
+        },
+        "up": {
+          "texture": "#chassis"
+        },
+        "down": {
+          "texture": "#chassis"
+        }
+      }
+    }
+  ]
 }

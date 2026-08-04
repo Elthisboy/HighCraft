@@ -45,8 +45,8 @@ public class ModelGen extends FabricModelProvider {
      * Items cuyo modelo no es un sprite plano:
      * <ul>
      *   <li>los porros, que llevan override para cambiar al fumar;</li>
-     *   <li>el barril y la mesa, que en el inventario ensenhan el modelo 3D del
-     *       bloque en vez de una textura de item propia.</li>
+     *   <li>el barril, la mesa y la lampara, que en el inventario ensenhan el
+     *       modelo 3D del bloque en vez de una textura de item propia.</li>
      * </ul>
      */
     private static Set<Item> handWrittenModels() {
@@ -56,6 +56,7 @@ public class ModelGen extends FabricModelProvider {
         }
         items.add(ModItems.CURING_BARREL.get());
         items.add(ModItems.ROLLING_TABLE.get());
+        items.add(ModItems.GROW_LAMP.get());
         // La pipa cambia de textura segun la calidad que lleve cargada.
         items.add(ModItems.WOOD_PIPE.get());
         return items;

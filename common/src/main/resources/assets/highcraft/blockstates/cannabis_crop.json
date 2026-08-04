@@ -58,10 +58,38 @@
     },
     {
       "when": {
-        "age": "7"
+        "age": "7",
+        "quality": "0"
       },
       "apply": {
-        "model": "highcraft:block/cannabis_crop_stage7"
+        "model": "highcraft:block/cannabis_crop_stage7_normal"
+      }
+    },
+    {
+      "when": {
+        "age": "7",
+        "quality": "1"
+      },
+      "apply": {
+        "model": "highcraft:block/cannabis_crop_stage7_premium"
+      }
+    },
+    {
+      "when": {
+        "age": "7",
+        "quality": "2"
+      },
+      "apply": {
+        "model": "highcraft:block/cannabis_crop_stage7_primo"
+      }
+    },
+    {
+      "when": {
+        "age": "7",
+        "quality": "3"
+      },
+      "apply": {
+        "model": "highcraft:block/cannabis_crop_stage7_legendary"
       }
     }
   ]

@@ -105,8 +105,21 @@ public final class HighCraftConfig {
 
     // ── Cultivo ──────────────────────────────────────────────────────────────
 
-    /** Probabilidad por random tick de que una planta madura suba de calidad. */
-    public double crossbreedChance = 0.12D;
+    /**
+     * Cuanto tarda de media una planta madura en intentar subir de calidad, en ticks.
+     *
+     * <p>Antes esto era una probabilidad por random tick, y era un mal invento: un
+     * bloque concreto recibe un random tick cada ~70 segundos con la velocidad
+     * normal, asi que el cruce dependia de una loteria lentisima e invisible y
+     * parecia que no funcionaba nada. Ahora la planta se programa sola un intento
+     * a un tiempo concreto al azar, que no depende de {@code randomTickSpeed} y se
+     * guarda en el mundo.
+     *
+     * <p>El tiempo real es la mitad de este valor mas otro tanto al azar, todo
+     * multiplicado por la calidad que ya tiene, para que subir a legendary cueste
+     * mas que subir a premium y para que un campo entero no suba de golpe a la vez.
+     */
+    public int crossbreedDelayTicks = 1200;
 
     /** Radio horizontal de la lampara de cultivo. */
     public int growLampRadius = 4;
@@ -170,7 +183,7 @@ public final class HighCraftConfig {
         this.edibleOnsetTicks = Math.max(0, this.edibleOnsetTicks);
         this.bongRadius = Math.clamp(this.bongRadius, 0.0D, 32.0D);
         this.screenOverlayStrength = Math.clamp(this.screenOverlayStrength, 0.0D, 3.0D);
-        this.crossbreedChance = Math.clamp(this.crossbreedChance, 0.0D, 1.0D);
+        this.crossbreedDelayTicks = Math.clamp(this.crossbreedDelayTicks, 20, 24000 * 7);
         this.sunDegradeChance = Math.clamp(this.sunDegradeChance, 0.0D, 1.0D);
         this.shadeDryingChance = Math.clamp(this.shadeDryingChance, 0.01D, 1.0D);
         this.overdryChance = Math.clamp(this.overdryChance, 0.0D, 1.0D);

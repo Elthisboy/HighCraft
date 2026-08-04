@@ -36,7 +36,7 @@ class HighCraftConfigTest {
     void clampsValuesThatWouldBreakTheGame(@TempDir Path dir) throws IOException {
         Files.writeString(dir.resolve(FILE),
                 "{\"maxTolerance\": 5000, \"bongRadius\": -3.0, \"growLampInterval\": 0,"
-                        + " \"crossbreedChance\": 7.5, \"minHighDuration\": 1}");
+                        + " \"crossbreedDelayTicks\": 0, \"minHighDuration\": 1}");
 
         HighCraftConfig.load(dir);
         HighCraftConfig config = HighCraftConfig.get();
@@ -44,7 +44,7 @@ class HighCraftConfigTest {
         assertEquals(100, config.maxTolerance);
         assertEquals(0.0D, config.bongRadius);
         assertEquals(1, config.growLampInterval);
-        assertEquals(1.0D, config.crossbreedChance);
+        assertEquals(20, config.crossbreedDelayTicks);
         assertEquals(20, config.minHighDuration);
     }
 

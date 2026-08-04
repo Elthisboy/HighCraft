@@ -38,9 +38,16 @@ public enum CannabisCropProvider implements IBlockComponentProvider {
 
         // Si ya esta madura y puede mejorar, avisar de que es candidata a cruce.
         boolean ripe = state.getValue(CropBlock.AGE) >= CropBlock.MAX_AGE;
-        if (ripe && !CannabisCropBlock.tierOf(state).isMax()) {
-            tooltip.add(Component.translatable("highcraft.jade.crop.crossbreedable")
-                    .withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
+        if (!ripe || CannabisCropBlock.tierOf(state).isMax()) {
+            return;
         }
+
+        // Las calidades altas piden invernadero, y eso no hay forma de adivinarlo
+        // mirando la planta: si le falta, decirlo aqui.
+        int next = CannabisCropBlock.tierOf(state).ordinal() + 1;
+        String key = CannabisCropBlock.isIndoorSetupOk(accessor.getLevel(), accessor.getPosition(), next)
+                ? "highcraft.jade.crop.crossbreedable"
+                : "highcraft.jade.crop.needs_greenhouse";
+        tooltip.add(Component.translatable(key).withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
     }
 }

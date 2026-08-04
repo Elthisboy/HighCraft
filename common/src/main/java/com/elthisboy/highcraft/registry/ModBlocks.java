@@ -45,6 +45,9 @@ public final class ModBlocks {
                     .strength(1.5F, 3.0F)
                     .sound(SoundType.LANTERN)
                     .lightLevel(state -> 15)
+                    // El panel ya no ocupa el bloque entero: sin esto se le comen
+                    // las caras contra los bloques de al lado.
+                    .noOcclusion()
                     .requiresCorrectToolForDrops()));
 
     public static final RegistryEntry<Block> CURING_BARREL = register("curing_barrel",

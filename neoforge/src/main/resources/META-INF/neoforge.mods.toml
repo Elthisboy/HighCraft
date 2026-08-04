@@ -1,13 +1,15 @@
 modLoader = "javafml"
 loaderVersion = "[4,)"
 license = "${mod_license}"
-issueTrackerURL = "${mod_sources}"
+issueTrackerURL = "${mod_issues}"
 
 [[mods]]
 modId = "${mod_id}"
 version = "${mod_version}"
 displayName = "${mod_name}"
 displayURL = "${mod_homepage}"
+# NeoForge lo consulta al arrancar y avisa en la lista de mods si hay version nueva.
+updateJSONURL = "${mod_updates}"
 logoFile = "assets/highcraft/icon.png"
 authors = "${mod_authors}"
 description = '''

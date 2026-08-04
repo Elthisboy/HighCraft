@@ -116,6 +116,15 @@ METAL_L = hexc("8A939D")
 LAMP = hexc("FFE79A")
 LAMP_C = hexc("FFF8DC")
 
+# Panel UV de cultivo. Un panel de verdad no es una bombilla amarilla: es una
+# placa oscura con diodos rojo lejano y azul real, que juntos tiran a magenta.
+UV_BOARD = hexc("241A33")
+UV_BLUE = hexc("8A3FE0")
+UV_BLUE_C = hexc("C98BFF")
+UV_RED = hexc("C4275C")
+UV_RED_C = hexc("FF5C8A")
+UV_WHITE = hexc("FFE8FA")
+
 
 # ── sprites dibujados a mano ─────────────────────────────────────────────────
 
@@ -199,25 +208,76 @@ RACK_ITEM = [
 ]
 RACK_PAL = {"B": BAMBOO_M, "b": BAMBOO_D, "l": HERB_M}
 
+# Cara emisora del panel, la que mira al cultivo: rejilla de diodos alternando
+# rojo y azul sobre placa oscura. La fila de arriba de cada diodo va clara para
+# que se lea como una lente y no como un cuadrado plano.
 GROW_LAMP = [
     "MMMMMMMMMMMMMMMM",
-    "MdddddddddddddaM",
-    "Md............aM",
-    "Md.LLLLLLLLLL.aM",
-    "Md.LCCCCCCCCL.aM",
-    "Md.LCCCCCCCCL.aM",
-    "Md.LCCCCCCCCL.aM",
-    "Md.LCCCCCCCCL.aM",
-    "Md.LCCCCCCCCL.aM",
-    "Md.LCCCCCCCCL.aM",
-    "Md.LCCCCCCCCL.aM",
-    "Md.LCCCCCCCCL.aM",
-    "Md.LLLLLLLLLL.aM",
-    "Md............aM",
-    "MaaaaaaaaaaaaaaM",
+    "MUbRbwbUbRbwbUbM",
+    "MbbbbbbbbbbbbbbM",
+    "MRbwbUbRbwbUbRbM",
+    "MbbbbbbbbbbbbbbM",
+    "MwbUbRbwbUbRbwbM",
+    "MbbbbbbbbbbbbbbM",
+    "MUbRbwbUbRbwbUbM",
+    "MbbbbbbbbbbbbbbM",
+    "MRbwbUbRbwbUbRbM",
+    "MbbbbbbbbbbbbbbM",
+    "MwbUbRbwbUbRbwbM",
+    "MbbbbbbbbbbbbbbM",
+    "MUbRbwbUbRbwbUbM",
+    "MbbbbbbbbbbbbbbM",
     "MMMMMMMMMMMMMMMM",
 ]
-GROW_LAMP_PAL = {"M": METAL_D, "d": METAL_L, "a": METAL_M, "L": LAMP, "C": LAMP_C}
+GROW_LAMP_PAL = {
+    "M": METAL_D, "d": METAL_L, "a": METAL_M, "b": UV_BOARD,
+    "U": UV_BLUE_C, "u": UV_BLUE, "R": UV_RED_C, "r": UV_RED, "w": UV_WHITE,
+}
+
+# Tapa: aletas de disipador, que es lo que lleva un panel encima.
+GROW_LAMP_TOP = [
+    "MMMMMMMMMMMMMMMM",
+    "MddaaddaaddaaddM",
+    "MddaaddaaddaaddM",
+    "MddaaddaaddaaddM",
+    "MddaaddaaddaaddM",
+    "MddaaddaaddaaddM",
+    "MMMMMMMMMMMMMMMM",
+    "MddaaddaaddaaddM",
+    "MddaaddaaddaaddM",
+    "MddaaddaaddaaddM",
+    "MddaaddaaddaaddM",
+    "MddaaddaaddaaddM",
+    "MddaaddaaddaaddM",
+    "MddaaddaaddaaddM",
+    "MddaaddaaddaaddM",
+    "MMMMMMMMMMMMMMMM",
+]
+
+# Canto: carcasa metalica con rejillas de ventilacion.
+#
+# Sin nada de color: las piezas del chasis son bajas y estrechas, asi que Minecraft
+# les calcula la UV segun su tamanho y cada una acaba ensenhando una franja distinta
+# de esta textura. Una linea morada aqui abajo salia por sitios donde no tocaba.
+# Simetrica arriba y abajo por lo mismo.
+GROW_LAMP_SIDE = [
+    "MMMMMMMMMMMMMMMM",
+    "MddddddddddddddM",
+    "MaaaaaaaaaaaaaaM",
+    "MaaaaaaaaaaaaaaM",
+    "MaMMMMMMMMMMMMaM",
+    "MaaaaaaaaaaaaaaM",
+    "MaaaaaaaaaaaaaaM",
+    "MaMMMMMMMMMMMMaM",
+    "MaaaaaaaaaaaaaaM",
+    "MaaaaaaaaaaaaaaM",
+    "MaMMMMMMMMMMMMaM",
+    "MaaaaaaaaaaaaaaM",
+    "MaaaaaaaaaaaaaaM",
+    "MaaaaaaaaaaaaaaM",
+    "MddddddddddddddM",
+    "MMMMMMMMMMMMMMMM",
+]
 
 # textura de las caras del modelo del secadero: canas de bambu verticales
 RACK_BLOCK = [
@@ -468,13 +528,15 @@ def main():
              os.path.join(ITEM, f"wood_pipe_loaded_{tier}.png"))
     save(from_ascii(BONG_ITEM, BONG_PAL), os.path.join(ITEM, "bong.png"))
     save(from_ascii(RACK_ITEM, RACK_PAL), os.path.join(ITEM, "drying_rack.png"))
-    save(from_ascii(GROW_LAMP, GROW_LAMP_PAL), os.path.join(ITEM, "grow_lamp.png"))
     save(from_ascii(FILTER_TIP, FILTER_PAL), os.path.join(ITEM, "filter_tip.png"))
 
     # ── bloques ──────────────────────────────────────────────────────────────
     # Las baldosas del bong y del secadero las genera gen_models.py, que es quien
     # sabe sobre que geometria se aplican.
+    # Tres caras distintas: los diodos miran al cultivo, no a los cuatro vientos.
     save(from_ascii(GROW_LAMP, GROW_LAMP_PAL), os.path.join(BLOCK, "grow_lamp.png"))
+    save(from_ascii(GROW_LAMP_TOP, GROW_LAMP_PAL), os.path.join(BLOCK, "grow_lamp_top.png"))
+    save(from_ascii(GROW_LAMP_SIDE, GROW_LAMP_PAL), os.path.join(BLOCK, "grow_lamp_side.png"))
 
     # ── fase 4 del cultivo: faltaba (mezcla de la 3 y la 5) ──────────────────
     st3 = Image.open(os.path.join(BLOCK, "cannabis_crop_stage3.png")).convert("RGBA")

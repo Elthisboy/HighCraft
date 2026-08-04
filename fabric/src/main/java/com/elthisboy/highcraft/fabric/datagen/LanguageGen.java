@@ -129,6 +129,8 @@ public class LanguageGen extends FabricLanguageProvider {
         builder.add("highcraft.jade.rack.ready", "Ready: %s");
         builder.add("highcraft.jade.crop.quality", "Quality: %s");
         builder.add("highcraft.jade.crop.crossbreedable", "Can still improve by crossbreeding");
+        builder.add("highcraft.jade.crop.needs_greenhouse",
+                "Needs a roof and a grow lamp nearby");
         builder.add("highcraft.jade.barrel.empty", "Empty");
         builder.add("highcraft.jade.barrel.contents", "%s x %s inside");
         builder.add("highcraft.jade.barrel.progress", "Curing: %s%%");
@@ -150,6 +152,10 @@ public class LanguageGen extends FabricLanguageProvider {
         builder.add("highcraft.process.curing",
                 "Right-click the barrel with dried marijuana and wait a couple of in-game days. "
                         + "Caps at Primo: legendary only comes from crossbreeding.");
+        builder.add("highcraft.process.crossbreed",
+                "A ripe plant next to another ripe plant of equal or better quality slowly "
+                        + "improves on its own. Primo and Legendary need an indoor grow: "
+                        + "no open sky above, and a grow lamp within range.");
         builder.add("highcraft.process.butter",
                 "Right-click a water cauldron placed over fire with dried marijuana.");
         builder.add("highcraft.process.rolling",

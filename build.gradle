@@ -3,6 +3,10 @@ plugins {
     id 'idea'
     id 'fabric-loom'            version "${loom_version}"         apply false
     id 'net.neoforged.moddev'   version "${moddevgradle_version}" apply false
+
+    // Subir a CurseForge desde la linea de comandos. Se aplica en fabric y en
+    // neoforge, que son los que producen jar publicable.
+    id 'net.darkhax.curseforgegradle' version "${curseforgegradle_version}" apply false
 }
 
 subprojects {
@@ -73,6 +77,8 @@ subprojects {
                 mod_description: mod_description,
                 mod_homepage   : mod_homepage,
                 mod_sources    : mod_sources,
+                mod_issues     : mod_issues,
+                mod_updates    : mod_updates,
 
                 minecraft_version     : minecraft_version,
                 fabric_loader_version : fabric_loader_version,

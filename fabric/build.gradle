@@ -1,5 +1,8 @@
+import net.darkhax.curseforgegradle.TaskPublishCurseForge
+
 plugins {
     id 'fabric-loom'
+    id 'net.darkhax.curseforgegradle'
 }
 
 // El datagen escribe en el modulo comun, para que NeoForge use el mismo
@@ -80,4 +83,30 @@ tasks.named('sourcesJar', Jar) {
     from(configurations.commonJava)
     from(configurations.commonResources)
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+// ── Publicar en CurseForge ───────────────────────────────────────────────────
+// Uso:  set CURSEFORGE_TOKEN=...   y luego  ./gradlew publishCurseForge
+//
+// Lanzado desde la raiz sube los dos loaders de una vez, porque neoforge define
+// una tarea con el mismo nombre.
+tasks.register('publishCurseForge', TaskPublishCurseForge) {
+    group = 'publishing'
+    description = 'Sube el jar de Fabric al proyecto de CurseForge.'
+    dependsOn tasks.named('remapJar')
+
+    // El token NUNCA va en el repositorio: sale del entorno o de -Pcurseforge_token=...
+    apiToken = findProperty('curseforge_token') ?: System.getenv('CURSEFORGE_TOKEN') ?: ''
+
+    def file = upload(curseforge_project_id, tasks.named('remapJar').get().archiveFile.get().asFile)
+    file.displayName = "${mod_name} ${mod_version} (Fabric)"
+    file.releaseType = 'release'
+    file.addModLoader('Fabric')
+    file.addGameVersion(minecraft_version)
+    file.addJavaVersion('Java 21')
+    file.changelogType = 'markdown'
+    file.changelog = rootProject.file('CHANGELOG.md').text
+    file.addRequirement('fabric-api')
+    // Opcionales: el mod funciona sin ellos.
+    file.addOptional('jade', 'jei', 'emi')
 }

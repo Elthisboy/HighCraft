@@ -48,11 +48,36 @@ public record CannabisProcess(ResourceLocation id, ItemStack workstation,
     /** Todos los pasos, en el orden en el que los descubre el jugador. */
     public static List<CannabisProcess> all() {
         List<CannabisProcess> processes = new ArrayList<>();
+        processes.addAll(crossbreed());
         processes.addAll(drying());
         processes.addAll(curing());
         processes.addAll(butter());
         processes.addAll(rolling());
         return processes;
+    }
+
+    /**
+     * Cruce: dos plantas maduras pegadas suben de calidad solas.
+     *
+     * <p>Es el unico paso del mod que pasa sin que el jugador toque nada, asi que
+     * es tambien el mas facil de no descubrir nunca. Se pone la lampara de cultivo
+     * como bloque del paso porque de primo en adelante hace falta de verdad.
+     */
+    public static List<CannabisProcess> crossbreed() {
+        List<CannabisProcess> list = new ArrayList<>();
+        for (CannabisTier tier : CannabisTier.values()) {
+            CannabisTier next = tier.next();
+            if (next == tier) {
+                continue;
+            }
+            list.add(new CannabisProcess(
+                    syntheticId("crossbreed/" + tier.id("marijuana_leaves")),
+                    new ItemStack(ModItems.GROW_LAMP.get()),
+                    List.of(new ItemStack(ModItems.leaves(tier)), new ItemStack(ModItems.leaves(tier))),
+                    new ItemStack(ModItems.leaves(next)),
+                    "highcraft.process.crossbreed"));
+        }
+        return list;
     }
 
     /** Secadero: hojas a marihuana seca, sin gastar combustible. */
