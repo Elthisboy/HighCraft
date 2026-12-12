@@ -1,0 +1,77 @@
+package com.elthisboy.highcraft.test;
+
+import com.elthisboy.highcraft.HighCraft;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Prueba en el juego de Fabric (solo desarrollo): ./gradlew :fabric:runClientGameTest
+ *
+ * <p>Crea un mundo, monta la escena de {@link HighCraftChecks}, corre las
+ * comprobaciones, saca capturas (bloques y items en la mano) y escribe los
+ * resultados en highcraft_gametest.txt. Falla si alguna comprobacion falla.
+ */
+public class HighCraftClientGameTest implements FabricClientGameTest {
+
+    private final List<String> results = new ArrayList<>();
+    private int failures;
+
+    @Override
+    public void runTest(ClientGameTestContext ctx) {
+        try (TestSingleplayerContext sp = ctx.worldBuilder().create()) {
+            ctx.waitTicks(40);
+            sp.getServer().runCommand("time set noon");
+            sp.getServer().runCommand("gamerule advance_time false");
+            sp.getServer().runCommand("weather clear");
+            sp.getServer().runCommand("gamemode creative @a");
+            sp.getServer().runOnServer(HighCraftChecks::buildScene);
+            sp.getServer().runOnServer(server -> HighCraftChecks.run(server, this::check));
+
+            sp.getServer().runCommand("fill 6 104 -6 9 104 -4 minecraft:barrier");
+            sp.getServer().runCommand("tp @p 7.5 105 -5 0 40");
+            for (String item : List.of("weed_joint", "wood_pipe[highcraft:loaded_tier=3]", "premium_joint",
+                    "cannabis_seed", "legendary_cannabis_brownie", "drying_rack", "bong", "rolling_table", "grow_lamp")) {
+                sp.getServer().runCommand("give @p highcraft:" + item);
+            }
+            ctx.waitTicks(20);
+            ctx.runOnClient(mc -> {
+                mc.player.setYRot(0);
+                mc.player.setXRot(40);
+            });
+            ctx.waitTicks(160); // que se vayan los avisos de logros
+            ctx.takeScreenshot("highcraft_scene");
+
+            // De noche: la lampara de cultivo da luz y el efecto tinta la pantalla.
+            sp.getServer().runCommand("time set midnight");
+            sp.getServer().runCommand("effect give @p highcraft:high 60 1");
+            ctx.waitTicks(40);
+            ctx.takeScreenshot("highcraft_night_high");
+        }
+        writeResults();
+        if (failures > 0) {
+            throw new AssertionError(failures + " HighCraft check(s) failed, see highcraft_gametest.txt");
+        }
+    }
+
+    private void check(String name, boolean ok, String detail) {
+        if (!ok) {
+            failures++;
+        }
+        results.add((ok ? "PASS " : "FAIL ") + name + " (" + detail + ")");
+        HighCraft.LOGGER.info("[highcraft-test] {} {} ({})", ok ? "PASS" : "FAIL", name, detail);
+    }
+
+    private void writeResults() {
+        try {
+            Files.write(Path.of("highcraft_gametest.txt"), results);
+        } catch (java.io.IOException e) {
+            HighCraft.LOGGER.error("could not write test results", e);
+        }
+    }
+}

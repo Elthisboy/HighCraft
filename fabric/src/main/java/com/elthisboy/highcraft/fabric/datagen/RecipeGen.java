@@ -8,8 +8,7 @@ import net.fabricmc.fabric.api.datagen.v1.provider.FabricRecipeProvider;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.data.recipes.ShapedRecipeBuilder;
-import net.minecraft.data.recipes.ShapelessRecipeBuilder;
+import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
@@ -27,143 +26,160 @@ public class RecipeGen extends FabricRecipeProvider {
     }
 
     @Override
-    public void buildRecipes(RecipeOutput output) {
-        generalRecipes(output);
+    protected RecipeProvider createRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
+        return new Recipes(registries, output);
+    }
 
-        for (CannabisTier tier : CannabisTier.values()) {
-            tierRecipes(output, tier);
+    @Override
+    public String getName() {
+        return "HighCraft recipes";
+    }
+
+    private static final class Recipes extends RecipeProvider {
+
+        private Recipes(HolderLookup.Provider registries, RecipeOutput output) {
+            super(registries, output);
         }
-    }
 
-    // ── Lo que no depende de la calidad ──────────────────────────────────────
+        @Override
+        public void buildRecipes() {
+            generalRecipes();
 
-    private void generalRecipes(RecipeOutput output) {
-        // Semilla de cannabis: semillas de trigo rodeadas de harina de hueso.
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.CANNABIS_SEED.get())
-                .define('S', Items.WHEAT_SEEDS)
-                .define('B', Items.BONE_MEAL)
-                .pattern(" B ")
-                .pattern("BSB")
-                .pattern(" B ")
-                .unlockedBy(getHasName(Items.WHEAT_SEEDS), has(Items.WHEAT_SEEDS))
-                .save(output);
+            for (CannabisTier tier : CannabisTier.values()) {
+                tierRecipes(tier);
+            }
+        }
 
-        // Blunt: liado con hoja de bambu en vez de papel.
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.BLUNT.get(), 2)
-                .define('B', Items.BAMBOO)
-                .define('W', ModItems.dried(CannabisTier.NORMAL))
-                .pattern("BBB")
-                .pattern("WWW")
-                .pattern("BBB")
-                .unlockedBy(getHasName(ModItems.dried(CannabisTier.NORMAL)),
-                        has(ModItems.dried(CannabisTier.NORMAL)))
-                .save(output);
+        // ── Lo que no depende de la calidad ──────────────────────────────────────
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.WOOD_PIPE.get())
-                .define('B', Items.BOWL)
-                .define('S', Items.STICK)
-                .pattern("  S")
-                .pattern(" S ")
-                .pattern("B  ")
-                .unlockedBy(getHasName(Items.BOWL), has(Items.BOWL))
-                .save(output);
+        private void generalRecipes() {
+            // Semilla de cannabis: semillas de trigo rodeadas de harina de hueso.
+            shaped(RecipeCategory.MISC, ModItems.CANNABIS_SEED.get())
+                    .define('S', Items.WHEAT_SEEDS)
+                    .define('B', Items.BONE_MEAL)
+                    .pattern(" B ")
+                    .pattern("BSB")
+                    .pattern(" B ")
+                    .unlockedBy(getHasName(Items.WHEAT_SEEDS), has(Items.WHEAT_SEEDS))
+                    .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.DRYING_RACK.get())
-                .define('S', Items.STICK)
-                .define('B', Items.BAMBOO)
-                .pattern("SSS")
-                .pattern("B B")
-                .pattern("S S")
-                .unlockedBy(getHasName(Items.BAMBOO), has(Items.BAMBOO))
-                .save(output);
+            // Blunt: liado con hoja de bambu en vez de papel.
+            shaped(RecipeCategory.MISC, ModItems.BLUNT.get(), 2)
+                    .define('B', Items.BAMBOO)
+                    .define('W', ModItems.dried(CannabisTier.NORMAL))
+                    .pattern("BBB")
+                    .pattern("WWW")
+                    .pattern("BBB")
+                    .unlockedBy(getHasName(ModItems.dried(CannabisTier.NORMAL)),
+                            has(ModItems.dried(CannabisTier.NORMAL)))
+                    .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.BONG.get())
-                .define('G', Items.GLASS)
-                .define('B', Items.BAMBOO)
-                .pattern(" G ")
-                .pattern("GBG")
-                .pattern("GGG")
-                .unlockedBy(getHasName(Items.GLASS), has(Items.GLASS))
-                .save(output);
+            shaped(RecipeCategory.MISC, ModItems.WOOD_PIPE.get())
+                    .define('B', Items.BOWL)
+                    .define('S', Items.STICK)
+                    .pattern("  S")
+                    .pattern(" S ")
+                    .pattern("B  ")
+                    .unlockedBy(getHasName(Items.BOWL), has(Items.BOWL))
+                    .save(output);
 
-        // Lampara de cultivo: hierro, cristal y piedra luminosa.
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.GROW_LAMP.get())
-                .define('I', Items.IRON_INGOT)
-                .define('G', Items.GLASS)
-                .define('L', Items.GLOWSTONE)
-                .pattern("III")
-                .pattern("GLG")
-                .pattern("III")
-                .unlockedBy(getHasName(Items.GLOWSTONE), has(Items.GLOWSTONE))
-                .save(output);
+            shaped(RecipeCategory.MISC, ModItems.DRYING_RACK.get())
+                    .define('S', Items.STICK)
+                    .define('B', Items.BAMBOO)
+                    .pattern("SSS")
+                    .pattern("B B")
+                    .pattern("S S")
+                    .unlockedBy(getHasName(Items.BAMBOO), has(Items.BAMBOO))
+                    .save(output);
 
-        // Barril de curado: duelas de madera con aros de hierro.
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.CURING_BARREL.get())
-                .define('P', ItemTags.PLANKS)
-                .define('I', Items.IRON_INGOT)
-                .pattern("PIP")
-                .pattern("P P")
-                .pattern("PIP")
-                .unlockedBy(getHasName(Items.IRON_INGOT), has(Items.IRON_INGOT))
-                .save(output);
+            shaped(RecipeCategory.MISC, ModItems.BONG.get())
+                    .define('G', Items.GLASS)
+                    .define('B', Items.BAMBOO)
+                    .pattern(" G ")
+                    .pattern("GBG")
+                    .pattern("GGG")
+                    .unlockedBy(getHasName(Items.GLASS), has(Items.GLASS))
+                    .save(output);
 
-        // Mesa de liar: tablero con fieltro sobre patas.
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.ROLLING_TABLE.get())
-                .define('W', Items.GREEN_WOOL)
-                .define('C', Items.CRAFTING_TABLE)
-                .define('P', Items.PAPER)
-                .define('S', Items.STICK)
-                .pattern(" W ")
-                .pattern("PCP")
-                .pattern("S S")
-                .unlockedBy(getHasName(Items.CRAFTING_TABLE), has(Items.CRAFTING_TABLE))
-                .save(output);
+            // Lampara de cultivo: hierro, cristal y piedra luminosa.
+            shaped(RecipeCategory.MISC, ModItems.GROW_LAMP.get())
+                    .define('I', Items.IRON_INGOT)
+                    .define('G', Items.GLASS)
+                    .define('L', Items.GLOWSTONE)
+                    .pattern("III")
+                    .pattern("GLG")
+                    .pattern("III")
+                    .unlockedBy(getHasName(Items.GLOWSTONE), has(Items.GLOWSTONE))
+                    .save(output);
 
-        // Filtros: papel y un poco de cuerda.
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.FILTER_TIP.get(), 4)
-                .requires(Items.PAPER)
-                .requires(Items.PAPER)
-                .requires(Items.STRING)
-                .unlockedBy(getHasName(Items.PAPER), has(Items.PAPER))
-                .save(output);
-    }
+            // Barril de curado: duelas de madera con aros de hierro.
+            shaped(RecipeCategory.MISC, ModItems.CURING_BARREL.get())
+                    .define('P', tag(ItemTags.PLANKS))
+                    .define('I', Items.IRON_INGOT)
+                    .pattern("PIP")
+                    .pattern("P P")
+                    .pattern("PIP")
+                    .unlockedBy(getHasName(Items.IRON_INGOT), has(Items.IRON_INGOT))
+                    .save(output);
 
-    // ── Una tanda por cada calidad ───────────────────────────────────────────
+            // Mesa de liar: tablero con fieltro sobre patas.
+            shaped(RecipeCategory.MISC, ModItems.ROLLING_TABLE.get())
+                    .define('W', Items.GREEN_WOOL)
+                    .define('C', Items.CRAFTING_TABLE)
+                    .define('P', Items.PAPER)
+                    .define('S', Items.STICK)
+                    .pattern(" W ")
+                    .pattern("PCP")
+                    .pattern("S S")
+                    .unlockedBy(getHasName(Items.CRAFTING_TABLE), has(Items.CRAFTING_TABLE))
+                    .save(output);
 
-    private void tierRecipes(RecipeOutput output, CannabisTier tier) {
-        // Secar hojas en el horno (la alternativa lenta es el secadero).
-        SimpleCookingRecipeBuilder.smelting(
-                        Ingredient.of(ModItems.leaves(tier)),
-                        RecipeCategory.MISC,
-                        ModItems.dried(tier),
-                        tier.smeltExperience(),
-                        SMELT_TIME)
-                .unlockedBy(getHasName(ModItems.leaves(tier)), has(ModItems.leaves(tier)))
-                .save(output, HighCraft.id(tier.id("dried_marijuana") + "_from_smelting"));
+            // Filtros: papel y un poco de cuerda.
+            shapeless(RecipeCategory.MISC, ModItems.FILTER_TIP.get(), 4)
+                    .requires(Items.PAPER)
+                    .requires(Items.PAPER)
+                    .requires(Items.STRING)
+                    .unlockedBy(getHasName(Items.PAPER), has(Items.PAPER))
+                    .save(output);
+        }
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.joint(tier), 2)
-                .define('P', Items.PAPER)
-                .define('W', ModItems.dried(tier))
-                .pattern("PPP")
-                .pattern("WWW")
-                .pattern("PPP")
-                .unlockedBy(getHasName(ModItems.dried(tier)), has(ModItems.dried(tier)))
-                .save(output);
+        // ── Una tanda por cada calidad ───────────────────────────────────────────
 
-        // La comida ya no sale de la seca directamente: pasa por la mantequilla,
-        // que se cocina en un caldero al fuego. Cadena mas larga y con un paso
-        // que no es de mesa de crafteo.
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.edible(tier))
-                .requires(Items.COOKIE)
-                .requires(ModItems.butter(tier))
-                .unlockedBy(getHasName(ModItems.butter(tier)), has(ModItems.butter(tier)))
-                .save(output);
+        private void tierRecipes(CannabisTier tier) {
+            // Secar hojas en el horno (la alternativa lenta es el secadero).
+            SimpleCookingRecipeBuilder.smelting(
+                            Ingredient.of(ModItems.leaves(tier)),
+                            RecipeCategory.MISC,
+                            ModItems.dried(tier),
+                            tier.smeltExperience(),
+                            SMELT_TIME)
+                    .unlockedBy(getHasName(ModItems.leaves(tier)), has(ModItems.leaves(tier)))
+                    .save(output, HighCraft.id(tier.id("dried_marijuana") + "_from_smelting").toString());
 
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.cookie(tier), 4)
-                .requires(Items.WHEAT)
-                .requires(Items.WHEAT)
-                .requires(ModItems.butter(tier))
-                .unlockedBy(getHasName(ModItems.butter(tier)), has(ModItems.butter(tier)))
-                .save(output);
+            shaped(RecipeCategory.MISC, ModItems.joint(tier), 2)
+                    .define('P', Items.PAPER)
+                    .define('W', ModItems.dried(tier))
+                    .pattern("PPP")
+                    .pattern("WWW")
+                    .pattern("PPP")
+                    .unlockedBy(getHasName(ModItems.dried(tier)), has(ModItems.dried(tier)))
+                    .save(output);
+
+            // La comida ya no sale de la seca directamente: pasa por la mantequilla,
+            // que se cocina en un caldero al fuego. Cadena mas larga y con un paso
+            // que no es de mesa de crafteo.
+            shapeless(RecipeCategory.FOOD, ModItems.edible(tier))
+                    .requires(Items.COOKIE)
+                    .requires(ModItems.butter(tier))
+                    .unlockedBy(getHasName(ModItems.butter(tier)), has(ModItems.butter(tier)))
+                    .save(output);
+
+            shapeless(RecipeCategory.FOOD, ModItems.cookie(tier), 4)
+                    .requires(Items.WHEAT)
+                    .requires(Items.WHEAT)
+                    .requires(ModItems.butter(tier))
+                    .unlockedBy(getHasName(ModItems.butter(tier)), has(ModItems.butter(tier)))
+                    .save(output);
+        }
     }
 }

@@ -7,15 +7,15 @@ import com.elthisboy.highcraft.content.item.CannabisSeedItem;
 import com.elthisboy.highcraft.content.item.PipeItem;
 import com.elthisboy.highcraft.content.item.SmokeableItem;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemNameBlockItem;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumMap;
 import java.util.Map;
-import java.util.function.Supplier;
+import java.util.function.Function;
 
 /**
  * Todos los items del mod.
@@ -56,64 +56,61 @@ public final class ModItems {
      */
     private static final int PRODUCT_STACK = 16;
 
-    private static Item.Properties product() {
-        return new Item.Properties().stacksTo(PRODUCT_STACK);
+    private static Item.Properties product(ResourceKey<Item> key) {
+        return new Item.Properties().setId(key).stacksTo(PRODUCT_STACK);
     }
 
     static {
         CANNABIS_SEED = register("cannabis_seed",
-                () -> new CannabisSeedItem(ModBlocks.CANNABIS_CROP.get(), new Item.Properties()));
+                key -> new CannabisSeedItem(ModBlocks.CANNABIS_CROP.get(), new Item.Properties().setId(key).useItemDescriptionPrefix()));
 
         for (CannabisTier tier : CannabisTier.values()) {
-            LEAVES.put(tier, register(tier.id("marijuana_leaves"), () -> new CannabisMaterialItem(
-                    new Item.Properties(), tier, CannabisMaterialItem.Kind.LEAVES)));
+            LEAVES.put(tier, register(tier.id("marijuana_leaves"), key -> new CannabisMaterialItem(new Item.Properties().setId(key), tier, CannabisMaterialItem.Kind.LEAVES)));
         }
         for (CannabisTier tier : CannabisTier.values()) {
-            DRIED.put(tier, register(tier.id("dried_marijuana"), () -> new CannabisMaterialItem(
-                    new Item.Properties(), tier, CannabisMaterialItem.Kind.DRIED)));
+            DRIED.put(tier, register(tier.id("dried_marijuana"), key -> new CannabisMaterialItem(new Item.Properties().setId(key), tier, CannabisMaterialItem.Kind.DRIED)));
         }
         for (CannabisTier tier : CannabisTier.values()) {
             JOINTS.put(tier, register(tier.jointId(),
-                    () -> new SmokeableItem(product(), tier, tier.jointUseTicks())));
+                    key -> new SmokeableItem(product(key), tier, tier.jointUseTicks())));
         }
 
         BLUNT = register("blunt",
-                () -> new SmokeableItem(product(), CannabisTier.NORMAL, BLUNT_USE_TICKS));
-        WOOD_PIPE = register("wood_pipe", () -> new PipeItem(new Item.Properties()));
+                key -> new SmokeableItem(product(key), CannabisTier.NORMAL, BLUNT_USE_TICKS));
+        WOOD_PIPE = register("wood_pipe", key -> new PipeItem(new Item.Properties().setId(key)));
 
-        FILTER_TIP = register("filter_tip", () -> new Item(product()));
+        FILTER_TIP = register("filter_tip", key -> new Item(product(key)));
 
         // Mantequilla: paso intermedio entre la seca y la comida.
         for (CannabisTier tier : CannabisTier.values()) {
-            BUTTER.put(tier, register(tier.id("cannabis_butter"), () -> new CannabisMaterialItem(
-                    product(), tier, CannabisMaterialItem.Kind.BUTTER)));
+            BUTTER.put(tier, register(tier.id("cannabis_butter"), key -> new CannabisMaterialItem(product(key), tier, CannabisMaterialItem.Kind.BUTTER)));
         }
         for (CannabisTier tier : CannabisTier.values()) {
             EDIBLES.put(tier, register(tier.id("cannabis_brownie"),
-                    () -> new CannabisEdibleItem(product(), tier)));
+                    key -> new CannabisEdibleItem(product(key), tier)));
         }
         for (CannabisTier tier : CannabisTier.values()) {
             COOKIES.put(tier, register(tier.id("cannabis_cookie"),
-                    () -> new CannabisEdibleItem(product(), tier)));
+                    key -> new CannabisEdibleItem(product(key), tier)));
         }
 
         DRYING_RACK = register("drying_rack",
-                () -> new BlockItem(ModBlocks.DRYING_RACK.get(), new Item.Properties()));
+                key -> new BlockItem(ModBlocks.DRYING_RACK.get(), new Item.Properties().setId(key).useBlockDescriptionPrefix()));
         BONG = register("bong",
-                () -> new BlockItem(ModBlocks.BONG.get(), product()));
+                key -> new BlockItem(ModBlocks.BONG.get(), product(key).useBlockDescriptionPrefix()));
         GROW_LAMP = register("grow_lamp",
-                () -> new BlockItem(ModBlocks.GROW_LAMP.get(), new Item.Properties()));
+                key -> new BlockItem(ModBlocks.GROW_LAMP.get(), new Item.Properties().setId(key).useBlockDescriptionPrefix()));
         CURING_BARREL = register("curing_barrel",
-                () -> new BlockItem(ModBlocks.CURING_BARREL.get(), new Item.Properties()));
+                key -> new BlockItem(ModBlocks.CURING_BARREL.get(), new Item.Properties().setId(key).useBlockDescriptionPrefix()));
         ROLLING_TABLE = register("rolling_table",
-                () -> new BlockItem(ModBlocks.ROLLING_TABLE.get(), new Item.Properties()));
+                key -> new BlockItem(ModBlocks.ROLLING_TABLE.get(), new Item.Properties().setId(key).useBlockDescriptionPrefix()));
     }
 
     private ModItems() {
     }
 
-    private static RegistryEntry<Item> register(String name, Supplier<? extends Item> factory) {
-        return ModRegistries.register(Registries.ITEM, name, factory);
+    private static RegistryEntry<Item> register(String name, Function<ResourceKey<Item>, ? extends Item> factory) {
+        return ModRegistries.registerKeyed(Registries.ITEM, name, factory);
     }
 
     public static void init() {

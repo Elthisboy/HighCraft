@@ -110,7 +110,7 @@ public class CannabisProcessCategory implements IRecipeCategory<CannabisProcess>
         }
 
         // El bloque donde se hace: catalizador, no ingrediente.
-        builder.addSlot(RecipeIngredientRole.CATALYST, STATION_X, ROW_Y)
+        builder.addSlot(RecipeIngredientRole.CRAFTING_STATION, STATION_X, ROW_Y)
                 .addItemStack(process.workstation());
 
         builder.addSlot(RecipeIngredientRole.OUTPUT, OUTPUT_X, ROW_Y)

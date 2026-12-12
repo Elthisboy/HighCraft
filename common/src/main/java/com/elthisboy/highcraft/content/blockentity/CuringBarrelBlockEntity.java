@@ -7,8 +7,6 @@ import com.elthisboy.highcraft.registry.ModBlockEntities;
 import com.elthisboy.highcraft.registry.ModItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -18,6 +16,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.Nullable;
 
 /** Contenido y temporizador del barril de curado. */
@@ -234,11 +234,19 @@ public class CuringBarrelBlockEntity extends BlockEntity {
         return CURING_CEILING;
     }
 
+    /** Al romper el bloque se devuelve lo que hubiera dentro. */
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        if (this.level != null) {
+            this.dropContents(this.level, pos);
+        }
+    }
+
     // ── Guardado ─────────────────────────────────────────────────────────────
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
+    protected void saveAdditional(ValueOutput tag) {
+        super.saveAdditional(tag);
         if (this.tier != null) {
             tag.putString(KEY_TIER, this.tier.name());
             tag.putInt(KEY_COUNT, this.count);
@@ -247,23 +255,23 @@ public class CuringBarrelBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
+    protected void loadAdditional(ValueInput tag) {
+        super.loadAdditional(tag);
         this.tier = null;
         this.count = 0;
         this.startedAt = 0L;
 
-        if (!tag.contains(KEY_TIER)) {
+        String name = tag.getStringOr(KEY_TIER, "");
+        if (name.isEmpty()) {
             return;
         }
-        String name = tag.getString(KEY_TIER);
         for (CannabisTier candidate : CannabisTier.values()) {
             if (candidate.name().equals(name)) {
                 this.tier = candidate;
                 break;
             }
         }
-        this.count = tag.getInt(KEY_COUNT);
-        this.startedAt = tag.getLong(KEY_STARTED);
+        this.count = tag.getIntOr(KEY_COUNT, 0);
+        this.startedAt = tag.getLongOr(KEY_STARTED, 0L);
     }
 }

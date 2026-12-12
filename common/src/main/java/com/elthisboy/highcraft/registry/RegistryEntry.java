@@ -4,7 +4,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.function.Supplier;
 
@@ -33,8 +33,8 @@ public final class RegistryEntry<T> implements Supplier<T> {
         return this.key;
     }
 
-    public ResourceLocation id() {
-        return this.key.location();
+    public Identifier id() {
+        return this.key.identifier();
     }
 
     /**
@@ -52,7 +52,7 @@ public final class RegistryEntry<T> implements Supplier<T> {
     @Override
     public T get() {
         if (this.value == null) {
-            throw new IllegalStateException(this.key.location() + " todavia no esta registrado. "
+            throw new IllegalStateException(this.key.identifier() + " todavia no esta registrado. "
                     + "No llames a get() al inicializar clases: hazlo en tiempo de juego.");
         }
         return this.value;
@@ -62,7 +62,7 @@ public final class RegistryEntry<T> implements Supplier<T> {
     @SuppressWarnings("unchecked")
     public Holder<T> holder() {
         if (this.holder == null) {
-            Registry<T> registry = (Registry<T>) BuiltInRegistries.REGISTRY.get(this.key.registry());
+            Registry<T> registry = (Registry<T>) BuiltInRegistries.REGISTRY.getValue(this.key.registry());
             if (registry == null) {
                 throw new IllegalStateException("Registro desconocido: " + this.key.registry());
             }
@@ -73,6 +73,6 @@ public final class RegistryEntry<T> implements Supplier<T> {
 
     @Override
     public String toString() {
-        return "RegistryEntry[" + this.key.location() + "]";
+        return "RegistryEntry[" + this.key.identifier() + "]";
     }
 }

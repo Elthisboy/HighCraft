@@ -6,7 +6,7 @@ import com.elthisboy.highcraft.content.blockentity.CuringBarrelBlockEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IBlockComponentProvider;
@@ -22,11 +22,11 @@ import snownee.jade.api.config.IPluginConfig;
  * {@link IServerDataProvider}: Jade manda el {@link CompoundTag} al cliente y el
  * tooltip lo lee de ahi.
  */
-public enum CuringBarrelProvider implements IBlockComponentProvider, IServerDataProvider<BlockAccessor> {
+public enum CuringBarrelProvider implements IBlockComponentProvider {
 
     INSTANCE;
 
-    private static final ResourceLocation UID = HighCraft.id("curing_barrel");
+    private static final Identifier UID = HighCraft.id("curing_barrel");
 
     private static final String KEY_TIER = "tier";
     private static final String KEY_COUNT = "count";
@@ -40,23 +40,12 @@ public enum CuringBarrelProvider implements IBlockComponentProvider, IServerData
     private static final long REAL_SECONDS_PER_DAY = 1200L;
 
     @Override
-    public ResourceLocation getUid() {
+    public Identifier getUid() {
         return UID;
     }
 
     // ── Servidor ─────────────────────────────────────────────────────────────
 
-    @Override
-    public void appendServerData(CompoundTag tag, BlockAccessor accessor) {
-        BlockEntity blockEntity = accessor.getBlockEntity();
-        if (!(blockEntity instanceof CuringBarrelBlockEntity barrel) || barrel.tier() == null) {
-            return;
-        }
-        tag.putString(KEY_TIER, barrel.tier().name());
-        tag.putInt(KEY_COUNT, barrel.count());
-        tag.putLong(KEY_TICKS, barrel.remainingTicks());
-        tag.putFloat(KEY_PROGRESS, barrel.progress());
-    }
 
     // ── Cliente ──────────────────────────────────────────────────────────────
 
@@ -68,10 +57,10 @@ public enum CuringBarrelProvider implements IBlockComponentProvider, IServerData
             return;
         }
 
-        CannabisTier tier = tierOf(data.getString(KEY_TIER));
-        int count = data.getInt(KEY_COUNT);
-        long ticks = data.getLong(KEY_TICKS);
-        int percent = Math.round(data.getFloat(KEY_PROGRESS) * 100.0F);
+        CannabisTier tier = tierOf(data.getStringOr(KEY_TIER, ""));
+        int count = data.getIntOr(KEY_COUNT, 0);
+        long ticks = data.getLongOr(KEY_TICKS, 0L);
+        int percent = Math.round(data.getFloatOr(KEY_PROGRESS, 0.0F) * 100.0F);
 
         tooltip.add(Component.translatable("highcraft.jade.barrel.contents", count, tier.displayName()));
 
@@ -106,5 +95,30 @@ public enum CuringBarrelProvider implements IBlockComponentProvider, IServerData
             }
         }
         return CannabisTier.NORMAL;
+    }
+
+    /**
+     * Datos de servidor. Desde Jade 21 (Minecraft 1.21.6+) no pueden ir en la
+     * misma clase que el tooltip de cliente; comparten el uid.
+     */
+    public enum Data implements IServerDataProvider<BlockAccessor> {
+
+        INSTANCE;
+
+        @Override
+        public Identifier getUid() {
+            return UID;
+        }
+        @Override
+        public void appendServerData(CompoundTag tag, BlockAccessor accessor) {
+            BlockEntity blockEntity = accessor.getBlockEntity();
+            if (!(blockEntity instanceof CuringBarrelBlockEntity barrel) || barrel.tier() == null) {
+                return;
+            }
+            tag.putString(KEY_TIER, barrel.tier().name());
+            tag.putInt(KEY_COUNT, barrel.count());
+            tag.putLong(KEY_TICKS, barrel.remainingTicks());
+            tag.putFloat(KEY_PROGRESS, barrel.progress());
+        }
     }
 }

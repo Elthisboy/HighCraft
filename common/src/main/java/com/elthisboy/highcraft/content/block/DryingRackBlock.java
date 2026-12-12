@@ -12,7 +12,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -98,31 +97,31 @@ public class DryingRackBlock extends Block {
 
     /** La luz del sol atraviesa los huecos entre los listones. */
     @Override
-    protected boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
+    protected boolean propagatesSkylightDown(BlockState state) {
         return true;
     }
 
     @Override
-    protected int getLightBlock(BlockState state, BlockGetter level, BlockPos pos) {
+    protected int getLightBlock(BlockState state) {
         return 0;
     }
 
     // ── Cargar el secadero con hojas ─────────────────────────────────────────
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hit) {
         if (state.getValue(DRYING_STAGE) != 0) {
             // Ya hay algo dentro: que se encargue useWithoutItem (recoger / ver progreso).
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
 
         CannabisTier tier = ModItems.tierOfLeaves(stack);
         if (tier == null) {
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
 
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             level.setBlockAndUpdate(pos, state
                     .setValue(DRYING_STAGE, 1)
                     .setValue(LEAF_TYPE, tier.ordinal() + 1));
@@ -131,7 +130,7 @@ public class DryingRackBlock extends Block {
             }
             level.playSound(null, pos, SoundEvents.GRASS_PLACE, SoundSource.BLOCKS, 0.6F, 1.2F);
         }
-        return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        return InteractionResult.SUCCESS;
     }
 
     // ── Recoger el producto / consultar el progreso ──────────────────────────
@@ -145,20 +144,20 @@ public class DryingRackBlock extends Block {
         }
 
         if (stage < READY_STAGE) {
-            if (!level.isClientSide) {
+            if (!level.isClientSide()) {
                 player.displayClientMessage(Component.translatable(
                         "block.highcraft.drying_rack.drying", stage, READY_STAGE), true);
             }
-            return InteractionResult.sidedSuccess(level.isClientSide);
+            return InteractionResult.SUCCESS;
         }
 
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             CannabisTier tier = tierOf(state);
             Block.popResource(level, pos, new ItemStack(ModItems.dried(tier)));
             level.setBlockAndUpdate(pos, state.setValue(DRYING_STAGE, 0).setValue(LEAF_TYPE, 0));
             level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.4F, 1.0F);
         }
-        return InteractionResult.sidedSuccess(level.isClientSide);
+        return InteractionResult.SUCCESS;
     }
 
     // ── Avance del secado ────────────────────────────────────────────────────
@@ -227,7 +226,7 @@ public class DryingRackBlock extends Block {
 
     /** Le da el sol de lleno: cielo despejado encima, de dia y sin lluvia. */
     public static boolean isInSun(Level level, BlockPos pos) {
-        return level.canSeeSky(pos.above()) && level.isDay() && !level.isRaining();
+        return level.canSeeSky(pos.above()) && level.isBrightOutside() && !level.isRaining();
     }
 
     /** Tickea tambien cuando ya esta listo, para poder pasarse. */

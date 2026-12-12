@@ -10,7 +10,7 @@ displayName = "${mod_name}"
 displayURL = "${mod_homepage}"
 # NeoForge lo consulta al arrancar y avisa en la lista de mods si hay version nueva.
 updateJSONURL = "${mod_updates}"
-logoFile = "assets/highcraft/icon.png"
+iconFile = "assets/highcraft/icon.png"
 authors = "${mod_authors}"
 description = '''
 ${mod_description}
@@ -19,13 +19,13 @@ ${mod_description}
 [[dependencies.highcraft]]
 modId = "neoforge"
 type = "required"
-versionRange = "[21.1,)"
+versionRange = "[21.11,)"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.highcraft]]
 modId = "minecraft"
 type = "required"
-versionRange = "[1.21.1,1.21.2)"
+versionRange = "[1.21.11,1.22)"
 ordering = "NONE"
 side = "BOTH"

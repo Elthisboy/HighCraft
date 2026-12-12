@@ -1,26 +1,27 @@
 package com.elthisboy.highcraft.content.item;
 
+import net.minecraft.world.item.component.TooltipDisplay;
+import java.util.function.Consumer;
 import com.elthisboy.highcraft.content.CannabisTier;
 import com.elthisboy.highcraft.content.effect.CannabisEffects;
 import com.elthisboy.highcraft.registry.ModItems;
 import com.elthisboy.highcraft.registry.ModSounds;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
 
 /**
  * Base de todo lo que se fuma (porros, blunt, pipa).
@@ -68,26 +69,27 @@ public class SmokeableItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
+                                Consumer<Component> tooltip, TooltipFlag flag) {
         CannabisTooltips.quality(tooltip, this.tier);
         CannabisTooltips.duration(tooltip, this.tier.smokeDuration());
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
         // La calada suena una sola vez al empezar. Antes habia un crepitar cada
         // segundo; con una grabacion real de 3 s eso se solaparia consigo mismo.
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             level.playSound(null, player.blockPosition(), ModSounds.SMOKE_INHALE.get(),
                     SoundSource.PLAYERS, 0.7F, 0.95F + level.random.nextFloat() * 0.1F);
         }
         player.startUsingItem(hand);
-        return InteractionResultHolder.consume(player.getItemInHand(hand));
+        return InteractionResult.CONSUME;
     }
 
     @Override
-    public UseAnim getUseAnimation(ItemStack stack) {
-        return UseAnim.BOW;
+    public ItemUseAnimation getUseAnimation(ItemStack stack) {
+        return ItemUseAnimation.BOW;
     }
 
     @Override
@@ -97,7 +99,7 @@ public class SmokeableItem extends Item {
 
     @Override
     public void onUseTick(Level level, LivingEntity entity, ItemStack stack, int remainingUseDuration) {
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             spawnSmoke(level, entity);
         }
     }
@@ -134,7 +136,7 @@ public class SmokeableItem extends Item {
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
         // El servidor manda: en el cliente no se toca ni el inventario ni los efectos.
-        if (level.isClientSide || !(entity instanceof Player player)) {
+        if (level.isClientSide() || !(entity instanceof Player player)) {
             return stack;
         }
 

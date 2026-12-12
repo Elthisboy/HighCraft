@@ -52,7 +52,7 @@ public class GrowLampBlock extends BaseEntityBlock {
 
     /** Color de la neblina: el magenta que sale de mezclar los diodos rojos y azules. */
     private static final DustParticleOptions HAZE =
-            new DustParticleOptions(new Vector3f(0.85F, 0.32F, 0.95F), 1.5F);
+            new DustParticleOptions(0xD952F2, 1.5F);
 
     private static final int HAZE_PARTICLES = 2;
 
@@ -98,7 +98,7 @@ public class GrowLampBlock extends BaseEntityBlock {
     @Nullable
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state,
                                                                   BlockEntityType<T> type) {
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return null;
         }
         return createTickerHelper(type, ModBlockEntities.growLamp(), GrowLampBlockEntity::serverTick);

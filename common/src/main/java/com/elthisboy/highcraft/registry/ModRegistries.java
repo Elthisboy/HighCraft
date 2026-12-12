@@ -10,6 +10,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
@@ -41,6 +42,19 @@ public final class ModRegistries {
                                                 Supplier<? extends T> factory) {
         ResourceKey<T> key = ResourceKey.create(registry, HighCraft.id(name));
         RegistryEntry<T> entry = new RegistryEntry<>(key, factory);
+        ENTRIES.computeIfAbsent(registry, unused -> new ArrayList<>()).add(entry);
+        return entry;
+    }
+
+    /**
+     * Igual que {@link #register(ResourceKey, String, Supplier)}, pero la fabrica
+     * recibe la clave: desde 1.21.2 bloques e items la necesitan en sus
+     * {@code Properties} ({@code setId}).
+     */
+    public static <T> RegistryEntry<T> registerKeyed(ResourceKey<? extends Registry<T>> registry, String name,
+                                                     Function<ResourceKey<T>, ? extends T> factory) {
+        ResourceKey<T> key = ResourceKey.create(registry, HighCraft.id(name));
+        RegistryEntry<T> entry = new RegistryEntry<>(key, () -> factory.apply(key));
         ENTRIES.computeIfAbsent(registry, unused -> new ArrayList<>()).add(entry);
         return entry;
     }

@@ -1,10 +1,12 @@
 package com.elthisboy.highcraft.content.item;
 
+import net.minecraft.world.item.component.TooltipDisplay;
+import java.util.function.Consumer;
 import com.elthisboy.highcraft.content.CannabisTier;
 import com.elthisboy.highcraft.content.block.CannabisCropBlock;
 import com.elthisboy.highcraft.registry.ModComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.ItemNameBlockItem;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -12,7 +14,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
 
 /**
  * Semilla de cannabis, que <b>hereda la calidad</b> de la planta de la que salio.
@@ -22,7 +23,7 @@ import java.util.List;
  * lleva la calidad encima (un componente de item) y la planta nace con ella, asi
  * que una linea genetica buena se conserva entre cosechas y entre partidas.
  */
-public class CannabisSeedItem extends ItemNameBlockItem {
+public class CannabisSeedItem extends BlockItem {
 
     public CannabisSeedItem(Block block, Properties properties) {
         super(block, properties);
@@ -56,7 +57,8 @@ public class CannabisSeedItem extends ItemNameBlockItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
+                                Consumer<Component> tooltip, TooltipFlag flag) {
         CannabisTooltips.quality(tooltip, tierOf(stack));
         CannabisTooltips.hint(tooltip, "highcraft.tooltip.seed");
     }

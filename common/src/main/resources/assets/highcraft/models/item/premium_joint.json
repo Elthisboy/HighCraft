@@ -2,13 +2,5 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "highcraft:item/premium_joint"
-  },
-  "overrides": [
-    {
-      "predicate": {
-        "highcraft:in_use": 1
-      },
-      "model": "highcraft:item/premium_joint_in_use"
-    }
-  ]
+  }
 }

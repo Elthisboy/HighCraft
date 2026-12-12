@@ -3,7 +3,7 @@ package com.elthisboy.highcraft.compat.jade;
 import com.elthisboy.highcraft.HighCraft;
 import com.elthisboy.highcraft.content.block.CannabisCropBlock;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import snownee.jade.api.BlockAccessor;
@@ -22,10 +22,10 @@ public enum CannabisCropProvider implements IBlockComponentProvider {
 
     INSTANCE;
 
-    private static final ResourceLocation UID = HighCraft.id("cannabis_crop");
+    private static final Identifier UID = HighCraft.id("cannabis_crop");
 
     @Override
-    public ResourceLocation getUid() {
+    public Identifier getUid() {
         return UID;
     }
 

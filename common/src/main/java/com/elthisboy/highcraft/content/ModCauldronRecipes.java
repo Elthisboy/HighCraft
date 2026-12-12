@@ -1,10 +1,10 @@
 package com.elthisboy.highcraft.content;
 
 import com.elthisboy.highcraft.registry.ModItems;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -39,10 +39,10 @@ public final class ModCauldronRecipes {
     private static CauldronInteraction cook(CannabisTier tier) {
         return (state, level, pos, player, hand, stack) -> {
             if (!isHeated(level, pos)) {
-                return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                return InteractionResult.TRY_WITH_EMPTY_HAND;
             }
 
-            if (!level.isClientSide) {
+            if (!level.isClientSide()) {
                 if (!player.getAbilities().instabuild) {
                     stack.shrink(1);
                 }
@@ -55,7 +55,7 @@ public final class ModCauldronRecipes {
                 LayeredCauldronBlock.lowerFillLevel(state, level, pos);
                 level.playSound(null, pos, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 0.8F, 1.0F);
             }
-            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+            return InteractionResult.SUCCESS;
         };
     }
 

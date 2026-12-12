@@ -4,7 +4,7 @@ import com.elthisboy.highcraft.HighCraft;
 import com.elthisboy.highcraft.content.block.DryingRackBlock;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.state.BlockState;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IBlockComponentProvider;
@@ -16,10 +16,10 @@ public enum DryingRackProvider implements IBlockComponentProvider {
 
     INSTANCE;
 
-    private static final ResourceLocation UID = HighCraft.id("drying_rack");
+    private static final Identifier UID = HighCraft.id("drying_rack");
 
     @Override
-    public ResourceLocation getUid() {
+    public Identifier getUid() {
         return UID;
     }
 

@@ -4,7 +4,7 @@ import com.elthisboy.highcraft.HighCraft;
 import com.elthisboy.highcraft.content.CannabisTier;
 import com.elthisboy.highcraft.registry.ModItems;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -24,7 +24,7 @@ import java.util.List;
  * @param output      lo que sale
  * @param hintKey     clave de traduccion con la explicacion en una linea
  */
-public record CannabisProcess(ResourceLocation id, ItemStack workstation,
+public record CannabisProcess(Identifier id, ItemStack workstation,
                               List<ItemStack> inputs, ItemStack output, String hintKey) {
 
     /**
@@ -39,7 +39,7 @@ public record CannabisProcess(ResourceLocation id, ItemStack workstation,
     }
 
     /** Id de un proceso sintetico. */
-    private static ResourceLocation syntheticId(String path) {
+    private static Identifier syntheticId(String path) {
         return HighCraft.id(SYNTHETIC + path);
     }
 

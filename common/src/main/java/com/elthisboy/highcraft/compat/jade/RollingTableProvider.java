@@ -7,7 +7,7 @@ import com.elthisboy.highcraft.content.blockentity.RollingTableBlockEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IBlockComponentProvider;
@@ -19,31 +19,21 @@ import snownee.jade.api.config.IPluginConfig;
  * Mesa de liar en Jade: cuanto papel y cuanta seca hay cargados, de que calidad
  * saldrian los porros y cuantos.
  */
-public enum RollingTableProvider implements IBlockComponentProvider, IServerDataProvider<BlockAccessor> {
+public enum RollingTableProvider implements IBlockComponentProvider {
 
     INSTANCE;
 
-    private static final ResourceLocation UID = HighCraft.id("rolling_table");
+    private static final Identifier UID = HighCraft.id("rolling_table");
 
     private static final String KEY_PAPER = "paper";
     private static final String KEY_DRIED = "dried";
     private static final String KEY_RESULT = "result";
 
     @Override
-    public ResourceLocation getUid() {
+    public Identifier getUid() {
         return UID;
     }
 
-    @Override
-    public void appendServerData(CompoundTag tag, BlockAccessor accessor) {
-        BlockEntity blockEntity = accessor.getBlockEntity();
-        if (!(blockEntity instanceof RollingTableBlockEntity table)) {
-            return;
-        }
-        tag.putInt(KEY_PAPER, table.paper());
-        tag.putInt(KEY_DRIED, table.totalDried());
-        tag.putString(KEY_RESULT, table.previewTier().name());
-    }
 
     @Override
     public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
@@ -52,8 +42,8 @@ public enum RollingTableProvider implements IBlockComponentProvider, IServerData
             return;
         }
 
-        int paper = data.getInt(KEY_PAPER);
-        int dried = data.getInt(KEY_DRIED);
+        int paper = data.getIntOr(KEY_PAPER, 0);
+        int dried = data.getIntOr(KEY_DRIED, 0);
 
         if (paper == 0 && dried == 0) {
             tooltip.add(Component.translatable("highcraft.jade.table.empty").withStyle(ChatFormatting.GRAY));
@@ -68,7 +58,7 @@ public enum RollingTableProvider implements IBlockComponentProvider, IServerData
         }
 
         // Lo que saldria si liaras ahora mismo.
-        CannabisTier result = tierOf(data.getString(KEY_RESULT));
+        CannabisTier result = tierOf(data.getStringOr(KEY_RESULT, ""));
         int joints = dried * HighCraftConfig.get().jointsPerDried;
 
         if (paper < dried) {
@@ -87,5 +77,29 @@ public enum RollingTableProvider implements IBlockComponentProvider, IServerData
             }
         }
         return CannabisTier.NORMAL;
+    }
+
+    /**
+     * Datos de servidor. Desde Jade 21 (Minecraft 1.21.6+) no pueden ir en la
+     * misma clase que el tooltip de cliente; comparten el uid.
+     */
+    public enum Data implements IServerDataProvider<BlockAccessor> {
+
+        INSTANCE;
+
+        @Override
+        public Identifier getUid() {
+            return UID;
+        }
+        @Override
+        public void appendServerData(CompoundTag tag, BlockAccessor accessor) {
+            BlockEntity blockEntity = accessor.getBlockEntity();
+            if (!(blockEntity instanceof RollingTableBlockEntity table)) {
+                return;
+            }
+            tag.putInt(KEY_PAPER, table.paper());
+            tag.putInt(KEY_DRIED, table.totalDried());
+            tag.putString(KEY_RESULT, table.previewTier().name());
+        }
     }
 }

@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "highcraft_test",
+  "version": "1.0.0",
+  "name": "HighCraft in-game test (dev only)",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-client-gametest": ["com.elthisboy.highcraft.test.HighCraftClientGameTest"]
+  },
+  "depends": { "highcraft": "*" }
+}

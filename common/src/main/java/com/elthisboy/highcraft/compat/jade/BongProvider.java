@@ -4,7 +4,7 @@ import com.elthisboy.highcraft.HighCraft;
 import com.elthisboy.highcraft.content.block.BongBlock;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.state.BlockState;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IBlockComponentProvider;
@@ -16,10 +16,10 @@ public enum BongProvider implements IBlockComponentProvider {
 
     INSTANCE;
 
-    private static final ResourceLocation UID = HighCraft.id("bong");
+    private static final Identifier UID = HighCraft.id("bong");
 
     @Override
-    public ResourceLocation getUid() {
+    public Identifier getUid() {
         return UID;
     }
 

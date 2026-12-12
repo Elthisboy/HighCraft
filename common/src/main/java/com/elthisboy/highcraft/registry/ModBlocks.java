@@ -12,21 +12,23 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.PushReaction;
 
-import java.util.function.Supplier;
+import net.minecraft.resources.ResourceKey;
+
+import java.util.function.Function;
 
 public final class ModBlocks {
 
     public static final RegistryEntry<Block> CANNABIS_CROP = register("cannabis_crop",
-            () -> new CannabisCropBlock(BlockBehaviour.Properties.of()
+            key -> new CannabisCropBlock(BlockBehaviour.Properties.of().setId(key)
                     .noOcclusion()
-                    .noCollission()
+                    .noCollision()
                     .randomTicks()
                     .instabreak()
                     .sound(SoundType.CROP)
                     .pushReaction(PushReaction.DESTROY)));
 
     public static final RegistryEntry<Block> DRYING_RACK = register("drying_rack",
-            () -> new DryingRackBlock(BlockBehaviour.Properties.of()
+            key -> new DryingRackBlock(BlockBehaviour.Properties.of().setId(key)
                     .noOcclusion()
                     .strength(0.5F)
                     .sound(SoundType.BAMBOO)
@@ -34,14 +36,14 @@ public final class ModBlocks {
                     .pushReaction(PushReaction.DESTROY)));
 
     public static final RegistryEntry<Block> BONG = register("bong",
-            () -> new BongBlock(BlockBehaviour.Properties.of()
+            key -> new BongBlock(BlockBehaviour.Properties.of().setId(key)
                     .noOcclusion()
                     .strength(0.5F, 2.0F)
                     .sound(SoundType.GLASS)
                     .pushReaction(PushReaction.DESTROY)));
 
     public static final RegistryEntry<Block> GROW_LAMP = register("grow_lamp",
-            () -> new GrowLampBlock(BlockBehaviour.Properties.of()
+            key -> new GrowLampBlock(BlockBehaviour.Properties.of().setId(key)
                     .strength(1.5F, 3.0F)
                     .sound(SoundType.LANTERN)
                     .lightLevel(state -> 15)
@@ -51,13 +53,13 @@ public final class ModBlocks {
                     .requiresCorrectToolForDrops()));
 
     public static final RegistryEntry<Block> CURING_BARREL = register("curing_barrel",
-            () -> new CuringBarrelBlock(BlockBehaviour.Properties.of()
+            key -> new CuringBarrelBlock(BlockBehaviour.Properties.of().setId(key)
                     .strength(2.5F)
                     .sound(SoundType.WOOD)
                     .ignitedByLava()));
 
     public static final RegistryEntry<Block> ROLLING_TABLE = register("rolling_table",
-            () -> new RollingTableBlock(BlockBehaviour.Properties.of()
+            key -> new RollingTableBlock(BlockBehaviour.Properties.of().setId(key)
                     .noOcclusion()
                     .strength(2.0F)
                     .sound(SoundType.WOOD)
@@ -66,8 +68,8 @@ public final class ModBlocks {
     private ModBlocks() {
     }
 
-    private static RegistryEntry<Block> register(String name, Supplier<? extends Block> factory) {
-        return ModRegistries.register(Registries.BLOCK, name, factory);
+    private static RegistryEntry<Block> register(String name, Function<ResourceKey<Block>, ? extends Block> factory) {
+        return ModRegistries.registerKeyed(Registries.BLOCK, name, factory);
     }
 
     public static void init() {

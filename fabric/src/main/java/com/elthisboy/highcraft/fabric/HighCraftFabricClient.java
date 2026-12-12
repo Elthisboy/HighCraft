@@ -1,34 +1,27 @@
 package com.elthisboy.highcraft.fabric;
 
+import com.elthisboy.highcraft.HighCraft;
 import com.elthisboy.highcraft.client.HighCraftClient;
-import com.elthisboy.highcraft.registry.ModItems;
 import com.elthisboy.highcraft.client.HighOverlay;
-import net.minecraft.world.level.block.Block;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.item.ItemProperties;
-import net.minecraft.world.item.Item;
+import net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.world.level.block.Block;
 
 public final class HighCraftFabricClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
         for (Block block : HighCraftClient.cutoutBlocks()) {
-            BlockRenderLayerMap.INSTANCE.putBlock(block, RenderType.cutout());
+            BlockRenderLayerMap.putBlock(block, ChunkSectionLayer.CUTOUT);
         }
         for (Block block : HighCraftClient.translucentBlocks()) {
-            BlockRenderLayerMap.INSTANCE.putBlock(block, RenderType.translucent());
+            BlockRenderLayerMap.putBlock(block, ChunkSectionLayer.TRANSLUCENT);
         }
 
-        for (Item item : HighCraftClient.itemsWithUseModel()) {
-            ItemProperties.register(item, HighCraftClient.IN_USE, HighCraftClient.IN_USE_PROPERTY);
-        }
-        ItemProperties.register(ModItems.WOOD_PIPE.get(),
-                HighCraftClient.PIPE_LOAD, HighCraftClient.PIPE_LOAD_PROPERTY);
-
-        HudRenderCallback.EVENT.register((graphics, tickCounter) ->
+        // Los modelos de "en uso" de porros y pipa van en assets/highcraft/items/*.json.
+        HudElementRegistry.addLast(HighCraft.id("high_overlay"), (graphics, tickCounter) ->
                 HighOverlay.render(graphics, graphics.guiWidth(), graphics.guiHeight()));
     }
 }

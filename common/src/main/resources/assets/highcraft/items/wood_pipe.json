@@ -1,0 +1,41 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:component",
+    "component": "highcraft:loaded_tier",
+    "cases": [
+      {
+        "when": 0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "highcraft:item/wood_pipe_loaded_normal"
+        }
+      },
+      {
+        "when": 1,
+        "model": {
+          "type": "minecraft:model",
+          "model": "highcraft:item/wood_pipe_loaded_premium"
+        }
+      },
+      {
+        "when": 2,
+        "model": {
+          "type": "minecraft:model",
+          "model": "highcraft:item/wood_pipe_loaded_primo"
+        }
+      },
+      {
+        "when": 3,
+        "model": {
+          "type": "minecraft:model",
+          "model": "highcraft:item/wood_pipe_loaded_legendary"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "highcraft:item/wood_pipe"
+    }
+  }
+}

@@ -78,15 +78,15 @@ public final class CannabisEffects {
 
         // Positivos: mejoran con la calidad. El filtro no los toca.
         add(player, MobEffects.NIGHT_VISION, 600 + amplifier * 200, 0);
-        add(player, MobEffects.JUMP, 300 + amplifier * 100, Math.min(amplifier, 2));
+        add(player, MobEffects.JUMP_BOOST, 300 + amplifier * 100, Math.min(amplifier, 2));
         add(player, MobEffects.SLOW_FALLING, 400 + amplifier * 100, 0);
 
         // Negativos: se alivian con la calidad y, si lo usas, con el filtro.
-        add(player, MobEffects.CONFUSION, scale(600 - amplifier * 150, downside), 0);
-        add(player, MobEffects.MOVEMENT_SLOWDOWN, scale(400 - amplifier * 100, downside), 1);
+        add(player, MobEffects.NAUSEA, scale(600 - amplifier * 150, downside), 0);
+        add(player, MobEffects.SLOWNESS, scale(400 - amplifier * 100, downside), 1);
         add(player, MobEffects.HUNGER, scale(600 - amplifier * 150, downside), 1);
         add(player, MobEffects.WEAKNESS, scale(300 - amplifier * 80, downside), 0);
-        add(player, MobEffects.DIG_SLOWDOWN, scale(300 - amplifier * 80, downside), 0);
+        add(player, MobEffects.MINING_FATIGUE, scale(300 - amplifier * 80, downside), 0);
 
         // Golpe inicial. Con filtro no hay: para eso esta.
         if (!filtered) {
@@ -106,9 +106,9 @@ public final class CannabisEffects {
      */
     private static void applyAbuseEffects(Player player, CannabisTier tier, int excess) {
         int severity = Math.min(excess, 3);
-        add(player, MobEffects.CONFUSION, 300 * severity, 0);
+        add(player, MobEffects.NAUSEA, 300 * severity, 0);
         add(player, MobEffects.WEAKNESS, 200 * severity, 1);
-        add(player, MobEffects.DIG_SLOWDOWN, 200 * severity, 1);
+        add(player, MobEffects.MINING_FATIGUE, 200 * severity, 1);
 
         // Las calidades altas amortiguan un poco el abuso.
         if (tier.amplifier() < 2) {
@@ -148,7 +148,7 @@ public final class CannabisEffects {
             // Cuanto mejor la calidad, mas suave el bajon.
             int length = Math.max(20, config.comedownDuration - tier.amplifier() * 80);
             add(player, MobEffects.HUNGER, length, 0);
-            add(player, MobEffects.MOVEMENT_SLOWDOWN, length, 0);
+            add(player, MobEffects.SLOWNESS, length, 0);
             add(player, MobEffects.WEAKNESS, length, 0);
             player.displayClientMessage(
                     Component.translatable("highcraft.message.comedown").withStyle(ChatFormatting.GRAY), true);

@@ -1,14 +1,17 @@
 package com.elthisboy.highcraft.data;
 
 import com.elthisboy.highcraft.config.HighCraftConfig;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -35,38 +38,41 @@ public final class ToleranceData extends SavedData {
     public ToleranceData() {
     }
 
-    public static ToleranceData get(ServerLevel level) {
-        // Siempre en el overworld: la tolerancia es del jugador, no de la dimension.
-        return level.getServer().overworld().getDataStorage().computeIfAbsent(
-                new SavedData.Factory<>(ToleranceData::new, ToleranceData::load, null), FILE_ID);
+    /** Una fila del archivo: mismo formato que escribia 1.21.1, asi que los mundos viejos cargan. */
+    private record Stored(UUID uuid, int tolerance, long lastUse) {
     }
 
-    public static ToleranceData load(CompoundTag tag, HolderLookup.Provider registries) {
+    private static final Codec<Stored> STORED_CODEC = RecordCodecBuilder.create(i -> i.group(
+            UUIDUtil.CODEC.fieldOf(KEY_UUID).forGetter(Stored::uuid),
+            Codec.INT.optionalFieldOf(KEY_TOLERANCE, 0).forGetter(Stored::tolerance),
+            Codec.LONG.optionalFieldOf(KEY_LAST_USE, 0L).forGetter(Stored::lastUse)
+    ).apply(i, Stored::new));
+
+    public static final Codec<ToleranceData> CODEC = RecordCodecBuilder.create(i -> i.group(
+            STORED_CODEC.listOf().optionalFieldOf(KEY_PLAYERS, List.of()).forGetter(ToleranceData::stored)
+    ).apply(i, ToleranceData::fromStored));
+
+    // Sin datafixer propio: el de command_storage no toca este formato.
+    private static final SavedDataType<ToleranceData> TYPE = new SavedDataType<>(
+            FILE_ID, ToleranceData::new, CODEC, DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
+
+    public static ToleranceData get(ServerLevel level) {
+        // Siempre en el overworld: la tolerancia es del jugador, no de la dimension.
+        return level.getServer().overworld().getDataStorage().computeIfAbsent(TYPE);
+    }
+
+    private static ToleranceData fromStored(List<Stored> rows) {
         ToleranceData data = new ToleranceData();
-        ListTag list = tag.getList(KEY_PLAYERS, Tag.TAG_COMPOUND);
-        for (int i = 0; i < list.size(); i++) {
-            CompoundTag entryTag = list.getCompound(i);
-            if (!entryTag.hasUUID(KEY_UUID)) {
-                continue;
-            }
-            data.entries.put(entryTag.getUUID(KEY_UUID),
-                    new Entry(entryTag.getInt(KEY_TOLERANCE), entryTag.getLong(KEY_LAST_USE)));
+        for (Stored row : rows) {
+            data.entries.put(row.uuid(), new Entry(row.tolerance(), row.lastUse()));
         }
         return data;
     }
 
-    @Override
-    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
-        ListTag list = new ListTag();
-        this.entries.forEach((uuid, entry) -> {
-            CompoundTag entryTag = new CompoundTag();
-            entryTag.putUUID(KEY_UUID, uuid);
-            entryTag.putInt(KEY_TOLERANCE, entry.tolerance);
-            entryTag.putLong(KEY_LAST_USE, entry.lastUse);
-            list.add(entryTag);
-        });
-        tag.put(KEY_PLAYERS, list);
-        return tag;
+    private List<Stored> stored() {
+        List<Stored> rows = new ArrayList<>();
+        this.entries.forEach((uuid, entry) -> rows.add(new Stored(uuid, entry.tolerance, entry.lastUse)));
+        return rows;
     }
 
     /** Tolerancia actual, ya descontado el tiempo sin consumir. */

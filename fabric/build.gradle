@@ -1,7 +1,7 @@
 import net.darkhax.curseforgegradle.TaskPublishCurseForge
 
 plugins {
-    id 'fabric-loom'
+    id 'net.fabricmc.fabric-loom-remap'
     id 'net.darkhax.curseforgegradle'
 }
 
@@ -17,7 +17,21 @@ fabricApi {
         addToResources = false
         modId = mod_id
     }
+
+    // Prueba en el juego, solo desarrollo: ./gradlew :fabric:runClientGameTest
+    // Crea un mundo, monta la escena, comprueba, saca capturas y cierra.
+    // El jar publicado no incluye nada de esto.
+    configureTests {
+        createSourceSet = true
+        modId = "highcraft_test"
+        enableGameTests = false
+        enableClientGameTests = true
+        eula = false
+    }
 }
+
+// Comprobaciones compartidas con la prueba de NeoForge.
+sourceSets.gametest.java.srcDir(project(':common').file('src/gametest/java'))
 
 loom {
     runs {
@@ -45,24 +59,19 @@ configurations {
 
 dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
-    mappings loom.layered {
-        officialMojangMappings()
-        parchment("org.parchmentmc.data:parchment-${parchment_minecraft}:${parchment_version}@zip")
-    }
+    mappings loom.officialMojangMappings()
 
     modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
 
     // Jade, opcional. modCompileOnly para que Loom remapee su API.
-    modCompileOnly "maven.modrinth:jade:${jade_version}+fabric"
-    modLocalRuntime "maven.modrinth:jade:${jade_version}+fabric"
+    modCompileOnly "maven.modrinth:jade:${jade_fabric_version}+fabric"
+    modLocalRuntime "maven.modrinth:jade:${jade_fabric_version}+fabric"
 
     // JEI y EMI, opcionales.
-    modCompileOnly "mezz.jei:jei-1.21.1-common-api:${jei_version}"
-    modCompileOnly "mezz.jei:jei-1.21.1-fabric-api:${jei_version}"
-    modCompileOnly "maven.modrinth:emi:${emi_version}+fabric"
+    modCompileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+    modCompileOnly "mezz.jei:jei-${minecraft_version}-fabric-api:${jei_version}"
     // En Fabric se prueba con EMI; en NeoForge, con JEI. Los dos a la vez se pisan.
-    modLocalRuntime "maven.modrinth:emi:${emi_version}+fabric"
 
     // Solo para que el IDE resuelva las clases de :common; el codigo real se
     // compila desde las fuentes (ver configurations de abajo).
@@ -108,5 +117,5 @@ tasks.register('publishCurseForge', TaskPublishCurseForge) {
     file.changelog = rootProject.file('CHANGELOG.md').text
     file.addRequirement('fabric-api')
     // Opcionales: el mod funciona sin ellos.
-    file.addOptional('jade', 'jei', 'emi')
+    file.addOptional('jade', 'jei')
 }

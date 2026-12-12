@@ -1,12 +1,13 @@
 package com.elthisboy.highcraft.content.item;
 
+import net.minecraft.world.item.component.TooltipDisplay;
+import java.util.function.Consumer;
 import com.elthisboy.highcraft.content.CannabisTier;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 
-import java.util.List;
 
 /**
  * Materia prima: hojas y marihuana seca.
@@ -43,7 +44,8 @@ public class CannabisMaterialItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
+                                Consumer<Component> tooltip, TooltipFlag flag) {
         CannabisTooltips.quality(tooltip, this.tier);
         CannabisTooltips.hint(tooltip, this.kind.hintKey);
     }

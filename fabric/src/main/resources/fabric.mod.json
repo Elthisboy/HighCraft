@@ -27,9 +27,6 @@
 		],
 		"jade": [
 			"com.elthisboy.highcraft.compat.jade.HighCraftJadePlugin"
-		],
-		"emi": [
-			"com.elthisboy.highcraft.compat.emi.HighCraftEmiPlugin"
 		]
 	},
 	"depends": {
@@ -40,7 +37,6 @@
 	},
 	"suggests": {
 		"jade": "*",
-		"jei": "*",
-		"emi": "*"
+		"jei": "*"
 	}
 }

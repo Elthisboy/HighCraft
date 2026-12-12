@@ -28,8 +28,8 @@ public class HighCraftJadePlugin implements IWailaPlugin {
 
     @Override
     public void register(IWailaCommonRegistration registration) {
-        registration.registerBlockDataProvider(CuringBarrelProvider.INSTANCE, CuringBarrelBlock.class);
-        registration.registerBlockDataProvider(RollingTableProvider.INSTANCE, RollingTableBlock.class);
+        registration.registerBlockDataProvider(CuringBarrelProvider.Data.INSTANCE, CuringBarrelBlock.class);
+        registration.registerBlockDataProvider(RollingTableProvider.Data.INSTANCE, RollingTableBlock.class);
     }
 
     @Override

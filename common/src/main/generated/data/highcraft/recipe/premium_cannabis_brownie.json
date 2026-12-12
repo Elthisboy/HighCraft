@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "minecraft:cookie"
-    },
-    {
-      "item": "highcraft:premium_cannabis_butter"
-    }
+    "minecraft:cookie",
+    "highcraft:premium_cannabis_butter"
   ],
   "result": {
     "count": 1,

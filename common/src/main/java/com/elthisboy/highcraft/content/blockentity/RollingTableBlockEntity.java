@@ -20,6 +20,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 /** Papel y marihuana seca cargados en la mesa de liar. */
 public class RollingTableBlockEntity extends BlockEntity {
@@ -220,22 +222,30 @@ public class RollingTableBlockEntity extends BlockEntity {
         return this.dried[tier.ordinal()];
     }
 
+    /** Al romper el bloque se devuelve lo que hubiera dentro. */
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        if (this.level != null) {
+            this.dropContents(this.level, pos);
+        }
+    }
+
     // ── Guardado ─────────────────────────────────────────────────────────────
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
+    protected void saveAdditional(ValueOutput tag) {
+        super.saveAdditional(tag);
         tag.putInt(KEY_PAPER, this.paper);
         tag.putIntArray(KEY_DRIED, this.dried.clone());
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        this.paper = tag.getInt(KEY_PAPER);
+    protected void loadAdditional(ValueInput tag) {
+        super.loadAdditional(tag);
+        this.paper = tag.getIntOr(KEY_PAPER, 0);
         java.util.Arrays.fill(this.dried, 0);
 
-        int[] stored = tag.getIntArray(KEY_DRIED);
+        int[] stored = tag.getIntArray(KEY_DRIED).orElse(new int[0]);
         System.arraycopy(stored, 0, this.dried, 0, Math.min(stored.length, this.dried.length));
     }
 }
