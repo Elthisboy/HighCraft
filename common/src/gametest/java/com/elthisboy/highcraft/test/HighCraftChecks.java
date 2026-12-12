@@ -1,6 +1,7 @@
 package com.elthisboy.highcraft.test;
 
 import com.elthisboy.highcraft.HighCraft;
+import com.elthisboy.highcraft.compat.Mc;
 import com.elthisboy.highcraft.content.CannabisTier;
 import com.elthisboy.highcraft.content.block.CannabisCropBlock;
 import com.elthisboy.highcraft.content.blockentity.CuringBarrelBlockEntity;
@@ -130,6 +131,20 @@ public final class HighCraftChecks {
                 .filter(a -> a.id().getNamespace().equals(HighCraft.MOD_ID)
                         && !a.id().getPath().startsWith("recipes/")).count();
         r.check("advancements loaded", advancements == 8, advancements + " advancements");
+        // Desde 26.1 los trueques son datos: un trade_set por nivel con sus trueques.
+        var tradeSets = server.registryAccess().lookupOrThrow(Registries.TRADE_SET);
+        long sets = tradeSets.listElementIds()
+                .filter(k -> k.identifier().getNamespace().equals(HighCraft.MOD_ID)).count();
+        long trades = server.registryAccess().lookupOrThrow(Registries.VILLAGER_TRADE).listElementIds()
+                .filter(k -> k.identifier().getNamespace().equals(HighCraft.MOD_ID)).count();
+        r.check("trader trades loaded", sets == ModVillagers.MAX_TRADE_LEVEL && trades == 13,
+                sets + " trade sets, " + trades + " trades");
+        boolean wild = server.registryAccess().lookupOrThrow(Registries.PLACED_FEATURE)
+                .get(ResourceKey.create(Registries.PLACED_FEATURE, HighCraft.id("wild_cannabis"))).isPresent();
+        r.check("wild cannabis feature loaded", wild, String.valueOf(wild));
+        boolean compost = Mc.isCompostable(ModItems.leaves(CannabisTier.NORMAL))
+                && Mc.isCompostable(ModItems.CANNABIS_SEED.get());
+        r.check("leaves and seeds are compostable", compost, String.valueOf(compost));
     }
 
     private static void blockEntityChecks(ServerLevel level, ServerPlayer player, Reporter r) {

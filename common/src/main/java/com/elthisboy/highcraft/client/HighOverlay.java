@@ -1,9 +1,10 @@
 package com.elthisboy.highcraft.client;
 
+import com.elthisboy.highcraft.compat.Mc;
 import com.elthisboy.highcraft.config.HighCraftConfig;
 import com.elthisboy.highcraft.registry.ModEffects;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 
@@ -40,14 +41,14 @@ public final class HighOverlay {
     private HighOverlay() {
     }
 
-    public static void render(GuiGraphics graphics, int screenWidth, int screenHeight) {
+    public static void render(GuiGraphicsExtractor graphics, int screenWidth, int screenHeight) {
         if (!HighCraftConfig.get().screenOverlay) {
             return;
         }
 
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
-        if (player == null || minecraft.options.hideGui) {
+        if (player == null || Mc.hudHidden(minecraft)) {
             return;
         }
 

@@ -1,0 +1,13 @@
+{
+  "gives": {
+    "id": "highcraft:weed_joint",
+    "count": 2
+  },
+  "max_uses": 8,
+  "reputation_discount": 0.05,
+  "wants": {
+    "count": 3,
+    "id": "minecraft:emerald"
+  },
+  "xp": 10
+}

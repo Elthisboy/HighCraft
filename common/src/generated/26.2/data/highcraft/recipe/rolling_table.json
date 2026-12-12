@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "C": "minecraft:crafting_table",
+    "P": "minecraft:paper",
+    "S": "minecraft:stick",
+    "W": "minecraft:green_wool"
+  },
+  "pattern": [
+    " W ",
+    "PCP",
+    "S S"
+  ],
+  "result": {
+    "id": "highcraft:rolling_table"
+  }
+}

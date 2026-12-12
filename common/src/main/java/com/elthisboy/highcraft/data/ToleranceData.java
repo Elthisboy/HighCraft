@@ -1,5 +1,6 @@
 package com.elthisboy.highcraft.data;
 
+import com.elthisboy.highcraft.HighCraft;
 import com.elthisboy.highcraft.config.HighCraftConfig;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -54,7 +55,7 @@ public final class ToleranceData extends SavedData {
 
     // Sin datafixer propio: el de command_storage no toca este formato.
     private static final SavedDataType<ToleranceData> TYPE = new SavedDataType<>(
-            FILE_ID, ToleranceData::new, CODEC, DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
+            HighCraft.id(FILE_ID), ToleranceData::new, CODEC, DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
 
     public static ToleranceData get(ServerLevel level) {
         // Siempre en el overworld: la tolerancia es del jugador, no de la dimension.

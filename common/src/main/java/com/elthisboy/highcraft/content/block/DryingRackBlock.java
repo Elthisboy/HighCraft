@@ -1,5 +1,6 @@
 package com.elthisboy.highcraft.content.block;
 
+import com.elthisboy.highcraft.compat.Mc;
 import com.elthisboy.highcraft.config.HighCraftConfig;
 import com.elthisboy.highcraft.content.CannabisTier;
 import com.elthisboy.highcraft.registry.ModItems;
@@ -40,7 +41,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 public class DryingRackBlock extends Block {
 
-    public static final MapCodec<DryingRackBlock> CODEC = simpleCodec(DryingRackBlock::new);
+    public static final MapCodec<DryingRackBlock> CODEC = Mc.blockCodec(DryingRackBlock::new);
 
     /** 0 = vacio, 1..3 = secando, 4 = listo. */
     public static final IntegerProperty DRYING_STAGE = IntegerProperty.create("drying_stage", 0, 4);
@@ -80,7 +81,7 @@ public class DryingRackBlock extends Block {
                 .setValue(LEAF_TYPE, 0));
     }
 
-    @Override
+    // Sin @Override: 26.3 ya no tiene codec() en los bloques (ver compat.Mc)
     public MapCodec<? extends Block> codec() {
         return CODEC;
     }
@@ -102,7 +103,7 @@ public class DryingRackBlock extends Block {
     }
 
     @Override
-    protected int getLightBlock(BlockState state) {
+    protected int getLightDampening(BlockState state) {
         return 0;
     }
 
@@ -128,7 +129,7 @@ public class DryingRackBlock extends Block {
             if (!player.getAbilities().instabuild) {
                 stack.shrink(1);
             }
-            level.playSound(null, pos, SoundEvents.GRASS_PLACE, SoundSource.BLOCKS, 0.6F, 1.2F);
+            level.playSound(null, pos, Mc.grassPlace(), SoundSource.BLOCKS, 0.6F, 1.2F);
         }
         return InteractionResult.SUCCESS;
     }
@@ -145,8 +146,8 @@ public class DryingRackBlock extends Block {
 
         if (stage < READY_STAGE) {
             if (!level.isClientSide()) {
-                player.displayClientMessage(Component.translatable(
-                        "block.highcraft.drying_rack.drying", stage, READY_STAGE), true);
+                player.sendOverlayMessage(Component.translatable(
+                        "block.highcraft.drying_rack.drying", stage, READY_STAGE));
             }
             return InteractionResult.SUCCESS;
         }
@@ -201,7 +202,7 @@ public class DryingRackBlock extends Block {
 
         level.setBlockAndUpdate(pos, next);
         if (stage + 1 == READY_STAGE) {
-            level.playSound(null, pos, SoundEvents.GRASS_BREAK, SoundSource.BLOCKS, 0.5F, 1.3F);
+            level.playSound(null, pos, Mc.grassBreak(), SoundSource.BLOCKS, 0.5F, 1.3F);
         }
     }
 

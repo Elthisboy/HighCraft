@@ -1,5 +1,6 @@
 package com.elthisboy.highcraft.content.block;
 
+import com.elthisboy.highcraft.compat.Mc;
 import com.elthisboy.highcraft.content.blockentity.RollingTableBlockEntity;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
@@ -38,7 +39,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 public class RollingTableBlock extends BaseEntityBlock {
 
-    public static final MapCodec<RollingTableBlock> CODEC = simpleCodec(RollingTableBlock::new);
+    public static final MapCodec<RollingTableBlock> CODEC = Mc.blockCodec(RollingTableBlock::new);
 
     /** Para que se vea encima de la mesa lo que lleva cargado. */
     public static final BooleanProperty HAS_PAPER = BooleanProperty.create("has_paper");
@@ -61,7 +62,7 @@ public class RollingTableBlock extends BaseEntityBlock {
                 .setValue(HERB_TIER, 0));
     }
 
-    @Override
+    // Sin @Override: 26.3 ya no tiene codec() en los bloques (ver compat.Mc)
     public MapCodec<? extends BaseEntityBlock> codec() {
         return CODEC;
     }

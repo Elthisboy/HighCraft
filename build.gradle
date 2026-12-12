@@ -1,7 +1,7 @@
 plugins {
     id 'java'
     id 'idea'
-    id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"         apply false
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"         apply false
     id 'net.neoforged.moddev'   version "${moddevgradle_version}" apply false
 
     // Subir a CurseForge desde la linea de comandos. Se aplica en fabric y en
@@ -21,7 +21,7 @@ subprojects {
     }
 
     java {
-        toolchain.languageVersion = JavaLanguageVersion.of(21)
+        toolchain.languageVersion = JavaLanguageVersion.of(java_version as int)
         withSourcesJar()
     }
 
@@ -58,7 +58,7 @@ subprojects {
 
     tasks.withType(JavaCompile).configureEach {
         options.encoding = 'UTF-8'
-        options.release = 21
+        options.release = java_version as int
         options.compilerArgs << '-Xmaxerrs' << '1000'
     }
 
@@ -87,6 +87,10 @@ subprojects {
                 fabric_loader_version : fabric_loader_version,
                 fabric_api_version    : fabric_api_version,
                 neoforge_version      : neoforge_version,
+                minecraft_version_range: minecraft_version_range,
+                neoforge_loader_range : neoforge_loader_range,
+                neoforge_icon_key     : neoforge_icon_key,
+                java_version          : java_version,
         ]
         inputs.properties props
 

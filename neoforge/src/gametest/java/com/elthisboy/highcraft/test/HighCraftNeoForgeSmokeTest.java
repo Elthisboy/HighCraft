@@ -1,7 +1,11 @@
 package com.elthisboy.highcraft.test;
 
 import com.elthisboy.highcraft.HighCraft;
+import com.elthisboy.highcraft.compat.Mc;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.network.chat.Component;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.Screenshot;
 import net.minecraft.server.MinecraftServer;
 import net.neoforged.api.distmarker.Dist;
@@ -10,9 +14,12 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
@@ -40,8 +47,18 @@ public final class HighCraftNeoForgeSmokeTest {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null || mc.getSingleplayerServer() == null) {
             if (++waiting % 100 == 0) {
-                String name = mc.screen == null ? "none" : mc.screen.getClass().getName() + " " + mc.screen.getTitle().getString();
+                Screen screen = Mc.screen(mc);
+                String name = screen == null ? "none" : screen.getClass().getName() + " " + screen.getTitle().getString();
                 HighCraft.LOGGER.info("[highcraft-test] waiting for world, screen={}", name);
+                // El mundo de prueba viene de una version anterior: acepta la copia de seguridad
+                if (screen != null && (name.contains("BackupConfirmScreen") || name.contains("Upgrad"))) {
+                    pressFirstButton(screen);
+                    return;
+                }
+                // Solo avisos (de otros mods, por ejemplo Jade con logoFile): se registran y se sigue
+                if (screen != null && name.contains("LoadingErrorScreen") && continueAfterWarnings(screen)) {
+                    return;
+                }
                 if (name.contains("LoadingErrorScreen") || waiting >= 2400) {
                     check("game reaches the world", false, name);
                     finish(mc);
@@ -70,12 +87,12 @@ public final class HighCraftNeoForgeSmokeTest {
                 mc.player.setYRot(0);
                 mc.player.setXRot(40);
             }
-            case 260 -> Screenshot.grab(mc.gameDirectory, "highcraft_neoforge_scene.png", mc.getMainRenderTarget(), 1, msg -> { });
+            case 260 -> Screenshot.grab(mc.gameDirectory, "highcraft_neoforge_scene.png", Mc.mainRenderTarget(mc), 1, msg -> { });
             case 270 -> server.execute(() -> {
                 run(server, "time set midnight");
                 run(server, "effect give @p highcraft:high 60 1");
             });
-            case 320 -> Screenshot.grab(mc.gameDirectory, "highcraft_neoforge_night_high.png", mc.getMainRenderTarget(), 1, msg -> { });
+            case 320 -> Screenshot.grab(mc.gameDirectory, "highcraft_neoforge_night_high.png", Mc.mainRenderTarget(mc), 1, msg -> { });
             case 340 -> finish(mc);
             default -> { }
         }
@@ -93,6 +110,63 @@ public final class HighCraftNeoForgeSmokeTest {
 
     private static void run(MinecraftServer server, String command) {
         server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command);
+    }
+
+    /** Pulsa el primer boton que no sea cancelar o volver. */
+    private static void pressFirstButton(Screen screen) {
+        for (var child : screen.children()) {
+            if (!(child instanceof AbstractButton button)) {
+                continue;
+            }
+            String text = button.getMessage().getString().toLowerCase(Locale.ROOT);
+            if (text.contains("cancel") || text.contains("back")) {
+                continue;
+            }
+            for (Method m : AbstractButton.class.getMethods()) {
+                if (!m.getName().equals("onPress")) {
+                    continue;
+                }
+                try {
+                    m.invoke(button, new Object[m.getParameterCount()]);
+                    HighCraft.LOGGER.info("[highcraft-test] pressed '{}' on {}", text, screen.getClass().getSimpleName());
+                    return;
+                } catch (ReflectiveOperationException e) {
+                    HighCraft.LOGGER.warn("[highcraft-test] could not press '{}'", text, e);
+                }
+            }
+        }
+    }
+
+    /**
+     * Pantalla de carga de NeoForge con solo avisos: comprueba que ninguno sea de
+     * HighCraft y sigue. Con errores devuelve false y la prueba falla.
+     */
+    private static boolean continueAfterWarnings(Screen screen) {
+        try {
+            List<?> errors = (List<?>) field(screen, "modLoadErrors");
+            List<?> warnings = (List<?>) field(screen, "modLoadWarnings");
+            if (!errors.isEmpty()) {
+                return false;
+            }
+            boolean ours = false;
+            for (Object issue : warnings) {
+                String text = String.valueOf(field(issue, "text") instanceof Component c ? c.getString() : issue);
+                HighCraft.LOGGER.info("[highcraft-test] loading warning: {}", text.replace('\n', ' '));
+                ours |= text.toLowerCase(Locale.ROOT).contains(HighCraft.MOD_ID);
+            }
+            check("no loading warnings from HighCraft", !ours, warnings.size() + " warning(s) from other mods");
+            ((Runnable) field(screen, "nextScreenTask")).run();
+            return true;
+        } catch (ReflectiveOperationException | ClassCastException e) {
+            HighCraft.LOGGER.warn("[highcraft-test] could not read the loading screen", e);
+            return false;
+        }
+    }
+
+    private static Object field(Object owner, String name) throws ReflectiveOperationException {
+        Field f = owner.getClass().getDeclaredField(name);
+        f.setAccessible(true);
+        return f.get(owner);
     }
 
     private static void check(String name, boolean ok, String detail) {

@@ -1,5 +1,6 @@
 package com.elthisboy.highcraft.content.blockentity;
 
+import com.elthisboy.highcraft.compat.Mc;
 import com.elthisboy.highcraft.config.HighCraftConfig;
 import com.elthisboy.highcraft.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
@@ -42,7 +43,7 @@ public class GrowLampBlockEntity extends BlockEntity {
         }
 
         int radius = config.growLampRadius;
-        RandomSource random = serverLevel.random;
+        RandomSource random = serverLevel.getRandom();
 
         for (int attempt = 0; attempt < config.growLampAttempts; attempt++) {
             BlockPos target = pos.offset(
@@ -58,11 +59,9 @@ public class GrowLampBlockEntity extends BlockEntity {
         if (!(state.getBlock() instanceof BonemealableBlock growable)) {
             return;
         }
-        if (!growable.isValidBonemealTarget(level, pos, state) || !growable.isBonemealSuccess(level, random, pos, state)) {
+        if (!Mc.tryBonemeal(growable, level, random, pos, state)) {
             return;
         }
-
-        growable.performBonemeal(level, random, pos, state);
         level.levelEvent(BONEMEAL_PARTICLES, pos, 0);
         level.sendParticles(ParticleTypes.END_ROD,
                 pos.getX() + 0.5D, pos.getY() + 0.6D, pos.getZ() + 0.5D,

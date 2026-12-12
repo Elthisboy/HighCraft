@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:bamboo",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "SSS",
+    "B B",
+    "S S"
+  ],
+  "result": {
+    "id": "highcraft:drying_rack"
+  }
+}

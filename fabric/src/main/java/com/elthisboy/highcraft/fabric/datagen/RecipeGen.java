@@ -3,31 +3,33 @@ package com.elthisboy.highcraft.fabric.datagen;
 import com.elthisboy.highcraft.HighCraft;
 import com.elthisboy.highcraft.content.CannabisTier;
 import com.elthisboy.highcraft.registry.ModItems;
-import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
-import net.fabricmc.fabric.api.datagen.v1.provider.FabricRecipeProvider;
+import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
+import com.elthisboy.highcraft.compat.CompatRecipeProvider;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.recipes.RecipeCategory;
-import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CookingBookCategory;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.Ingredient;
 
 import java.util.concurrent.CompletableFuture;
 
 /** Todas las recetas del mod. Las variantes por calidad salen de un bucle. */
-public class RecipeGen extends FabricRecipeProvider {
+public class RecipeGen extends CompatRecipeProvider {
 
     private static final int SMELT_TIME = 200;
 
-    public RecipeGen(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+    public RecipeGen(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
         super(output, registries);
     }
 
     @Override
-    protected RecipeProvider createRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
-        return new Recipes(registries, output);
+    protected RecipeProvider recipes(Context context) {
+        return new HighCraftRecipes(context);
     }
 
     @Override
@@ -35,10 +37,10 @@ public class RecipeGen extends FabricRecipeProvider {
         return "HighCraft recipes";
     }
 
-    private static final class Recipes extends RecipeProvider {
+    private static final class HighCraftRecipes extends Recipes {
 
-        private Recipes(HolderLookup.Provider registries, RecipeOutput output) {
-            super(registries, output);
+        private HighCraftRecipes(Context context) {
+            super(context);
         }
 
         @Override
@@ -124,7 +126,7 @@ public class RecipeGen extends FabricRecipeProvider {
 
             // Mesa de liar: tablero con fieltro sobre patas.
             shaped(RecipeCategory.MISC, ModItems.ROLLING_TABLE.get())
-                    .define('W', Items.GREEN_WOOL)
+                    .define('W', BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace("green_wool")))
                     .define('C', Items.CRAFTING_TABLE)
                     .define('P', Items.PAPER)
                     .define('S', Items.STICK)
@@ -150,6 +152,7 @@ public class RecipeGen extends FabricRecipeProvider {
             SimpleCookingRecipeBuilder.smelting(
                             Ingredient.of(ModItems.leaves(tier)),
                             RecipeCategory.MISC,
+                            CookingBookCategory.MISC,
                             ModItems.dried(tier),
                             tier.smeltExperience(),
                             SMELT_TIME)

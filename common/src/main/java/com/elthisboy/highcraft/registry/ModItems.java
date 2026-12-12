@@ -1,5 +1,7 @@
 package com.elthisboy.highcraft.registry;
 
+import com.elthisboy.highcraft.compat.Mc;
+import com.elthisboy.highcraft.content.ModCompostables;
 import com.elthisboy.highcraft.content.CannabisTier;
 import com.elthisboy.highcraft.content.item.CannabisEdibleItem;
 import com.elthisboy.highcraft.content.item.CannabisMaterialItem;
@@ -62,13 +64,13 @@ public final class ModItems {
 
     static {
         CANNABIS_SEED = register("cannabis_seed",
-                key -> new CannabisSeedItem(ModBlocks.CANNABIS_CROP.get(), new Item.Properties().setId(key).useItemDescriptionPrefix()));
+                key -> new CannabisSeedItem(ModBlocks.CANNABIS_CROP.get(), Mc.compostable(new Item.Properties().setId(key).useItemDescriptionPrefix(), ModCompostables.seedChance())));
 
         for (CannabisTier tier : CannabisTier.values()) {
-            LEAVES.put(tier, register(tier.id("marijuana_leaves"), key -> new CannabisMaterialItem(new Item.Properties().setId(key), tier, CannabisMaterialItem.Kind.LEAVES)));
+            LEAVES.put(tier, register(tier.id("marijuana_leaves"), key -> new CannabisMaterialItem(Mc.compostable(new Item.Properties().setId(key), ModCompostables.leavesChance(tier)), tier, CannabisMaterialItem.Kind.LEAVES)));
         }
         for (CannabisTier tier : CannabisTier.values()) {
-            DRIED.put(tier, register(tier.id("dried_marijuana"), key -> new CannabisMaterialItem(new Item.Properties().setId(key), tier, CannabisMaterialItem.Kind.DRIED)));
+            DRIED.put(tier, register(tier.id("dried_marijuana"), key -> new CannabisMaterialItem(Mc.compostable(new Item.Properties().setId(key), ModCompostables.driedChance(tier)), tier, CannabisMaterialItem.Kind.DRIED)));
         }
         for (CannabisTier tier : CannabisTier.values()) {
             JOINTS.put(tier, register(tier.jointId(),

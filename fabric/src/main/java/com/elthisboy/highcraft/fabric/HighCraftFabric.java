@@ -3,8 +3,8 @@ package com.elthisboy.highcraft.fabric;
 import com.elthisboy.highcraft.HighCraft;
 import com.elthisboy.highcraft.config.HighCraftConfig;
 import com.elthisboy.highcraft.content.ModCauldronRecipes;
+import com.elthisboy.highcraft.compat.FabricCompat;
 import com.elthisboy.highcraft.content.ModCompostables;
-import com.elthisboy.highcraft.content.villager.ModTrades;
 import com.elthisboy.highcraft.platform.Platform;
 import com.elthisboy.highcraft.registry.ModBlocks;
 import com.elthisboy.highcraft.registry.ModCreativeTab;
@@ -17,9 +17,7 @@ import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
-import net.fabricmc.fabric.api.object.builder.v1.world.poi.PointOfInterestHelper;
-import net.fabricmc.fabric.api.object.builder.v1.trade.TradeOfferHelper;
+import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -41,7 +39,6 @@ public final class HighCraftFabric implements ModInitializer {
         ModCompostables.register();
         ModCauldronRecipes.register();
         registerPointOfInterest();
-        registerTrades();
         registerCreativeTab();
         registerWildCannabis();
 
@@ -74,21 +71,16 @@ public final class HighCraftFabric implements ModInitializer {
      * interes que hay que rellenar.
      */
     private static void registerPointOfInterest() {
-        PointOfInterestHelper.register(
+        FabricCompat.registerPoi(
                 ModVillagers.TRADER_POI.identifier(),
                 ModVillagers.POI_TICKET_COUNT,
                 ModVillagers.POI_SEARCH_DISTANCE,
                 ModBlocks.DRYING_RACK.get());
     }
 
-    private static void registerTrades() {
-        ModTrades.byLevel().forEach((level, listings) ->
-                TradeOfferHelper.registerVillagerOffers(ModVillagers.CANNABIS_TRADER.key(), level,
-                        factories -> factories.addAll(listings)));
-    }
 
     private static void registerCreativeTab() {
-        CreativeModeTab tab = FabricItemGroup.builder()
+        CreativeModeTab tab = FabricCreativeModeTab.builder()
                 .title(ModCreativeTab.title())
                 .icon(ModCreativeTab::icon)
                 .displayItems((parameters, output) -> ModCreativeTab.appendItems(output::accept))

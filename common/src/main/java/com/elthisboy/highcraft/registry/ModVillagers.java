@@ -2,6 +2,9 @@ package com.elthisboy.highcraft.registry;
 
 import com.elthisboy.highcraft.HighCraft;
 import com.google.common.collect.ImmutableSet;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import net.minecraft.world.item.trading.TradeSet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
@@ -41,7 +44,21 @@ public final class ModVillagers {
                             holder -> holder.is(TRADER_POI),
                             ImmutableSet.of(),
                             ImmutableSet.of(),
-                            SoundEvents.VILLAGER_WORK_FARMER));
+                            SoundEvents.VILLAGER_WORK_FARMER,
+                            tradeSets()));
+
+    /** Un trade_set por nivel: data/highcraft/trade_set/cannabis_trader/level_N.json. */
+    private static Int2ObjectMap<ResourceKey<TradeSet>> tradeSets() {
+        Int2ObjectMap<ResourceKey<TradeSet>> sets = new Int2ObjectOpenHashMap<>();
+        for (int level = 1; level <= MAX_TRADE_LEVEL; level++) {
+            sets.put(level, ResourceKey.create(Registries.TRADE_SET,
+                    HighCraft.id(TRADER_NAME + "/level_" + level)));
+        }
+        return sets;
+    }
+
+    /** Niveles de profesion del aldeano. */
+    public static final int MAX_TRADE_LEVEL = 5;
 
     private ModVillagers() {
     }

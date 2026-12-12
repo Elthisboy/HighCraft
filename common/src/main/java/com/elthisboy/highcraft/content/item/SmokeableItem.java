@@ -81,7 +81,7 @@ public class SmokeableItem extends Item {
         // segundo; con una grabacion real de 3 s eso se solaparia consigo mismo.
         if (!level.isClientSide()) {
             level.playSound(null, player.blockPosition(), ModSounds.SMOKE_INHALE.get(),
-                    SoundSource.PLAYERS, 0.7F, 0.95F + level.random.nextFloat() * 0.1F);
+                    SoundSource.PLAYERS, 0.7F, 0.95F + level.getRandom().nextFloat() * 0.1F);
         }
         player.startUsingItem(hand);
         return InteractionResult.CONSUME;
@@ -122,7 +122,7 @@ public class SmokeableItem extends Item {
     }
 
     private static void spawnSmoke(Level level, LivingEntity entity) {
-        if (level.random.nextFloat() >= 0.3F) {
+        if (level.getRandom().nextFloat() >= 0.3F) {
             return;
         }
         Vec3 look = entity.getViewVector(1.0F);
@@ -149,7 +149,7 @@ public class SmokeableItem extends Item {
         boolean filtered = consumeFilter(player);
         CannabisEffects.applyHigh(player, smoked, smoked.smokeDuration(), filtered);
         level.playSound(null, player.blockPosition(), ModSounds.SMOKE_EXHALE.get(),
-                SoundSource.PLAYERS, 0.6F, 0.95F + level.random.nextFloat() * 0.1F);
+                SoundSource.PLAYERS, 0.6F, 0.95F + level.getRandom().nextFloat() * 0.1F);
 
         afterSmoke(player, stack);
 

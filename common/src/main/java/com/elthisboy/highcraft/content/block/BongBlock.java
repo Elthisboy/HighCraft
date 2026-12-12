@@ -1,5 +1,6 @@
 package com.elthisboy.highcraft.content.block;
 
+import com.elthisboy.highcraft.compat.Mc;
 import com.elthisboy.highcraft.config.HighCraftConfig;
 import com.elthisboy.highcraft.content.CannabisTier;
 import com.elthisboy.highcraft.content.effect.CannabisEffects;
@@ -48,7 +49,7 @@ import java.util.List;
  */
 public class BongBlock extends Block {
 
-    public static final MapCodec<BongBlock> CODEC = simpleCodec(BongBlock::new);
+    public static final MapCodec<BongBlock> CODEC = Mc.blockCodec(BongBlock::new);
 
     public static final BooleanProperty FILLED = BooleanProperty.create("filled");
 
@@ -81,7 +82,7 @@ public class BongBlock extends Block {
                 .setValue(CHARGE, 0));
     }
 
-    @Override
+    // Sin @Override: 26.3 ya no tiene codec() en los bloques (ver compat.Mc)
     public MapCodec<? extends Block> codec() {
         return CODEC;
     }
@@ -102,7 +103,7 @@ public class BongBlock extends Block {
     }
 
     @Override
-    protected int getLightBlock(BlockState state) {
+    protected int getLightDampening(BlockState state) {
         return 0;
     }
 
@@ -132,7 +133,7 @@ public class BongBlock extends Block {
                     if (!player.getAbilities().instabuild) {
                         stack.shrink(1);
                     }
-                    level.playSound(null, pos, SoundEvents.GRASS_PLACE, SoundSource.BLOCKS, 0.6F, 0.9F);
+                    level.playSound(null, pos, Mc.grassPlace(), SoundSource.BLOCKS, 0.6F, 0.9F);
                 }
                 return InteractionResult.SUCCESS;
             }

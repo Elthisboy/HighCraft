@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "minecraft:glass",
+    "I": "minecraft:iron_ingot",
+    "L": "minecraft:glowstone"
+  },
+  "pattern": [
+    "III",
+    "GLG",
+    "III"
+  ],
+  "result": {
+    "id": "highcraft:grow_lamp"
+  }
+}

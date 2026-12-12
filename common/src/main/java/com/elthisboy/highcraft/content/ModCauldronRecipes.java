@@ -1,5 +1,6 @@
 package com.elthisboy.highcraft.content;
 
+import com.elthisboy.highcraft.compat.Mc;
 import com.elthisboy.highcraft.registry.ModItems;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.core.BlockPos;
@@ -32,7 +33,7 @@ public final class ModCauldronRecipes {
 
     public static void register() {
         for (CannabisTier tier : CannabisTier.values()) {
-            CauldronInteraction.WATER.map().put(ModItems.dried(tier), cook(tier));
+            Mc.addWaterCauldronInteraction(ModItems.dried(tier), cook(tier));
         }
     }
 
@@ -48,9 +49,7 @@ public final class ModCauldronRecipes {
                 }
 
                 ItemStack butter = new ItemStack(ModItems.butter(tier), BUTTER_PER_DRIED);
-                if (!player.addItem(butter)) {
-                    player.drop(butter, false);
-                }
+                Mc.giveOrDrop(player, butter);
 
                 LayeredCauldronBlock.lowerFillLevel(state, level, pos);
                 level.playSound(null, pos, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 0.8F, 1.0F);

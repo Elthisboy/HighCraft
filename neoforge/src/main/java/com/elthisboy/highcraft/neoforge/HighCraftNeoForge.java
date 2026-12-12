@@ -4,7 +4,6 @@ import com.elthisboy.highcraft.HighCraft;
 import com.elthisboy.highcraft.config.HighCraftConfig;
 import com.elthisboy.highcraft.content.ModCauldronRecipes;
 import com.elthisboy.highcraft.content.ModCompostables;
-import com.elthisboy.highcraft.content.villager.ModTrades;
 import com.elthisboy.highcraft.platform.Platform;
 import com.elthisboy.highcraft.registry.ModBlocks;
 import com.elthisboy.highcraft.registry.ModCreativeTab;
@@ -16,7 +15,6 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
-import net.minecraft.world.entity.npc.villager.VillagerTrades;
 import net.minecraft.world.item.CreativeModeTab;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -26,10 +24,8 @@ import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
-import net.neoforged.neoforge.event.village.VillagerTradesEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
-import java.util.List;
 import java.util.Set;
 import java.util.function.Supplier;
 
@@ -44,7 +40,6 @@ public final class HighCraftNeoForge {
         modEventBus.addListener(HighCraftNeoForge::onRegister);
         modEventBus.addListener(HighCraftNeoForge::onCommonSetup);
 
-        NeoForge.EVENT_BUS.addListener(HighCraftNeoForge::onVillagerTrades);
         NeoForge.EVENT_BUS.addListener(HighCraftNeoForge::onServerTick);
         NeoForge.EVENT_BUS.addListener(HighCraftNeoForge::onServerStopped);
 
@@ -103,17 +98,6 @@ public final class HighCraftNeoForge {
                 .build();
     }
 
-    private static void onVillagerTrades(VillagerTradesEvent event) {
-        if (!event.getType().equals(ModVillagers.CANNABIS_TRADER.key())) {
-            return;
-        }
-        ModTrades.byLevel().forEach((level, listings) -> {
-            List<VillagerTrades.ItemListing> forLevel = event.getTrades().get(level);
-            if (forLevel != null) {
-                forLevel.addAll(listings);
-            }
-        });
-    }
 
     private static void onServerTick(ServerTickEvent.Post event) {
         ServerScheduler.tick(event.getServer());

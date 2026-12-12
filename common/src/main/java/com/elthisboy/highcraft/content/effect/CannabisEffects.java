@@ -115,8 +115,8 @@ public final class CannabisEffects {
             add(player, MobEffects.DARKNESS, 100 * severity, 0);
         }
 
-        player.displayClientMessage(
-                Component.translatable("highcraft.message.abuse").withStyle(ChatFormatting.RED), true);
+        player.sendOverlayMessage(
+                Component.translatable("highcraft.message.abuse").withStyle(ChatFormatting.RED));
     }
 
     private static void announceTolerance(Player player, HighCraftConfig config) {
@@ -127,9 +127,9 @@ public final class CannabisEffects {
         ChatFormatting color = tolerance >= config.heavyToleranceThreshold ? ChatFormatting.RED
                 : tolerance >= config.heavyToleranceThreshold / 2 ? ChatFormatting.YELLOW
                 : ChatFormatting.GREEN;
-        player.displayClientMessage(
+        player.sendOverlayMessage(
                 Component.translatable("highcraft.message.tolerance", tolerance, config.maxTolerance)
-                        .withStyle(color), true);
+                        .withStyle(color));
     }
 
     /**
@@ -150,8 +150,8 @@ public final class CannabisEffects {
             add(player, MobEffects.HUNGER, length, 0);
             add(player, MobEffects.SLOWNESS, length, 0);
             add(player, MobEffects.WEAKNESS, length, 0);
-            player.displayClientMessage(
-                    Component.translatable("highcraft.message.comedown").withStyle(ChatFormatting.GRAY), true);
+            player.sendOverlayMessage(
+                    Component.translatable("highcraft.message.comedown").withStyle(ChatFormatting.GRAY));
         });
     }
 

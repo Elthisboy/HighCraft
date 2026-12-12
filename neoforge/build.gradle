@@ -97,7 +97,10 @@ tasks.matching { it.name in ['runClient', 'runServer'] }.configureEach {
 dependencies {
     // Jade es opcional: solo se compila contra el, no se distribuye con el mod.
     compileOnly "maven.modrinth:jade:${jade_neoforge_version}+neoforge"
-    testMods("maven.modrinth:jade:${jade_neoforge_version}+neoforge") { transitive = false }
+    // jade_neoforge_test=false: ese Jade no arranca en esa version (26.4.1 pide una clase de NeoForge que no existe).
+    if (findProperty('jade_neoforge_test') != 'false') {
+        testMods("maven.modrinth:jade:${jade_neoforge_version}+neoforge") { transitive = false }
+    }
 
     // JEI y EMI, opcionales.
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
@@ -108,7 +111,7 @@ dependencies {
     // Sin dependencias transitivas: a run/mods solo pueden ir jars que sean mods,
     // o NeoForge para en una pantalla de aviso. JEI 27 necesita su mod de config.
     testMods("mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}") { transitive = false }
-    testMods("net.mezzdev.config:mezz_config-${minecraft_version}-neoforge:0.7.1") { transitive = false }
+    testMods("net.mezzdev.config:mezz_config-${minecraft_version}-neoforge:${mezz_config_version}") { transitive = false }
 
     compileOnly project(':common')
     commonJava project(path: ':common', configuration: 'commonJava')
@@ -145,9 +148,12 @@ tasks.register('publishCurseForge', TaskPublishCurseForge) {
     file.releaseType = 'release'
     file.addModLoader('NeoForge')
     file.addGameVersion(minecraft_version)
-    file.addJavaVersion('Java 21')
+    file.addJavaVersion('Java 25')
     file.changelogType = 'markdown'
     file.changelog = rootProject.file('CHANGELOG.md').text
     // Opcionales: el mod funciona sin ellos. NeoForge no necesita Fabric API.
     file.addOptional('jade', 'jei')
 }
+
+// Lo que cambia en NeoForge entre versiones de 26.x.
+sourceSets.main.java.srcDir("src/compat/${compat_dir}/java")

@@ -1,9 +1,8 @@
 package com.elthisboy.highcraft.neoforge;
 
 import com.elthisboy.highcraft.client.HighOverlay;
+import com.elthisboy.highcraft.compat.NeoCompat;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.client.event.RenderGuiEvent;
-import net.neoforged.neoforge.common.NeoForge;
 
 /**
  * Parte de cliente en NeoForge.
@@ -18,11 +17,6 @@ public final class HighCraftNeoForgeClient {
     }
 
     public static void init(IEventBus modEventBus) {
-        NeoForge.EVENT_BUS.addListener(HighCraftNeoForgeClient::onRenderGui);
-    }
-
-    private static void onRenderGui(RenderGuiEvent.Post event) {
-        HighOverlay.render(event.getGuiGraphics(),
-                event.getGuiGraphics().guiWidth(), event.getGuiGraphics().guiHeight());
+        NeoCompat.addHud(graphics -> HighOverlay.render(graphics, graphics.guiWidth(), graphics.guiHeight()));
     }
 }

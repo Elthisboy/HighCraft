@@ -1,5 +1,6 @@
 package com.elthisboy.highcraft.content.block;
 
+import com.elthisboy.highcraft.compat.Mc;
 import com.elthisboy.highcraft.content.blockentity.GrowLampBlockEntity;
 import com.elthisboy.highcraft.registry.ModBlockEntities;
 import com.mojang.serialization.MapCodec;
@@ -30,13 +31,13 @@ import org.joml.Vector3f;
  */
 public class GrowLampBlock extends BaseEntityBlock {
 
-    public static final MapCodec<GrowLampBlock> CODEC = simpleCodec(GrowLampBlock::new);
+    public static final MapCodec<GrowLampBlock> CODEC = Mc.blockCodec(GrowLampBlock::new);
 
     public GrowLampBlock(Properties properties) {
         super(properties);
     }
 
-    @Override
+    // Sin @Override: 26.3 ya no tiene codec() en los bloques (ver compat.Mc)
     public MapCodec<? extends BaseEntityBlock> codec() {
         return CODEC;
     }

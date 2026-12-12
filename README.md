@@ -4,6 +4,10 @@ Refactor del mod original de Fabric 1.21.1 a un proyecto **multiloader**: un ún
 código fuente que se compila a la vez para **Fabric** y para **NeoForge**, ambos en
 Minecraft 1.21.1, más una tanda de contenido nuevo.
 
+**Esta rama (`port/26.x`) es la de Minecraft 26.1, 26.2, 26.3 y 26.4** (Java 25). Una sola
+rama para las cuatro: lo que cambia entre ellas vive en carpetas por versión (ver
+"Varias versiones de 26.x"). 1.21.1 está en `release/1.21.x` y 1.21.11 en `release/1.21.11`.
+
 El proyecto original sigue intacto en `../HighCraft_Mental_Journey`.
 
 ---
@@ -17,7 +21,8 @@ HighCraft_Multiloader/
 │   │                        "pelado", con los mappings oficiales de Mojang.
 │   ├── src/main/resources   Assets hechos a mano: texturas, blockstates,
 │   │                        modelos de bloque, idiomas, worldgen.
-│   ├── src/main/generated   Salida de `runDatagen`. NO editar a mano.
+│   ├── src/generated/<v>    Salida de `runDatagen`, una por version. NO editar a mano.
+│   ├── src/compat/<v>       Codigo y datos que cambian entre versiones de 26.x.
 │   └── src/test/java        Tests (21).
 ├── fabric/                  Pegamento de Fabric (8 clases, 4 de ellas datagen).
 ├── neoforge/                Pegamento de NeoForge (3 clases).
@@ -38,9 +43,12 @@ Solo seis cosas. Todas porque cada loader las resuelve de forma distinta:
 | Volcar los registros | `Registry.register` al arrancar | dentro de `RegisterEvent` |
 | Pestaña del creativo | `FabricItemGroup.builder()` | `CreativeModeTab.builder()` |
 | Cannabis silvestre | `BiomeModifications` (código) | `biome_modifier` (JSON) |
-| Puesto del aldeano | `PointOfInterestHelper` | `PoiType` en `RegisterEvent` |
-| Trueques | `TradeOfferHelper` | `VillagerTradesEvent` |
-| Cliente (cutout, `ItemProperties`, HUD) | access widener de Fabric API | parches de NeoForge |
+| Puesto del aldeano | `PoiHelper` (en 26.4, a mano) | `PoiType` en `RegisterEvent` |
+| HUD | `HudElementRegistry` | `RenderGuiEvent` / `RenderHudEvent` (26.4) |
+
+Los trueques del aldeano son datos desde 26.1 (`villager_trade`, `trade_set`), iguales en
+los dos loaders: los escribe `scripts/gen_trades.py`. La capa de render (cutout o
+translucida) sale de la transparencia de la textura, sin codigo.
 
 Más `Platform.java`, un único punto de extensión para construir `BlockEntityType`
 (su constructor pide una interfaz que vanilla deja con visibilidad de paquete).
@@ -48,12 +56,26 @@ Más `Platform.java`, un único punto de extensión para construir `BlockEntityT
 Todo lo demás —lógica de juego, bloques, items, efectos, config, recetas,
 modelos, texturas, idiomas— vive una sola vez en `common`.
 
+### Varias versiones de 26.x
+
+`./gradlew -Pmc=<v>` lee `versions/<v>.properties` por encima de `gradle.properties`
+(versiones de Minecraft, loaders, Jade y JEI). Lo que cambia entre versiones:
+
+- `common/src/compat/<v>/java/.../compat/Mc.java`: APIs de vanilla que cambian de nombre
+  (pantalla, HUD, codec de bloques, bonemeal, compost, sonidos, piston).
+- `common/src/compat/<v>/resources`: el worldgen del cannabis silvestre (26.3 cambia el formato).
+- `fabric/src/compat/<v>`: HUD, puesto del aldeano y la base del datagen (`CompatRecipeProvider`,
+  `CompatBlockLoot`).
+- `neoforge/src/compat/<v>`: el evento del HUD.
+- `common/src/generated/<v>`: la salida del datagen.
+
 ---
 
 ## Compilar y jugar
 
 ```bash
-./gradlew build
+./gradlew build            # 26.2 (la de gradle.properties)
+./gradlew build -Pmc=26.4  # cualquier otra: 26.1, 26.3, 26.4
 ```
 
 Jars en `fabric/build/libs/` y `neoforge/build/libs/` (ignora los `-sources`).
@@ -83,7 +105,9 @@ Modelos de item, recetas, loot tables y `en_us.json` los genera el datagen:
 ./gradlew :fabric:runDatagen
 ```
 
-**Escribe en `common/src/main/generated` y borra de esa carpeta todo lo que no
+Una vez por version (`-Pmc=26.1` ... `-Pmc=26.4`): el formato de recetas y loot cambia.
+
+**Escribe en `common/src/generated/<version>` y borra de esa carpeta todo lo que no
 genere él mismo.** Por eso está separada de `src/main/resources`. No metas nada a
 mano ahí.
 

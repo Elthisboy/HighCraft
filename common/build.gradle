@@ -39,8 +39,13 @@ tasks.named('test', Test) {
 // jugador instale una libreria extra.
 // Dos raices de recursos:
 //  - src/main/resources: hecho a mano (texturas, blockstates, modelos de bloque)
-//  - src/main/generated: lo que escribe :fabric:runDatagen, que limpia su carpeta
-sourceSets.main.resources.srcDir 'src/main/generated'
+//  - src/generated/<version>: lo que escribe :fabric:runDatagen, que limpia su carpeta
+// Datos del datagen, uno por version: el formato de recetas, logros y loot cambia en 26.x.
+sourceSets.main.resources.srcDir "src/generated/${compat_dir}"
+// Datos escritos a mano que cambian de formato en 26.x (worldgen del cannabis silvestre).
+sourceSets.main.resources.srcDir "src/compat/${compat_dir}/resources"
+// Codigo que cambia entre versiones de 26.x (com.elthisboy.highcraft.compat.Mc).
+sourceSets.main.java.srcDir "src/compat/${compat_dir}/java"
 
 configurations {
     commonJava {
@@ -54,7 +59,8 @@ configurations {
 }
 
 artifacts {
-    commonJava sourceSets.main.java.sourceDirectories.singleFile
+    commonJava file('src/main/java')
+    commonJava file("src/compat/${compat_dir}/java")
 }
 
 sourceSets.main.resources.srcDirs.each { dir ->

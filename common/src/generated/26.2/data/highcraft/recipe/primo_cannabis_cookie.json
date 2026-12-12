@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:wheat",
+    "minecraft:wheat",
+    "highcraft:primo_cannabis_butter"
+  ],
+  "result": {
+    "count": 4,
+    "id": "highcraft:primo_cannabis_cookie"
+  }
+}

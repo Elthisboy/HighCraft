@@ -26,3 +26,19 @@ rootProject.name = 'HighCraft-Mental-Journey'
 include 'common'
 include 'fabric'
 include 'neoforge'
+
+// Una rama, varias versiones de 26.x: ./gradlew build -Pmc=26.4 toma
+// versions/26.4.properties por encima de gradle.properties. Sin -Pmc se usa
+// la version de gradle.properties.
+def mcTarget = startParameter.projectProperties.get('mc')
+if (mcTarget != null) {
+    def file = new File(settingsDir, "versions/${mcTarget}.properties")
+    if (!file.exists()) {
+        throw new GradleException("No hay versions/${mcTarget}.properties")
+    }
+    def overrides = new Properties()
+    file.withInputStream { overrides.load(it) }
+    gradle.beforeProject { p ->
+        overrides.each { k, v -> p.ext.set(k as String, v as String) }
+    }
+}

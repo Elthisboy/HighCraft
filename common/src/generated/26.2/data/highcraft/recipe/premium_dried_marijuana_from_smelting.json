@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:smelting",
+  "experience": 0.5,
+  "ingredient": "highcraft:premium_marijuana_leaves",
+  "result": {
+    "id": "highcraft:premium_dried_marijuana"
+  }
+}

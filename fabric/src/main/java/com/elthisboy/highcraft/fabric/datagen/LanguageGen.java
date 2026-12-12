@@ -5,7 +5,7 @@ import com.elthisboy.highcraft.registry.ModBlocks;
 import com.elthisboy.highcraft.registry.ModCreativeTab;
 import com.elthisboy.highcraft.registry.ModItems;
 import com.elthisboy.highcraft.registry.ModVillagers;
-import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
+import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricLanguageProvider;
 import net.minecraft.core.HolderLookup;
 
@@ -15,7 +15,7 @@ import java.util.concurrent.CompletableFuture;
 /** Idioma base (en_us). Los demas idiomas se mantienen a mano. */
 public class LanguageGen extends FabricLanguageProvider {
 
-    public LanguageGen(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+    public LanguageGen(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
         super(output, "en_us", registries);
     }
 

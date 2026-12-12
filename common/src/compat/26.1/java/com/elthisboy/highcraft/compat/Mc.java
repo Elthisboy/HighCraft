@@ -1,0 +1,127 @@
+package com.elthisboy.highcraft.compat;
+
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.cauldron.CauldronInteraction;
+import net.minecraft.core.cauldron.CauldronInteractions;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.BonemealableBlock;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.level.block.SoundType;
+
+import java.lang.reflect.Field;
+import java.util.Map;
+import java.util.function.Function;
+
+/** Lo que cambia entre versiones de Minecraft 26.x. Esta copia: 26.1. */
+public final class Mc {
+
+    private Mc() {
+    }
+
+    /** Pantalla abierta, o null. */
+    public static Screen screen(Minecraft mc) {
+        return mc.screen;
+    }
+
+    /** Imagen final del juego (capturas de los tests). */
+    public static RenderTarget mainRenderTarget(Minecraft mc) {
+        return mc.getMainRenderTarget();
+    }
+
+    /** HUD oculto con F1. */
+    public static boolean hudHidden(Minecraft mc) {
+        return mc.options.hideGui;
+    }
+
+    /**
+     * Interaccion de un item con el caldero de agua. Desde 26.1 el registro
+     * ({@code Dispatcher.put}) es privado del paquete; 26.x sale sin ofuscar, asi
+     * que el nombre del campo es estable dentro de cada version.
+     */
+    @SuppressWarnings("unchecked")
+    public static void addWaterCauldronInteraction(Item item, CauldronInteraction interaction) {
+        try {
+            Field items = CauldronInteraction.Dispatcher.class.getDeclaredField("items");
+            items.setAccessible(true);
+            ((Map<Item, CauldronInteraction>) items.get(CauldronInteractions.WATER)).put(item, interaction);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("No se pudo registrar la interaccion del caldero", e);
+        }
+    }
+
+    /** Codec de bloque (26.1 y 26.2 lo piden en codec()). */
+    public static <B extends Block> MapCodec<B> blockCodec(Function<BlockBehaviour.Properties, B> factory) {
+        return BlockBehaviour.simpleCodec(factory);
+    }
+
+    /** Da un item al jugador; si no cabe, lo tira a sus pies. Solo en el servidor. */
+    public static void giveOrDrop(Player player, ItemStack stack) {
+        if (!player.addItem(stack)) {
+            player.drop(stack, false);
+        }
+    }
+
+    /** Bonemeal aplicado por un bloque (lampara de cultivo), como si fuera harina de hueso. */
+    public static boolean tryBonemeal(BonemealableBlock growable, ServerLevel level, RandomSource random,
+                                      BlockPos pos, BlockState state) {
+        if (!growable.isValidBonemealTarget(level, pos, state)
+                || !growable.isBonemealSuccess(level, random, pos, state)) {
+            return false;
+        }
+        growable.performBonemeal(level, random, pos, state);
+        return true;
+    }
+
+    /** Bloques que se rompen al empujarlos con un piston. */
+    public static final PushReaction PUSH_BREAKS = PushReaction.DESTROY;
+
+    /** Probabilidad de compost de un item (antes de 26.3: tabla de ComposterBlock). */
+    public static void addCompostable(Item item, float chance) {
+        net.minecraft.world.level.block.ComposterBlock.COMPOSTABLES.put(item, Math.min(chance, 1.0F));
+    }
+
+    /** Si el item sirve para el compostador. */
+    public static boolean isCompostable(Item item) {
+        return net.minecraft.world.level.block.ComposterBlock.COMPOSTABLES.containsKey(item);
+    }
+
+    /** Desde 26.3 el compost es un componente del item: se pone al crearlo. */
+    public static Item.Properties compostable(Item.Properties properties, float chance) {
+        return properties;
+    }
+
+    /** Sonido de colocar hierba (secadero, bong, pipa). */
+    public static SoundEvent grassPlace() {
+        return SoundEvents.GRASS_PLACE;
+    }
+
+    /** Sonido de romper hierba. */
+    public static SoundEvent grassBreak() {
+        return SoundEvents.GRASS_BREAK;
+    }
+
+    /** Sonidos de bloque: en 26.4 son claves de datos (BlockSoundSets), antes SoundType. */
+    public static final class Sounds {
+        public static final SoundType CROP = SoundType.CROP;
+        public static final SoundType BAMBOO = SoundType.BAMBOO;
+        public static final SoundType GLASS = SoundType.GLASS;
+        public static final SoundType LANTERN = SoundType.LANTERN;
+        public static final SoundType WOOD = SoundType.WOOD;
+
+        private Sounds() {
+        }
+    }
+}

@@ -1,5 +1,6 @@
 package com.elthisboy.highcraft.content.block;
 
+import com.elthisboy.highcraft.compat.Mc;
 import com.elthisboy.highcraft.content.blockentity.CuringBarrelBlockEntity;
 import com.elthisboy.highcraft.registry.ModBlockEntities;
 import com.mojang.serialization.MapCodec;
@@ -31,7 +32,7 @@ import org.jetbrains.annotations.Nullable;
  */
 public class CuringBarrelBlock extends BaseEntityBlock {
 
-    public static final MapCodec<CuringBarrelBlock> CODEC = simpleCodec(CuringBarrelBlock::new);
+    public static final MapCodec<CuringBarrelBlock> CODEC = Mc.blockCodec(CuringBarrelBlock::new);
 
     /** 0 = vacio, 1 = curando, 2 = listo. Solo para que se vea por fuera. */
     public static final IntegerProperty CURE_STAGE = IntegerProperty.create("cure_stage", 0, 2);
@@ -41,7 +42,7 @@ public class CuringBarrelBlock extends BaseEntityBlock {
         this.registerDefaultState(this.getStateDefinition().any().setValue(CURE_STAGE, 0));
     }
 
-    @Override
+    // Sin @Override: 26.3 ya no tiene codec() en los bloques (ver compat.Mc)
     public MapCodec<? extends BaseEntityBlock> codec() {
         return CODEC;
     }

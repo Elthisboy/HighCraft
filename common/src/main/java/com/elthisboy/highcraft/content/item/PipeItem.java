@@ -1,5 +1,6 @@
 package com.elthisboy.highcraft.content.item;
 
+import com.elthisboy.highcraft.compat.Mc;
 import net.minecraft.world.item.component.TooltipDisplay;
 import java.util.function.Consumer;
 import com.elthisboy.highcraft.content.CannabisTier;
@@ -81,18 +82,18 @@ public class PipeItem extends SmokeableItem {
 
         CannabisTier tier = takeFromInventory(player);
         if (tier == null) {
-            player.displayClientMessage(Component.translatable("item.highcraft.wood_pipe.requires")
-                    .withStyle(ChatFormatting.GRAY), true);
+            player.sendOverlayMessage(Component.translatable("item.highcraft.wood_pipe.requires")
+                    .withStyle(ChatFormatting.GRAY));
             level.playSound(null, player.blockPosition(), SoundEvents.FIRE_EXTINGUISH,
                     SoundSource.PLAYERS, 0.3F, 1.4F);
             return InteractionResult.FAIL;
         }
 
         setLoaded(stack, tier);
-        level.playSound(null, player.blockPosition(), SoundEvents.GRASS_PLACE,
+        level.playSound(null, player.blockPosition(), Mc.grassPlace(),
                 SoundSource.PLAYERS, 0.6F, 1.1F);
-        player.displayClientMessage(Component.translatable("item.highcraft.wood_pipe.loaded",
-                tier.displayName()), true);
+        player.sendOverlayMessage(Component.translatable("item.highcraft.wood_pipe.loaded",
+                tier.displayName()));
         return InteractionResult.CONSUME;
     }
 

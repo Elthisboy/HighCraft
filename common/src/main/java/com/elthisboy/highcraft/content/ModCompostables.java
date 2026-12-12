@@ -1,8 +1,8 @@
 package com.elthisboy.highcraft.content;
 
+import com.elthisboy.highcraft.compat.Mc;
 import com.elthisboy.highcraft.registry.ModItems;
 import net.minecraft.world.level.ItemLike;
-import net.minecraft.world.level.block.ComposterBlock;
 
 /**
  * Lo que se puede echar a la compostera.
@@ -34,6 +34,21 @@ public final class ModCompostables {
     }
 
     private static void add(ItemLike item, float chance) {
-        ComposterBlock.COMPOSTABLES.put(item, Math.min(chance, 1.0F));
+        Mc.addCompostable(item.asItem(), Math.min(chance, 1.0F));
+    }
+
+    /** Probabilidad de las hojas de una calidad. */
+    public static float leavesChance(CannabisTier tier) {
+        return Math.min(LEAVES_CHANCE + tier.ordinal() * PER_TIER_BONUS, 1.0F);
+    }
+
+    /** Probabilidad de la marihuana seca de una calidad. */
+    public static float driedChance(CannabisTier tier) {
+        return Math.min(DRIED_CHANCE + tier.ordinal() * PER_TIER_BONUS, 1.0F);
+    }
+
+    /** Probabilidad de la semilla. */
+    public static float seedChance() {
+        return SEED_CHANCE;
     }
 }

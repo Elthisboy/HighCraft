@@ -1,5 +1,6 @@
 package com.elthisboy.highcraft.content.block;
 
+import com.elthisboy.highcraft.compat.Mc;
 import com.elthisboy.highcraft.config.HighCraftConfig;
 import com.elthisboy.highcraft.content.CannabisTier;
 import com.elthisboy.highcraft.registry.ModBlocks;
@@ -16,7 +17,7 @@ import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
-import net.minecraft.world.level.block.FarmBlock;
+import net.minecraft.world.level.block.FarmlandBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
@@ -38,7 +39,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 public class CannabisCropBlock extends CropBlock {
 
-    public static final MapCodec<CannabisCropBlock> CODEC = simpleCodec(CannabisCropBlock::new);
+    public static final MapCodec<CannabisCropBlock> CODEC = Mc.blockCodec(CannabisCropBlock::new);
 
     /** Calidad de la planta: el ordinal de {@link CannabisTier}. */
     public static final IntegerProperty QUALITY =
@@ -64,7 +65,7 @@ public class CannabisCropBlock extends CropBlock {
                 .setValue(QUALITY, 0));
     }
 
-    @Override
+    // Sin @Override: 26.3 ya no tiene codec() en los bloques (ver compat.Mc)
     public MapCodec<? extends CropBlock> codec() {
         return CODEC;
     }
@@ -151,7 +152,7 @@ public class CannabisCropBlock extends CropBlock {
                 float bonus = 0.0F;
                 BlockState soil = level.getBlockState(below.offset(dx, 0, dz));
                 if (soil.is(Blocks.FARMLAND)) {
-                    bonus = soil.getValue(FarmBlock.MOISTURE) > 0 ? 3.0F : 1.0F;
+                    bonus = soil.getValue(FarmlandBlock.MOISTURE) > 0 ? 3.0F : 1.0F;
                 }
                 if (dx != 0 || dz != 0) {
                     bonus /= 4.0F;

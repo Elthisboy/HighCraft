@@ -12,7 +12,7 @@ import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
@@ -118,11 +118,12 @@ public class CannabisProcessCategory implements IRecipeCategory<CannabisProcess>
     }
 
     @Override
-    public void draw(CannabisProcess process, IRecipeSlotsView slots, GuiGraphics graphics,
+    public void draw(CannabisProcess process, IRecipeSlotsView slots, GuiGraphicsExtractor graphics,
                      double mouseX, double mouseY) {
         int y = TEXT_Y;
         for (FormattedCharSequence line : wrap(process)) {
-            graphics.drawString(Minecraft.getInstance().font, line, PADDING, y, 0x404040, false);
+            // Color con alfa: desde 1.21.6 el texto con alfa 0 no se dibuja.
+            graphics.text(Minecraft.getInstance().font, line, PADDING, y, 0xFF404040, false);
             y += LINE_HEIGHT;
         }
     }

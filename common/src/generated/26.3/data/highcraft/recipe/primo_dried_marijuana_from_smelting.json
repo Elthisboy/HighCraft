@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "cookingtime": 200,
+  "experience": 0.7,
+  "ingredient": "highcraft:primo_marijuana_leaves",
+  "result": {
+    "id": "highcraft:primo_dried_marijuana"
+  }
+}

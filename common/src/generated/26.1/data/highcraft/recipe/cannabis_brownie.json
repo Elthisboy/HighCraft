@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:cookie",
+    "highcraft:cannabis_butter"
+  ],
+  "result": {
+    "id": "highcraft:cannabis_brownie"
+  }
+}

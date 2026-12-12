@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_primo_cannabis_butter": {
+      "conditions": {
+        "items": [
+          {
+            "items": "highcraft:primo_cannabis_butter"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "highcraft:primo_cannabis_cookie"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_primo_cannabis_butter"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "highcraft:primo_cannabis_cookie"
+    ]
+  }
+}

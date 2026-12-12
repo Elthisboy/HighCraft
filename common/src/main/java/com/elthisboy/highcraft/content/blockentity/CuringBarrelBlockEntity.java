@@ -1,5 +1,6 @@
 package com.elthisboy.highcraft.content.blockentity;
 
+import com.elthisboy.highcraft.compat.Mc;
 import com.elthisboy.highcraft.config.HighCraftConfig;
 import com.elthisboy.highcraft.content.CannabisTier;
 import com.elthisboy.highcraft.content.block.CuringBarrelBlock;
@@ -94,22 +95,20 @@ public class CuringBarrelBlockEntity extends BlockEntity {
 
     public void takeOrReport(Player player) {
         if (this.tier == null || this.count <= 0) {
-            player.displayClientMessage(Component.translatable("block.highcraft.curing_barrel.empty")
-                    .withStyle(ChatFormatting.GRAY), true);
+            player.sendOverlayMessage(Component.translatable("block.highcraft.curing_barrel.empty")
+                    .withStyle(ChatFormatting.GRAY));
             return;
         }
 
         if (!this.isReady()) {
-            player.displayClientMessage(Component.translatable("block.highcraft.curing_barrel.curing",
-                    this.remainingDays(), this.tier.displayName()), true);
+            player.sendOverlayMessage(Component.translatable("block.highcraft.curing_barrel.curing",
+                    this.remainingDays(), this.tier.displayName()));
             return;
         }
 
         CannabisTier result = this.tier.next();
         ItemStack cured = new ItemStack(ModItems.dried(result), this.count);
-        if (!player.addItem(cured)) {
-            player.drop(cured, false);
-        }
+        Mc.giveOrDrop(player, cured);
 
         this.clearContents();
         if (level != null) {
@@ -123,15 +122,13 @@ public class CuringBarrelBlockEntity extends BlockEntity {
      */
     public void retrieve(Player player) {
         if (this.tier == null || this.count <= 0) {
-            player.displayClientMessage(Component.translatable("block.highcraft.curing_barrel.empty")
-                    .withStyle(ChatFormatting.GRAY), true);
+            player.sendOverlayMessage(Component.translatable("block.highcraft.curing_barrel.empty")
+                    .withStyle(ChatFormatting.GRAY));
             return;
         }
 
         ItemStack raw = new ItemStack(ModItems.dried(this.tier), this.count);
-        if (!player.addItem(raw)) {
-            player.drop(raw, false);
-        }
+        Mc.giveOrDrop(player, raw);
 
         this.clearContents();
         if (level != null) {

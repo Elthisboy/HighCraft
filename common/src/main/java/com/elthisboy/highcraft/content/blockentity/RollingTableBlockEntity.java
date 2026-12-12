@@ -1,5 +1,6 @@
 package com.elthisboy.highcraft.content.blockentity;
 
+import com.elthisboy.highcraft.compat.Mc;
 import com.elthisboy.highcraft.config.HighCraftConfig;
 import com.elthisboy.highcraft.content.CannabisTier;
 import com.elthisboy.highcraft.content.block.RollingTableBlock;
@@ -82,13 +83,13 @@ public class RollingTableBlockEntity extends BlockEntity {
     public void roll(Player player) {
         int total = this.totalDried();
         if (total == 0) {
-            player.displayClientMessage(Component.translatable("block.highcraft.rolling_table.no_material")
-                    .withStyle(ChatFormatting.GRAY), true);
+            player.sendOverlayMessage(Component.translatable("block.highcraft.rolling_table.no_material")
+                    .withStyle(ChatFormatting.GRAY));
             return;
         }
         if (this.paper < total) {
-            player.displayClientMessage(Component.translatable("block.highcraft.rolling_table.no_paper",
-                    total - this.paper).withStyle(ChatFormatting.GRAY), true);
+            player.sendOverlayMessage(Component.translatable("block.highcraft.rolling_table.no_paper",
+                    total - this.paper).withStyle(ChatFormatting.GRAY));
             return;
         }
 
@@ -100,15 +101,13 @@ public class RollingTableBlockEntity extends BlockEntity {
         this.markLoaded();
 
         ItemStack joints = new ItemStack(ModItems.joint(result), amount);
-        if (!player.addItem(joints)) {
-            player.drop(joints, false);
-        }
+        Mc.giveOrDrop(player, joints);
 
         if (level != null) {
             level.playSound(null, worldPosition, ModSounds.ROLLING.get(), SoundSource.BLOCKS, 0.8F, 1.0F);
         }
-        player.displayClientMessage(Component.translatable("block.highcraft.rolling_table.rolled",
-                amount, result.displayName()), true);
+        player.sendOverlayMessage(Component.translatable("block.highcraft.rolling_table.rolled",
+                amount, result.displayName()));
     }
 
     /** Media de las calidades cargadas, redondeada hacia abajo. */
@@ -126,8 +125,8 @@ public class RollingTableBlockEntity extends BlockEntity {
     public void retrieve(Player player) {
         int total = this.totalDried();
         if (this.paper == 0 && total == 0) {
-            player.displayClientMessage(Component.translatable("block.highcraft.rolling_table.no_material")
-                    .withStyle(ChatFormatting.GRAY), true);
+            player.sendOverlayMessage(Component.translatable("block.highcraft.rolling_table.no_material")
+                    .withStyle(ChatFormatting.GRAY));
             return;
         }
 
@@ -150,9 +149,7 @@ public class RollingTableBlockEntity extends BlockEntity {
         if (stack.isEmpty()) {
             return;
         }
-        if (!player.addItem(stack)) {
-            player.drop(stack, false);
-        }
+        Mc.giveOrDrop(player, stack);
     }
 
     public void dropContents(Level level, BlockPos pos) {

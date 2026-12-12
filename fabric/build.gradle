@@ -1,7 +1,7 @@
 import net.darkhax.curseforgegradle.TaskPublishCurseForge
 
 plugins {
-    id 'net.fabricmc.fabric-loom-remap'
+    id 'net.fabricmc.fabric-loom'
     id 'net.darkhax.curseforgegradle'
 }
 
@@ -13,7 +13,7 @@ fabricApi {
         // OJO: el datagen BORRA del directorio de salida todo lo que no genera
         // el mismo, asi que tiene que ser una carpeta suya. Los recursos hechos
         // a mano viven en common/src/main/resources y no se tocan.
-        outputDirectory = rootProject.file('common/src/main/generated')
+        outputDirectory = rootProject.file("common/src/generated/${compat_dir}")
         addToResources = false
         modId = mod_id
     }
@@ -59,18 +59,18 @@ configurations {
 
 dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
-    mappings loom.officialMojangMappings()
 
-    modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    // 26.x sale sin ofuscar: sin mappings ni remapeo, implementation en vez de modImplementation.
+    implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
 
-    // Jade, opcional. modCompileOnly para que Loom remapee su API.
-    modCompileOnly "maven.modrinth:jade:${jade_fabric_version}+fabric"
-    modLocalRuntime "maven.modrinth:jade:${jade_fabric_version}+fabric"
+    // Jade, opcional. compileOnly para que Loom remapee su API.
+    compileOnly "maven.modrinth:jade:${jade_fabric_version}+fabric"
+    localRuntime "maven.modrinth:jade:${jade_fabric_version}+fabric"
 
     // JEI y EMI, opcionales.
-    modCompileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
-    modCompileOnly "mezz.jei:jei-${minecraft_version}-fabric-api:${jei_version}"
+    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+    compileOnly "mezz.jei:jei-${minecraft_version}-fabric-api:${jei_version}"
     // En Fabric se prueba con EMI; en NeoForge, con JEI. Los dos a la vez se pisan.
 
     // Solo para que el IDE resuelva las clases de :common; el codigo real se
@@ -102,20 +102,23 @@ tasks.named('sourcesJar', Jar) {
 tasks.register('publishCurseForge', TaskPublishCurseForge) {
     group = 'publishing'
     description = 'Sube el jar de Fabric al proyecto de CurseForge.'
-    dependsOn tasks.named('remapJar')
+    dependsOn tasks.named('jar')
 
     // El token NUNCA va en el repositorio: sale del entorno o de -Pcurseforge_token=...
     apiToken = findProperty('curseforge_token') ?: System.getenv('CURSEFORGE_TOKEN') ?: ''
 
-    def file = upload(curseforge_project_id, tasks.named('remapJar').get().archiveFile.get().asFile)
+    def file = upload(curseforge_project_id, tasks.named('jar').get().archiveFile.get().asFile)
     file.displayName = "${mod_name} ${mod_version} (Fabric)"
     file.releaseType = 'release'
     file.addModLoader('Fabric')
     file.addGameVersion(minecraft_version)
-    file.addJavaVersion('Java 21')
+    file.addJavaVersion('Java 25')
     file.changelogType = 'markdown'
     file.changelog = rootProject.file('CHANGELOG.md').text
     file.addRequirement('fabric-api')
     // Opcionales: el mod funciona sin ellos.
     file.addOptional('jade', 'jei')
 }
+
+// Lo que cambia en Fabric API entre versiones de 26.x.
+sourceSets.main.java.srcDir("src/compat/${compat_dir}/java")
