@@ -32,6 +32,7 @@ public class HighCraftJeiPlugin implements IModPlugin {
 
     @Override
     public void registerCategories(IRecipeCategoryRegistration registration) {
+        com.elthisboy.highcraft.compat.Integrations.mark("jei");
         registration.addRecipeCategories(
                 new CannabisProcessCategory(registration.getJeiHelpers().getGuiHelper()));
     }

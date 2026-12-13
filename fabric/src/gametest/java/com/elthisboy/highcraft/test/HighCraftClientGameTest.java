@@ -67,7 +67,15 @@ public class HighCraftClientGameTest implements FabricClientGameTest {
             ctx.runOnClient(mc -> {
                 List<String> missing = HighCraftChecks.missingSounds(mc);
                 check("every mod sound resolves on the client", missing.isEmpty(), missing.toString());
+                String screen = HighCraftChecks.configScreenProblem(mc);
+                check("config screen opens", screen == null, String.valueOf(screen));
+                List<String> integrations = HighCraftChecks.missingIntegrations(
+                        net.fabricmc.loader.api.FabricLoader.getInstance()::isModLoaded);
+                check("every installed integration is active", integrations.isEmpty(), integrations.toString());
             });
+            boolean fd = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("farmersdelight");
+            sp.getServer().runOnServer(server -> check("Farmer's Delight recipes follow the mod (loaded " + fd + ")",
+                    HighCraftChecks.farmersDelightRecipesMatch(server, fd), "cannabis_butter"));
         }
         writeResults();
         if (failures > 0) {

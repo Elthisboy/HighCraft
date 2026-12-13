@@ -1,5 +1,6 @@
 package com.elthisboy.highcraft.compat.jade;
 
+import com.elthisboy.highcraft.compat.BlockInfo;
 import com.elthisboy.highcraft.HighCraft;
 import com.elthisboy.highcraft.content.CannabisTier;
 import com.elthisboy.highcraft.content.blockentity.CuringBarrelBlockEntity;
@@ -51,51 +52,11 @@ public enum CuringBarrelProvider implements IBlockComponentProvider {
 
     @Override
     public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
-        CompoundTag data = accessor.getServerData();
-        if (data == null || !data.contains(KEY_TIER)) {
-            tooltip.add(Component.translatable("highcraft.jade.barrel.empty").withStyle(ChatFormatting.GRAY));
-            return;
-        }
-
-        CannabisTier tier = tierOf(data.getStringOr(KEY_TIER, ""));
-        int count = data.getIntOr(KEY_COUNT, 0);
-        long ticks = data.getLongOr(KEY_TICKS, 0L);
-        int percent = Math.round(data.getFloatOr(KEY_PROGRESS, 0.0F) * 100.0F);
-
-        tooltip.add(Component.translatable("highcraft.jade.barrel.contents", count, tier.displayName()));
-
-        if (ticks <= 0L) {
-            tooltip.add(Component.translatable("highcraft.jade.barrel.ready_for", tier.next().displayName())
-                    .withStyle(ChatFormatting.GREEN));
-            return;
-        }
-
-        tooltip.add(Component.translatable("highcraft.jade.barrel.progress", percent)
-                .withStyle(percent >= 75 ? ChatFormatting.YELLOW : ChatFormatting.GRAY));
-        tooltip.add(Component.translatable("highcraft.jade.barrel.remaining",
-                formatDays(ticks), formatRealTime(ticks)).withStyle(ChatFormatting.DARK_GRAY));
+        BlockInfo.curingBarrel(tooltip::add, accessor.getServerData());
     }
 
-    /** "1,5" dias de juego. */
-    private static String formatDays(long ticks) {
-        return String.format(java.util.Locale.ROOT, "%.1f", ticks / (double) TICKS_PER_DAY);
-    }
 
-    /** El mismo tiempo en minutos de reloj, que es lo que de verdad esperas. */
-    private static String formatRealTime(long ticks) {
-        long seconds = ticks * REAL_SECONDS_PER_DAY / TICKS_PER_DAY;
-        long minutes = seconds / 60L;
-        return minutes > 0L ? minutes + "m " + (seconds % 60L) + "s" : seconds + "s";
-    }
 
-    private static CannabisTier tierOf(String name) {
-        for (CannabisTier tier : CannabisTier.values()) {
-            if (tier.name().equals(name)) {
-                return tier;
-            }
-        }
-        return CannabisTier.NORMAL;
-    }
 
     /**
      * Datos de servidor. Desde Jade 21 (Minecraft 1.21.6+) no pueden ir en la
@@ -111,14 +72,7 @@ public enum CuringBarrelProvider implements IBlockComponentProvider {
         }
         @Override
         public void appendServerData(CompoundTag tag, BlockAccessor accessor) {
-            BlockEntity blockEntity = accessor.getBlockEntity();
-            if (!(blockEntity instanceof CuringBarrelBlockEntity barrel) || barrel.tier() == null) {
-                return;
-            }
-            tag.putString(KEY_TIER, barrel.tier().name());
-            tag.putInt(KEY_COUNT, barrel.count());
-            tag.putLong(KEY_TICKS, barrel.remainingTicks());
-            tag.putFloat(KEY_PROGRESS, barrel.progress());
+            BlockInfo.serverData(tag, accessor.getBlockEntity());
         }
     }
 }

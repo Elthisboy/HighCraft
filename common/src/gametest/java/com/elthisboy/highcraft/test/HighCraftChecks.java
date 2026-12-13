@@ -109,6 +109,18 @@ public final class HighCraftChecks {
     /** Lampara del fotoperiodo, dos bloques encima de su planta. */
     private static final BlockPos PHOTO_LAMP = ORIGIN.offset(-2, 2, 7);
 
+    /** Tags comunes (c:) que leen otros mods: semillas, cosechas y comida. */
+    private static void commonTagChecks(Reporter r) {
+        for (String[] pair : new String[][] {{"seeds", "cannabis_seed"}, {"crops", "premium_marijuana_leaves"},
+                {"foods", "legendary_cannabis_cookie"}, {"foods", "cannabis_brownie"}}) {
+            var tag = net.minecraft.tags.TagKey.create(Registries.ITEM,
+                    net.minecraft.resources.Identifier.fromNamespaceAndPath("c", pair[0]));
+            boolean in = BuiltInRegistries.ITEM.getValue(com.elthisboy.highcraft.HighCraft.id(pair[1]))
+                    .builtInRegistryHolder().is(tag);
+            r.check("highcraft:" + pair[1] + " is in #c:" + pair[0], in, "");
+        }
+    }
+
     public static void run(MinecraftServer server, Reporter r) {
         ServerLevel level = server.overworld();
         ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
@@ -120,6 +132,7 @@ public final class HighCraftChecks {
         geneticsChecks(level, player, r);
         dryingRackChecks(level, player, r);
         marketChecks(level, r);
+        commonTagChecks(r);
         toleranceCheck(server, r);
         effectCheck(player, r);
     }
@@ -324,6 +337,36 @@ public final class HighCraftChecks {
         boolean kept = migrated != null && migrated.getItem(0).is(ModItems.leaves(CannabisTier.PREMIUM))
                 && migrated.stage(0) == 2;
         r.check("old drying racks keep their leaves", kept, migrated == null ? "none" : migrated.getItem(0).toString());
+    }
+
+    /** Mods instalados cuya integracion no se ha activado (vacio = todas bien). */
+    public static List<String> missingIntegrations(java.util.function.Predicate<String> modLoaded) {
+        List<String> missing = new java.util.ArrayList<>();
+        com.elthisboy.highcraft.compat.Integrations.BY_MOD.forEach((mod, integration) -> {
+            if (modLoaded.test(mod) && !com.elthisboy.highcraft.compat.Integrations.isActive(integration)) {
+                missing.add(mod);
+            }
+        });
+        return missing;
+    }
+
+    /**
+     * Las recetas de la olla de Farmer's Delight cargan si el mod esta y no estan
+     * si no esta (sus condiciones de carga funcionan en los dos sentidos).
+     */
+    public static boolean farmersDelightRecipesMatch(net.minecraft.server.MinecraftServer server, boolean loaded) {
+        var key = net.minecraft.resources.ResourceKey.create(Registries.RECIPE,
+                com.elthisboy.highcraft.HighCraft.id("compat/farmersdelight/cannabis_butter"));
+        return server.getRecipeManager().byKey(key).isPresent() == loaded;
+    }
+
+    /** Abre y cierra la pantalla de ajustes; devuelve el problema o null. */
+    public static @org.jetbrains.annotations.Nullable String configScreenProblem(net.minecraft.client.Minecraft mc) {
+        mc.setScreen(new com.elthisboy.highcraft.client.HighCraftConfigScreen(null));
+        String problem = mc.screen instanceof com.elthisboy.highcraft.client.HighCraftConfigScreen screen
+                && !screen.children().isEmpty() ? null : String.valueOf(mc.screen);
+        mc.setScreen(null);
+        return problem;
     }
 
     /** Sonidos del mod que el cliente no encuentra en sounds.json (vacio = todos bien). */

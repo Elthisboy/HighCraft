@@ -22,6 +22,12 @@ dependencies {
     // JEI y EMI, tambien opcionales: solo se ensena donde se usa el secadero.
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
 
+    // REI, WTHIT y CC: Tweaked, opcionales. Jars con nombres de Mojang.
+    compileOnly "me.shedaniel:RoughlyEnoughItems-api-neoforge:${rei_version}"
+    compileOnly "me.shedaniel:RoughlyEnoughItems-default-plugin-neoforge:${rei_version}"
+    compileOnly "mcp.mobius.waila:wthit-api:${wthit_api_version}"
+    compileOnly "cc.tweaked:cc-tweaked-${minecraft_version}-common-api:${cc_tweaked_version}"
+
     testImplementation platform("org.junit:junit-bom:5.10.2")
     testImplementation "org.junit.jupiter:junit-jupiter"
     testRuntimeOnly "org.junit.platform:junit-platform-launcher"

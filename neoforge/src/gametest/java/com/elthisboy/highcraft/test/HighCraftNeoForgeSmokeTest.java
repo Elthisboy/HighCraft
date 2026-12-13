@@ -31,6 +31,7 @@ public final class HighCraftNeoForgeSmokeTest {
     private static int ticks = -1;
     private static int waiting;
     private static int failures;
+    private static boolean openedAfterWarnings;
 
     public HighCraftNeoForgeSmokeTest() {
     }
@@ -42,7 +43,19 @@ public final class HighCraftNeoForgeSmokeTest {
             if (++waiting % 100 == 0) {
                 String name = mc.screen == null ? "none" : mc.screen.getClass().getName() + " " + mc.screen.getTitle().getString();
                 HighCraft.LOGGER.info("[highcraft-test] waiting for world, screen={}", name);
-                if (name.contains("LoadingErrorScreen") || waiting >= 2400) {
+                var issues = net.neoforged.fml.ModLoader.getLoadingIssues();
+                boolean onlyWarnings = issues.stream()
+                        .allMatch(issue -> issue.severity() == net.neoforged.fml.ModLoadingIssue.Severity.WARNING);
+                if (name.contains("LoadingErrorScreen") && onlyWarnings && !openedAfterWarnings) {
+                    // Avisos de otros mods (REI usa @OnlyIn): un jugador pulsa Continuar.
+                    // El quick play se pierde con esa pantalla, asi que se abre el mundo a mano.
+                    issues.forEach(issue -> HighCraft.LOGGER.warn("[highcraft-test] loading warning: {} {}",
+                            issue.translationKey(), issue.translationArgs()));
+                    openedAfterWarnings = true;
+                    mc.createWorldOpenFlows().openWorld("HighCraftTest", () -> { });
+                } else if (name.contains("LoadingErrorScreen") || waiting >= 2400) {
+                    issues.forEach(issue -> HighCraft.LOGGER.error("[highcraft-test] loading issue: {} {} {}",
+                            issue.severity(), issue.translationKey(), issue.translationArgs()));
                     check("game reaches the world", false, name);
                     finish(mc);
                 }
@@ -87,6 +100,13 @@ public final class HighCraftNeoForgeSmokeTest {
                 mc.player.closeContainer();
                 List<String> missing = HighCraftChecks.missingSounds(mc);
                 check("every mod sound resolves on the client", missing.isEmpty(), missing.toString());
+                String screen = HighCraftChecks.configScreenProblem(mc);
+                check("config screen opens", screen == null, String.valueOf(screen));
+                List<String> integrations = HighCraftChecks.missingIntegrations(net.neoforged.fml.ModList.get()::isLoaded);
+                check("every installed integration is active", integrations.isEmpty(), integrations.toString());
+                boolean fd = net.neoforged.fml.ModList.get().isLoaded("farmersdelight");
+                check("Farmer's Delight recipes follow the mod (loaded " + fd + ")",
+                        HighCraftChecks.farmersDelightRecipesMatch(server, fd), "cannabis_butter");
             }
             case 350 -> finish(mc);
             default -> { }

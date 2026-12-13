@@ -27,6 +27,9 @@ public final class HighCraftConfig {
 
     private static HighCraftConfig instance = new HighCraftConfig();
 
+    /** Carpeta de config de la ultima carga, para guardar desde la pantalla de ajustes. */
+    private static Path configDir;
+
     // ── Tolerancia ───────────────────────────────────────────────────────────
 
     /** Tope de tolerancia. Cuanta mas tolerancia, mas corto el colocon. */
@@ -149,6 +152,7 @@ public final class HighCraftConfig {
      * por defecto. Cada loader llama a esto con su propia carpeta de config.
      */
     public static void load(Path configDir) {
+        HighCraftConfig.configDir = configDir;
         Path file = configDir.resolve(FILE_NAME);
         // Se parte siempre de los valores por defecto: si no hay archivo, o le
         // faltan campos, lo que valga ahora mismo la instancia anterior no debe
@@ -169,6 +173,25 @@ public final class HighCraftConfig {
         } catch (IOException | RuntimeException e) {
             HighCraft.LOGGER.error("No se pudo leer {}, se usan los valores por defecto.", file, e);
             instance = new HighCraftConfig();
+        }
+    }
+
+    /** Copia editable de los valores actuales (la pantalla de ajustes trabaja sobre ella). */
+    public static HighCraftConfig copy() {
+        return GSON.fromJson(GSON.toJson(instance), HighCraftConfig.class);
+    }
+
+    /** Aplica una copia editada: la corrige, la pone en uso y la guarda en disco. */
+    public static void apply(HighCraftConfig edited) {
+        edited.clamp();
+        instance = edited;
+        if (configDir == null) {
+            return;
+        }
+        try {
+            save(configDir.resolve(FILE_NAME));
+        } catch (IOException e) {
+            HighCraft.LOGGER.error("No se pudo guardar la configuracion.", e);
         }
     }
 

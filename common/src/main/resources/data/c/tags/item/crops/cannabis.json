@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "highcraft:marijuana_leaves",
+    "highcraft:premium_marijuana_leaves",
+    "highcraft:primo_marijuana_leaves",
+    "highcraft:legendary_marijuana_leaves"
+  ]
+}

@@ -46,6 +46,16 @@ public final class HighCraftNeoForge {
 
         modEventBus.addListener(HighCraftNeoForge::onRegister);
         modEventBus.addListener(HighCraftNeoForge::onCommonSetup);
+        if (net.neoforged.fml.ModList.get().isLoaded("computercraft")) {
+            com.elthisboy.highcraft.compat.cc.HighCraftPeripherals.register();
+        }
+        // The One Probe, opcional: se le pasa el proveedor solo si esta cargado.
+        modEventBus.addListener((net.neoforged.fml.event.lifecycle.InterModEnqueueEvent event) -> {
+            if (net.neoforged.fml.ModList.get().isLoaded("theoneprobe")) {
+                net.neoforged.fml.InterModComms.sendTo("theoneprobe", "getTheOneProbe",
+                        com.elthisboy.highcraft.neoforge.compat.TheOneProbeCompat::new);
+            }
+        });
 
         NeoForge.EVENT_BUS.addListener(HighCraftNeoForge::onVillagerTrades);
         NeoForge.EVENT_BUS.addListener(HighCraftNeoForge::onServerTick);

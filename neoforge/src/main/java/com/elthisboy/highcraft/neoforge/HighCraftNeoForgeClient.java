@@ -23,6 +23,10 @@ public final class HighCraftNeoForgeClient {
     public static void init(IEventBus modEventBus) {
         NeoForge.EVENT_BUS.addListener(HighCraftNeoForgeClient::onRenderGui);
         modEventBus.addListener(HighCraftNeoForgeClient::onMenuScreens);
+        // Boton "Config" en la lista de mods.
+        net.neoforged.fml.ModList.get().getModContainerById(com.elthisboy.highcraft.HighCraft.MOD_ID).ifPresent(
+                container -> container.registerExtensionPoint(net.neoforged.neoforge.client.gui.IConfigScreenFactory.class,
+                        (mod, parent) -> new com.elthisboy.highcraft.client.HighCraftConfigScreen(parent)));
     }
 
     private static void onMenuScreens(RegisterMenuScreensEvent event) {

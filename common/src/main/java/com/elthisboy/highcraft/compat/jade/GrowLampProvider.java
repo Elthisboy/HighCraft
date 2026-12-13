@@ -1,5 +1,6 @@
 package com.elthisboy.highcraft.compat.jade;
 
+import com.elthisboy.highcraft.compat.BlockInfo;
 import com.elthisboy.highcraft.HighCraft;
 import com.elthisboy.highcraft.content.block.GrowLampBlock;
 import net.minecraft.ChatFormatting;
@@ -24,11 +25,6 @@ public enum GrowLampProvider implements IBlockComponentProvider {
 
     @Override
     public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
-        boolean bloom = accessor.getBlockState().getValue(GrowLampBlock.BLOOM);
-        tooltip.add(Component.translatable(bloom ? "highcraft.jade.lamp.bloom" : "highcraft.jade.lamp.growth")
-                .withStyle(bloom ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.AQUA));
-        if (!bloom) {
-            tooltip.add(Component.translatable("highcraft.jade.lamp.hint").withStyle(ChatFormatting.DARK_GRAY));
-        }
+        BlockInfo.growLamp(tooltip::add, accessor.getBlockState());
     }
 }

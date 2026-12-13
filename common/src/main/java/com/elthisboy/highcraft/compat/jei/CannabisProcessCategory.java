@@ -122,7 +122,7 @@ public class CannabisProcessCategory implements IRecipeCategory<CannabisProcess>
                      double mouseX, double mouseY) {
         int y = TEXT_Y;
         for (FormattedCharSequence line : wrap(process)) {
-            graphics.drawString(Minecraft.getInstance().font, line, PADDING, y, 0x404040, false);
+            graphics.drawString(Minecraft.getInstance().font, line, PADDING, y, 0xFF404040, false);
             y += LINE_HEIGHT;
         }
     }

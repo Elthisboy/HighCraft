@@ -35,6 +35,7 @@ public class HighCraftJadePlugin implements IWailaPlugin {
 
     @Override
     public void registerClient(IWailaClientRegistration registration) {
+        com.elthisboy.highcraft.compat.Integrations.mark("jade");
         // Nada de addConfig: registerBlockComponent ya da de alta el uid como
         // clave de configuracion, y hacerlo dos veces revienta con
         // "Duplicate config key".

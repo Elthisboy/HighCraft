@@ -37,6 +37,9 @@ public final class HighCraftFabric implements ModInitializer {
         HighCraftConfig.load(FabricLoader.getInstance().getConfigDir());
         FabricPlatform platform = new FabricPlatform();
         Platform.install(platform);
+        if (FabricLoader.getInstance().isModLoaded("computercraft")) {
+            com.elthisboy.highcraft.compat.cc.HighCraftPeripherals.register();
+        }
         Platform.installMenus(platform);
         HighCraft.bootstrap();
 
