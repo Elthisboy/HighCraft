@@ -1,0 +1,12 @@
+{
+  "name": "Create",
+  "icon": "highcraft:vaporizer",
+  "category": "highcraft:other_mods",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "With $(item)Create$():$(li)A $(item)heated mixer$() makes two butters from dried weed and a bucket of water.$(li)A $(item)mixer$() makes brownies from butter, cocoa, sugar and wheat.$(li)Bulk blasting with an encased fan dries leaves like a furnace."
+    }
+  ]
+}

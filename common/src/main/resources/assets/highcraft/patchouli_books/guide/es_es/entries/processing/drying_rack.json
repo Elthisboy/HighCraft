@@ -1,0 +1,25 @@
+{
+  "name": "Secadero",
+  "icon": "highcraft:drying_rack",
+  "category": "highcraft:processing",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "highcraft:drying_rack",
+      "text": "Clic derecho para abrirlo. Cuatro bandejas con hasta 16 hojas cada una; el producto seco cae a la fila de abajo."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(item)A pleno sol$() seca rápido, pero cada paso puede perder calidad. $(item)A la sombra$() va más lento y la conserva.$(br2)Recoge el producto: si se queda, se pasa y pierde calidad. Las tolvas lo llenan y vacían, y los comparadores lo leen."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Un horno también seca hojas, sin las reglas de sol y sombra."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "highcraft:drying_rack"
+    }
+  ]
+}

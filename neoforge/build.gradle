@@ -126,6 +126,9 @@ dependencies {
     testMods("mcjty.theoneprobe:theoneprobe:${top_version}") { transitive = false }
     compileOnly "cc.tweaked:cc-tweaked-${minecraft_version}-forge-api:${cc_tweaked_version}"
     testMods("cc.tweaked:cc-tweaked-${minecraft_version}-forge:${cc_tweaked_version}") { transitive = false }
+    // Create y Patchouli: integracion solo por datos (recetas y libro), sin compilar contra ellos.
+    testMods("maven.modrinth:create:${create_version}") { transitive = false }
+    testMods("maven.modrinth:patchouli:${patchouli_version}-neoforge") { transitive = false }
 
     compileOnly project(':common')
     commonJava project(path: ':common', configuration: 'commonJava')

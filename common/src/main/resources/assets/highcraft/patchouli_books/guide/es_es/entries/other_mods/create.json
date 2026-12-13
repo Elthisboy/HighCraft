@@ -1,0 +1,12 @@
+{
+  "name": "Create",
+  "icon": "highcraft:vaporizer",
+  "category": "highcraft:other_mods",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Con $(item)Create$():$(li)La $(item)mezcladora calentada$() hace dos mantequillas con marihuana seca y un cubo de agua.$(li)La $(item)mezcladora$() hace brownies con mantequilla, cacao, azúcar y trigo.$(li)El ventilador con lava seca las hojas como un horno."
+    }
+  ]
+}

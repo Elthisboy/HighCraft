@@ -1,0 +1,26 @@
+{
+  "name": "Bong y vaporizador",
+  "icon": "highcraft:bong",
+  "category": "highcraft:consuming",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "highcraft:bong",
+      "text": "Llénalo de agua y cárgalo con marihuana seca. Todos los que estén cerca reciben el efecto. Cada calada suma dos puntos de tolerancia."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "highcraft:bong"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "highcraft:vaporizer",
+      "text": "Carga un cogollo seco y da tres caladas. Un efecto más suave que solo te afecta a ti."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "highcraft:vaporizer"
+    }
+  ]
+}

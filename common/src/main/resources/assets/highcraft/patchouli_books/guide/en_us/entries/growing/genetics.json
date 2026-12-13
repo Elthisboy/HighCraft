@@ -1,0 +1,20 @@
+{
+  "name": "Genetics and Strains",
+  "icon": "highcraft:cannabis_seed",
+  "category": "highcraft:growing",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Seeds carry three traits: $(item)vigor$() (growth speed), $(item)yield$() (leaves per harvest) and $(item)potency$() (better leaves, faster crossbreeding).$(br2)When a plant is planted it becomes male or female. You can see which once it flowers."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Flowering males pollinate females within 6 blocks. A pollinated female drops seeds that mix both parents' traits, with small mutations."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Seeds also have a $(item)strain$():$(li)$(item)Indica$() grows 25% faster.$(li)$(item)Sativa$() grows 20% slower but drops one more leaf.$(li)$(item)Hybrid$() is in between.$(br)Indica crossed with Sativa gives Hybrid. Plain seeds roll a random strain when planted."
+    }
+  ]
+}

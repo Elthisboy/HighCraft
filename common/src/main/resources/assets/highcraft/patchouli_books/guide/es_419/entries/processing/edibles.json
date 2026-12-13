@@ -1,0 +1,21 @@
+{
+  "name": "Mantequilla, comida y té",
+  "icon": "highcraft:cannabis_brownie",
+  "category": "highcraft:processing",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Un $(item)caldero con agua sobre fuego$() convierte la mota seca en dos mantequillas.$(br2)Con mantequilla se hacen brownies y galletas. La comida tarda en hacer efecto."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "highcraft:cannabis_cookie"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "highcraft:cannabis_tea",
+      "text": "Tres botellas, un cubo de agua y un cogollo seco dan tres tés. Se bebe como una poción; hace efecto antes que la comida y devuelve la botella."
+    }
+  ]
+}

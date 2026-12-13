@@ -108,6 +108,32 @@ public final class ClientTestScript {
                 boolean fd = modLoaded.test("farmersdelight");
                 server.execute(() -> check("Farmer's Delight recipes follow the mod (loaded " + fd + ")",
                         HighCraftChecks.farmersDelightRecipesMatch(server, fd), "cannabis_butter"));
+                boolean create = modLoaded.test("create");
+                boolean patchouli = modLoaded.test("patchouli");
+                server.execute(() -> {
+                    check("Create recipes follow the mod (loaded " + create + ")",
+                            HighCraftChecks.compatRecipeIs(server, "compat/create/cannabis_butter",
+                                    create ? "create:mixing" : null), "cannabis_butter");
+                    check("Patchouli book recipe follows the mod (loaded " + patchouli + ")",
+                            HighCraftChecks.compatRecipeIs(server, "compat/patchouli/guide_book",
+                                    patchouli ? "minecraft:crafting_shapeless" : null), "guide_book");
+                });
+                if (patchouli) {
+                    String book = HighCraftChecks.guideBookProblem();
+                    check("guide book loads every category and entry", book == null, String.valueOf(book));
+                }
+            }
+            case 356 -> {
+                if (modLoaded.test("patchouli")) {
+                    HighCraftChecks.openGuideBook("processing/drying_rack");
+                }
+            }
+            case 380 -> {
+                if (modLoaded.test("patchouli")) {
+                    check("guide book opens", mc.screen != null, String.valueOf(mc.screen));
+                    shot(mc, "guide_book");
+                    mc.setScreen(null);
+                }
             }
             case SHOWCASE -> server.execute(() -> {
                 // Muestra: todos los bloques en fila, de dia y sin HUD.

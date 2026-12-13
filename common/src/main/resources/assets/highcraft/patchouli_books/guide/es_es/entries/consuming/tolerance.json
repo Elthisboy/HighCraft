@@ -1,0 +1,12 @@
+{
+  "name": "Tolerancia y bajón",
+  "icon": "highcraft:legendary_joint",
+  "category": "highcraft:consuming",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Cada consumo suma $(item)tolerancia$(). Cada punto acorta el efecto un 6%, y se pierde un punto cada medio día.$(br2)Pasado un límite, fumar añade efectos secundarios. Al terminar el efecto llega un bajón corto; las calidades altas lo suavizan."
+    }
+  ]
+}

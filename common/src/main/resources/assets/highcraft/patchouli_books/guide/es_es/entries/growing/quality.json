@@ -1,0 +1,16 @@
+{
+  "name": "Semillas y calidad",
+  "icon": "highcraft:cannabis_seed",
+  "category": "highcraft:growing",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Cada planta tiene una $(item)calidad$(): Normal, Premium, Primo o Legendaria. Mejor calidad significa un efecto más largo y fuerte.$(br2)Una planta madura junto a otra madura de calidad igual o mejor sube despacio un paso: un minuto hasta Premium, dos hasta Primo y tres hasta Legendaria."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(item)Primo$() y $(item)Legendaria$() necesitan cultivo de interior: sin cielo abierto encima.$(br2)Al cosechar aún puede haber una pequeña mutación. El barril de curado sube la marihuana seca hasta Primo, pero la $(item)Legendaria$() solo se consigue cultivando."
+    }
+  ]
+}

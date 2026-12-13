@@ -441,6 +441,56 @@ public final class HighCraftChecks {
         return server.getRecipeManager().byKey(key).isPresent() == loaded;
     }
 
+    /**
+     * La receta de compatibilidad existe con el serializador esperado, o no existe
+     * si {@code serializer} es null (el mod no esta y su condicion de carga la quita).
+     */
+    public static boolean compatRecipeIs(net.minecraft.server.MinecraftServer server, String path,
+            @org.jetbrains.annotations.Nullable String serializer) {
+        var recipe = server.getRecipeManager().byKey(com.elthisboy.highcraft.HighCraft.id(path));
+        if (serializer == null) {
+            return recipe.isEmpty();
+        }
+        return recipe.isPresent() && serializer.equals(String.valueOf(
+                net.minecraft.core.registries.BuiltInRegistries.RECIPE_SERIALIZER.getKey(recipe.get().value().getSerializer())));
+    }
+
+    private static final net.minecraft.resources.ResourceLocation GUIDE = com.elthisboy.highcraft.HighCraft.id("guide");
+
+    /**
+     * Libro de Patchouli: se lee por reflexion para no compilar contra Patchouli.
+     * Devuelve el problema o null si estan las 4 categorias y las 14 entradas.
+     */
+    public static @org.jetbrains.annotations.Nullable String guideBookProblem() {
+        try {
+            Object registry = Class.forName("vazkii.patchouli.common.book.BookRegistry").getField("INSTANCE").get(null);
+            Object book = ((java.util.Map<?, ?>) registry.getClass().getField("books").get(registry)).get(GUIDE);
+            if (book == null) {
+                return "book not registered";
+            }
+            Object contents = book.getClass().getMethod("getContents").invoke(book);
+            boolean errored = (boolean) contents.getClass().getMethod("isErrored").invoke(contents);
+            int categories = ((java.util.Map<?, ?>) contents.getClass().getField("categories").get(contents)).size();
+            int entries = ((java.util.Map<?, ?>) contents.getClass().getField("entries").get(contents)).size();
+            return !errored && categories == 4 && entries == 14 ? null
+                    : "errored=" + errored + " categories=" + categories + " entries=" + entries;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return e.toString();
+        }
+    }
+
+    /** Abre el libro en una entrada (API publica de Patchouli, por reflexion). */
+    public static void openGuideBook(String entry) {
+        try {
+            Object api = Class.forName("vazkii.patchouli.api.PatchouliAPI").getMethod("get").invoke(null);
+            api.getClass().getMethod("openBookEntry", net.minecraft.resources.ResourceLocation.class,
+                    net.minecraft.resources.ResourceLocation.class, int.class)
+                    .invoke(api, GUIDE, com.elthisboy.highcraft.HighCraft.id(entry), 0);
+        } catch (ReflectiveOperationException e) {
+            com.elthisboy.highcraft.HighCraft.LOGGER.error("could not open the guide book", e);
+        }
+    }
+
     /** Abre y cierra la pantalla de ajustes; devuelve el problema o null. */
     public static @org.jetbrains.annotations.Nullable String configScreenProblem(net.minecraft.client.Minecraft mc) {
         mc.setScreen(new com.elthisboy.highcraft.client.HighCraftConfigScreen(null));

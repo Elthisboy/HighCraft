@@ -1,0 +1,20 @@
+{
+  "name": "Genética y variedades",
+  "icon": "highcraft:cannabis_seed",
+  "category": "highcraft:growing",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Las semillas llevan tres rasgos: $(item)vigor$() (velocidad), $(item)rendimiento$() (hojas por cosecha) y $(item)potencia$() (mejores hojas y cruce más rápido).$(br2)Al plantarse, la planta es macho o hembra. Se ve cuando florece."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Los machos en flor polinizan a las hembras a 6 bloques. Una hembra polinizada suelta semillas que mezclan los rasgos de los dos, con pequeñas mutaciones."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Las semillas también tienen $(item)variedad$():$(li)$(item)Índica$() crece un 25% más rápido.$(li)$(item)Sativa$() crece un 20% más lento pero suelta una hoja más.$(li)$(item)Híbrida$() queda en medio.$(br)Índica con Sativa da Híbrida. Las semillas sin rasgos sacan una variedad al azar al plantarse."
+    }
+  ]
+}

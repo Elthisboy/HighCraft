@@ -1,0 +1,26 @@
+{
+  "name": "Rich Soil and Hydroponics",
+  "icon": "highcraft:hydroponic_tray",
+  "category": "highcraft:growing",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "highcraft:rich_soil",
+      "text": "Crops grow faster on rich soil than on wet farmland."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "highcraft:rich_soil"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "highcraft:hydroponic_tray",
+      "text": "Fill it with a water bucket and it feeds the crop even better than rich soil. The water is never used up. Without water it counts as dry farmland."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "highcraft:hydroponic_tray"
+    }
+  ]
+}

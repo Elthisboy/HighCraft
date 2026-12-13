@@ -1,4 +1,4 @@
-"""Datos para otros mods: tags comunes (c:) y recetas de Farmer's Delight.
+"""Datos para otros mods: tags comunes (c:) y recetas de Farmer's Delight y Create.
 
 Todo es opcional: las tags c: solo las lee quien las use, y las recetas del
 fogon de Farmer's Delight llevan condiciones de carga para Fabric y NeoForge,
@@ -16,10 +16,16 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "common" / "src" / "main" / "resources" / "data"
 TIERS = ("", "premium_", "primo_", "legendary_")
 FD = "farmersdelight"
+CREATE = "create"
 
 
 def item(name: str) -> str:
     return f"highcraft:{name}"
+
+
+def ing(name: str) -> dict:
+    """Ingrediente en el formato de 1.21.1 ({"item"} o {"tag"})."""
+    return {"tag": name[1:]} if name.startswith("#") else {"item": name}
 
 
 def write(path: Path, payload: dict) -> None:
@@ -60,7 +66,7 @@ def farmers_delight() -> None:
             "type": f"{FD}:cooking",
             "cookingtime": 200,
             "experience": 0.35,
-            "ingredients": [item(f"{t}dried_marijuana"), "#c:drinks/milk"],
+            "ingredients": [ing(item(f"{t}dried_marijuana")), ing("#c:drinks/milk")],
             "recipe_book_tab": "misc",
             "result": {"count": 1, "id": item(f"{t}cannabis_butter")},
         }))
@@ -69,16 +75,41 @@ def farmers_delight() -> None:
             "type": f"{FD}:cooking",
             "cookingtime": 200,
             "experience": 0.35,
-            "ingredients": [item(f"{t}cannabis_butter"), "minecraft:cocoa_beans", "minecraft:sugar",
-                            "minecraft:wheat"],
+            "ingredients": [ing(item(f"{t}cannabis_butter")), ing("minecraft:cocoa_beans"), ing("minecraft:sugar"),
+                            ing("minecraft:wheat")],
             "recipe_book_tab": "meals",
             "result": {"count": 2, "id": item(f"{t}cannabis_brownie")},
+        }))
+
+
+def create() -> None:
+    """Create (en 1.21.1 solo hay version NeoForge; el fluido usa el formato de NeoForge).
+
+    La mezcladora calentada hace la mantequilla como el caldero (hierba seca y
+    un cubo de agua, dos mantequillas) y la mezcladora sin calor los brownies.
+    Las hojas ya se secan solas con el ventilador sobre lava: usa la receta de horno.
+    """
+    recipes = DATA / "highcraft" / "recipe" / "compat" / CREATE
+    for t in TIERS:
+        write(recipes / f"{t}cannabis_butter.json", only_with(CREATE, {
+            "type": f"{CREATE}:mixing",
+            "heat_requirement": "heated",
+            "ingredients": [ing(item(f"{t}dried_marijuana")),
+                            {"type": "neoforge:single", "amount": 1000, "fluid": "minecraft:water"}],
+            "results": [{"count": 2, "id": item(f"{t}cannabis_butter")}],
+        }))
+        write(recipes / f"{t}cannabis_brownie.json", only_with(CREATE, {
+            "type": f"{CREATE}:mixing",
+            "ingredients": [ing(item(f"{t}cannabis_butter")), ing("minecraft:cocoa_beans"), ing("minecraft:sugar"),
+                            ing("minecraft:wheat")],
+            "results": [{"count": 2, "id": item(f"{t}cannabis_brownie")}],
         }))
 
 
 def main() -> None:
     tags()
     farmers_delight()
+    create()
     print(f"compat data in {DATA}")
 
 

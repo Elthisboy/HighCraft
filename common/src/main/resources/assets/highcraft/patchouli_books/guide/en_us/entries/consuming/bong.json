@@ -1,0 +1,26 @@
+{
+  "name": "Bong and Vaporizer",
+  "icon": "highcraft:bong",
+  "category": "highcraft:consuming",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "highcraft:bong",
+      "text": "Fill it with water and load it with dried weed. Everyone nearby gets the effect. Each hit adds two tolerance points."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "highcraft:bong"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "highcraft:vaporizer",
+      "text": "Load a dried bud and take three puffs. A softer effect that reaches only you."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "highcraft:vaporizer"
+    }
+  ]
+}

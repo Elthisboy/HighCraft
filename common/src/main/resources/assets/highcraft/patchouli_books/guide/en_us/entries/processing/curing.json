@@ -1,0 +1,17 @@
+{
+  "name": "Curing Barrel",
+  "icon": "highcraft:curing_barrel",
+  "category": "highcraft:processing",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "highcraft:curing_barrel",
+      "text": "Put dried weed in and wait a few in-game days: it comes out one quality better, up to Primo.$(br)Sneak and right-click to take everything back."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "highcraft:curing_barrel"
+    }
+  ]
+}

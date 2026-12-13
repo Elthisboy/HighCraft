@@ -1,0 +1,12 @@
+{
+  "name": "Other Mods",
+  "icon": "highcraft:cannabis_brownie",
+  "category": "highcraft:other_mods",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(item)Farmer's Delight$(): the cooking pot makes butter (dried weed and milk) and brownies.$(br2)$(item)JEI, REI and EMI$() list every process. $(item)Jade, WTHIT and The One Probe$() show what each block is doing. $(item)CC: Tweaked$() computers can read the drying rack, the barrel and the lamp."
+    }
+  ]
+}

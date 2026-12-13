@@ -1,0 +1,17 @@
+{
+  "name": "Barril de curado",
+  "icon": "highcraft:curing_barrel",
+  "category": "highcraft:processing",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "highcraft:curing_barrel",
+      "text": "Mete marihuana seca y espera unos días de juego: sale una calidad mejor, hasta Primo.$(br)Agachado y clic derecho para sacarlo todo."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "highcraft:curing_barrel"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Tolerance and Comedown",
+  "icon": "highcraft:legendary_joint",
+  "category": "highcraft:consuming",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Every use adds $(item)tolerance$(). Each point makes the effect 6% shorter, and one point goes away every half day.$(br2)Past a limit, smoking adds extra side effects. When the effect ends there is a short comedown; higher qualities soften it."
+    }
+  ]
+}

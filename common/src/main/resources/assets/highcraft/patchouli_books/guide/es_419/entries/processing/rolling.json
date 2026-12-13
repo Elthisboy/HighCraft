@@ -1,0 +1,26 @@
+{
+  "name": "Armar churros",
+  "icon": "highcraft:rolling_table",
+  "category": "highcraft:processing",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "highcraft:rolling_table",
+      "text": "Carga mota seca y papel. La mesa saca tres churros por unidad en vez de dos, y puedes mezclar calidades: sale la media."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "highcraft:rolling_table"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "highcraft:weed_joint",
+      "text": "También se puede hacer a mano en la mesa de crafteo."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "highcraft:blunt"
+    }
+  ]
+}

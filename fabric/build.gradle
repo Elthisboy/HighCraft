@@ -68,6 +68,21 @@ configurations {
     }
 }
 
+/** Saca a build/nested/<prefijo> los jars anidados (META-INF/jars) de una dependencia. */
+def extractNested(String notation, String prefix) {
+    def jar = configurations.detachedConfiguration(dependencies.create(notation)).singleFile
+    def dir = layout.buildDirectory.dir("nested/${prefix}").get().asFile
+    copy {
+        from(zipTree(jar)) {
+            include "META-INF/jars/${prefix}*.jar"
+            eachFile { it.path = it.name }
+        }
+        includeEmptyDirs = false
+        into dir
+    }
+    return dir
+}
+
 dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
     mappings loom.layered {
@@ -102,6 +117,10 @@ dependencies {
     modLocalRuntime "cc.tweaked:cc-tweaked-${minecraft_version}-fabric:${cc_tweaked_version}"
     modCompileOnly "com.terraformersmc:modmenu:${modmenu_version}"
     modLocalRuntime "com.terraformersmc:modmenu:${modmenu_version}"
+    // Patchouli: el libro de guia es solo datos. Create no tiene version Fabric para 1.21.1.
+    modLocalRuntime "maven.modrinth:patchouli:${patchouli_version}-fabric"
+    // Loom no carga en desarrollo los jars que un mod lleva dentro; Patchouli trae Fiber asi.
+    localRuntime fileTree(extractNested("maven.modrinth:patchouli:${patchouli_version}-fabric", 'fiber-')) { include '*.jar' }
     // Farmer's Delight Refabricated: solo para comprobar que sus recetas cargan.
     modLocalRuntime "maven.modrinth:farmers-delight-refabricated:${fd_refabricated_version}"
 

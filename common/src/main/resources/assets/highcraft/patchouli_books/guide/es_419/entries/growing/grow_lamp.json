@@ -1,0 +1,21 @@
+{
+  "name": "Lámpara de cultivo",
+  "icon": "highcraft:grow_lamp",
+  "category": "highcraft:growing",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "highcraft:grow_lamp",
+      "text": "Acelera las plantas de alrededor y da luz completa, así que se puede cultivar bajo tierra. Sirve para cualquier cultivo."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "La lámpara tiene dos ciclos. Por defecto va en $(item)crecimiento$(): las plantas debajo no florecen y pueden ganar rendimiento. Una señal de $(item)redstone$() la pasa a $(item)floración$() y las plantas florecen."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "highcraft:grow_lamp"
+    }
+  ]
+}
