@@ -8,18 +8,18 @@
   "elements": [
     {
       "from": [
-        13.2,
-        7.5,
-        6.7
+        12.4,
+        8.5,
+        6.9
       ],
       "to": [
-        15.3,
-        8.5,
-        9.3
+        14.6,
+        8.9,
+        9.1
       ],
       "shade": true,
       "faces": {
-        "north": {
+        "up": {
           "texture": "#charge",
           "uv": [
             0,
@@ -28,7 +28,7 @@
             16
           ]
         },
-        "east": {
+        "north": {
           "texture": "#charge",
           "uv": [
             0,
@@ -46,25 +46,16 @@
             16
           ]
         },
+        "east": {
+          "texture": "#charge",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
         "west": {
-          "texture": "#charge",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "up": {
-          "texture": "#charge",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "down": {
           "texture": "#charge",
           "uv": [
             0,

@@ -30,6 +30,13 @@ fabricApi {
     }
 }
 
+// REI y WTHIT mueven paquetes por debajo del sincronizador de red de la prueba,
+// que entonces se cuelga al azar ("interfacing with packets at a lower level").
+// La prueba ya espera ticks entre pasos, asi que no lo necesita.
+tasks.matching { it.name == 'runClientGameTest' }.configureEach {
+    jvmArgs '-Dfabric.client.gametest.disableNetworkSynchronizer=true'
+}
+
 // Comprobaciones compartidas con la prueba de NeoForge.
 sourceSets.gametest.java.srcDir(project(':common').file('src/gametest/java'))
 
