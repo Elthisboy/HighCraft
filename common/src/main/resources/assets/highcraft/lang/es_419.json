@@ -131,5 +131,6 @@
   "config.jade.plugin_highcraft.grow_lamp": "Lampara de Cultivo",
   "highcraft.jade.lamp.growth": "Ciclo de crecimiento: las plantas no florecen",
   "highcraft.jade.lamp.bloom": "Ciclo de floracion: las plantas florecen",
-  "highcraft.jade.lamp.hint": "Con senal de redstone pasa a floracion"
+  "highcraft.jade.lamp.hint": "Con senal de redstone pasa a floracion",
+  "container.highcraft.drying_rack": "Secadero"
 }

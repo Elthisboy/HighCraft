@@ -15,6 +15,7 @@
 	"license": "${mod_license}",
 	"icon": "assets/highcraft/icon.png",
 	"environment": "*",
+	"accessWidener": "highcraft.accesswidener",
 	"entrypoints": {
 		"main": [
 			"com.elthisboy.highcraft.fabric.HighCraftFabric"

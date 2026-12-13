@@ -1,5 +1,8 @@
 package com.elthisboy.highcraft.fabric;
 
+import com.elthisboy.highcraft.client.DryingRackScreen;
+import com.elthisboy.highcraft.registry.ModMenus;
+import net.minecraft.client.gui.screens.MenuScreens;
 import com.elthisboy.highcraft.HighCraft;
 import com.elthisboy.highcraft.client.HighCraftClient;
 import com.elthisboy.highcraft.client.HighOverlay;
@@ -19,6 +22,8 @@ public final class HighCraftFabricClient implements ClientModInitializer {
         for (Block block : HighCraftClient.translucentBlocks()) {
             BlockRenderLayerMap.putBlock(block, ChunkSectionLayer.TRANSLUCENT);
         }
+
+        MenuScreens.register(ModMenus.dryingRack(), DryingRackScreen::new);
 
         // Los modelos de "en uso" de porros y pipa van en assets/highcraft/items/*.json.
         HudElementRegistry.addLast(HighCraft.id("high_overlay"), (graphics, tickCounter) ->

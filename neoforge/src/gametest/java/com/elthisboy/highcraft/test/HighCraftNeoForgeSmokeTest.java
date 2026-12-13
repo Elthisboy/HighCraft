@@ -76,7 +76,17 @@ public final class HighCraftNeoForgeSmokeTest {
                 run(server, "effect give @p highcraft:high 60 1");
             });
             case 320 -> Screenshot.grab(mc.gameDirectory, "highcraft_neoforge_night_high.png", mc.getMainRenderTarget(), 1, msg -> { });
-            case 340 -> finish(mc);
+            case 325 -> server.execute(() -> {
+                run(server, "effect clear @p");
+                run(server, "tp @p 14.5 100 -1.5 0 60");
+            });
+            case 330 -> server.execute(() -> HighCraftChecks.openDryingRack(server));
+            case 345 -> {
+                check("drying rack screen opens on the client",
+                        mc.screen instanceof com.elthisboy.highcraft.client.DryingRackScreen, String.valueOf(mc.screen));
+                mc.player.closeContainer();
+            }
+            case 350 -> finish(mc);
             default -> { }
         }
     }

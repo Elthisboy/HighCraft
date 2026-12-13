@@ -1,5 +1,8 @@
 package com.elthisboy.highcraft.neoforge;
 
+import com.elthisboy.highcraft.client.DryingRackScreen;
+import com.elthisboy.highcraft.registry.ModMenus;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import com.elthisboy.highcraft.client.HighOverlay;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
@@ -19,6 +22,11 @@ public final class HighCraftNeoForgeClient {
 
     public static void init(IEventBus modEventBus) {
         NeoForge.EVENT_BUS.addListener(HighCraftNeoForgeClient::onRenderGui);
+        modEventBus.addListener(HighCraftNeoForgeClient::onMenuScreens);
+    }
+
+    private static void onMenuScreens(RegisterMenuScreensEvent event) {
+        event.register(ModMenus.dryingRack(), DryingRackScreen::new);
     }
 
     private static void onRenderGui(RenderGuiEvent.Post event) {

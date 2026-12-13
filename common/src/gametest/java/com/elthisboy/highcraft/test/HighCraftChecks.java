@@ -3,6 +3,15 @@ package com.elthisboy.highcraft.test;
 import com.elthisboy.highcraft.HighCraft;
 import com.elthisboy.highcraft.content.CannabisTier;
 import com.elthisboy.highcraft.content.block.CannabisCropBlock;
+import com.elthisboy.highcraft.content.block.DryingRackBlock;
+import com.elthisboy.highcraft.content.blockentity.DryingRackBlockEntity;
+import com.elthisboy.highcraft.content.market.Market;
+import com.elthisboy.highcraft.content.market.MarketIndex;
+import com.elthisboy.highcraft.content.menu.DryingRackMenu;
+import com.elthisboy.highcraft.data.MarketData;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.npc.villager.Villager;
 import com.elthisboy.highcraft.content.block.GrowLampBlock;
 import com.elthisboy.highcraft.content.genetics.Genetics;
 import com.elthisboy.highcraft.content.genetics.PlantSex;
@@ -109,6 +118,8 @@ public final class HighCraftChecks {
         blockEntityChecks(level, player, r);
         seedCheck(level, player, r);
         geneticsChecks(level, player, r);
+        dryingRackChecks(level, player, r);
+        marketChecks(level, r);
         toleranceCheck(server, r);
         effectCheck(player, r);
     }
@@ -272,6 +283,89 @@ public final class HighCraftChecks {
         cropBlock.growCrops(level, plant, level.getBlockState(plant));
         int bloomAge = level.getBlockState(plant).getValue(CropBlock.AGE);
         r.check("bloom lamp lets the plant flower", bloomAge >= CannabisCropBlock.FLOWER_AGE, "age " + bloomAge);
+    }
+
+    /** El secadero con ventana: tendederos, producto, tolvas y mundos viejos. */
+    private static void dryingRackChecks(ServerLevel level, ServerPlayer player, Reporter r) {
+        BlockPos pos = ORIGIN.offset(14, 0, 0);
+        level.setBlock(pos, ModBlocks.DRYING_RACK.get().defaultBlockState(), 3);
+        DryingRackBlockEntity rack = DryingRackBlockEntity.get(level, pos);
+        r.check("drying rack has its block entity", rack != null, pos.toShortString());
+        if (rack == null) {
+            return;
+        }
+        int moved = rack.insert(new ItemStack(ModItems.leaves(CannabisTier.NORMAL), 5));
+        BlockState loaded = level.getBlockState(pos);
+        r.check("drying rack takes a stack of leaves", moved == 5
+                && loaded.getValue(DryingRackBlock.DRYING_STAGE) == 1, moved + " / " + loaded);
+        for (int i = 0; i < 400 && rack.getItem(DryingRackBlockEntity.RACKS).isEmpty(); i++) {
+            rack.dryTick(level, level.getRandom());
+        }
+        ItemStack dried = rack.getItem(DryingRackBlockEntity.RACKS);
+        r.check("dried leaves move to the output row", dried.is(ModItems.dried(CannabisTier.NORMAL))
+                && dried.getCount() == 5 && rack.getItem(0).isEmpty(), dried.toString());
+        boolean hopperRules = java.util.Arrays.equals(rack.getSlotsForFace(Direction.DOWN), new int[] {4, 5, 6, 7})
+                && rack.canTakeItemThroughFace(4, dried, Direction.DOWN)
+                && !rack.canPlaceItemThroughFace(0, new ItemStack(Items.DIRT), Direction.UP)
+                && rack.canPlaceItemThroughFace(0, new ItemStack(ModItems.leaves(CannabisTier.NORMAL)), Direction.UP);
+        r.check("hoppers load leaves on top and take product below", hopperRules, "faces");
+
+        player.openMenu(rack);
+        boolean opened = player.containerMenu instanceof DryingRackMenu;
+        player.closeContainer();
+        r.check("drying rack opens its window", opened, String.valueOf(player.containerMenu));
+
+        // Un secadero de antes de esta version: lo que llevaba esta solo en el estado.
+        BlockPos old = pos.offset(0, 0, 2);
+        level.setBlock(old, ModBlocks.DRYING_RACK.get().defaultBlockState()
+                .setValue(DryingRackBlock.DRYING_STAGE, 2).setValue(DryingRackBlock.LEAF_TYPE, 2), 3);
+        level.removeBlockEntity(old);
+        DryingRackBlockEntity migrated = DryingRackBlockEntity.get(level, old);
+        boolean kept = migrated != null && migrated.getItem(0).is(ModItems.leaves(CannabisTier.PREMIUM))
+                && migrated.stage(0) == 2;
+        r.check("old drying racks keep their leaves", kept, migrated == null ? "none" : migrated.getItem(0).toString());
+    }
+
+    /** Abre el secadero de las pruebas con algo dentro, para la captura. */
+    public static void openDryingRack(MinecraftServer server) {
+        ServerLevel level = server.overworld();
+        ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+        DryingRackBlockEntity rack = DryingRackBlockEntity.get(level, ORIGIN.offset(14, 0, 0));
+        if (rack == null) {
+            return;
+        }
+        rack.insert(new ItemStack(ModItems.leaves(CannabisTier.PREMIUM), 12));
+        rack.insert(new ItemStack(ModItems.leaves(CannabisTier.LEGENDARY), 4));
+        rack.dryTick(level, level.getRandom());
+        player.openMenu(rack);
+    }
+
+    /** El mercado encarece los tratos del comerciante segun el dia. */
+    private static void marketChecks(ServerLevel level, Reporter r) {
+        Villager villager = EntityType.VILLAGER.create(level, EntitySpawnReason.COMMAND);
+        if (villager == null) {
+            r.check("market reprices the trader", false, "no villager");
+            return;
+        }
+        villager.setPos(Vec3.atCenterOf(ORIGIN.offset(16, 0, 7)));
+        var profession = BuiltInRegistries.VILLAGER_PROFESSION.get(ModVillagers.CANNABIS_TRADER.id()).orElseThrow();
+        villager.setVillagerData(villager.getVillagerData().withProfession(profession).withLevel(5));
+        level.addFreshEntity(villager);
+        int offers = villager.getOffers().size();
+        MarketData data = MarketData.get(level);
+        double[] before = new double[CannabisTier.values().length];
+        for (CannabisTier tier : CannabisTier.values()) {
+            before[tier.ordinal()] = data.pressure(tier);
+            data.setPressure(tier, MarketIndex.MAX);
+        }
+        int changed = Market.reprice(villager, data);
+        boolean dearer = villager.getOffers().stream().anyMatch(o -> o.getCostA().getCount() > o.getItemCostA().count());
+        r.check("market reprices the trader", offers > 0 && changed > 0 && dearer,
+                offers + " offers, " + changed + " changed");
+        for (CannabisTier tier : CannabisTier.values()) {
+            data.setPressure(tier, before[tier.ordinal()]);
+        }
+        villager.discard();
     }
 
     private static void toleranceCheck(MinecraftServer server, Reporter r) {

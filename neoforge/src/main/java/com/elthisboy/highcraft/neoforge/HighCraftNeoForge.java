@@ -1,5 +1,6 @@
 package com.elthisboy.highcraft.neoforge;
 
+import com.elthisboy.highcraft.content.market.Market;
 import com.elthisboy.highcraft.HighCraft;
 import com.elthisboy.highcraft.config.HighCraftConfig;
 import com.elthisboy.highcraft.content.ModCauldronRecipes;
@@ -38,7 +39,9 @@ public final class HighCraftNeoForge {
 
     public HighCraftNeoForge(IEventBus modEventBus, Dist dist) {
         HighCraftConfig.load(FMLPaths.CONFIGDIR.get());
-        Platform.install(new NeoForgePlatform());
+        NeoForgePlatform platform = new NeoForgePlatform();
+        Platform.install(platform);
+        Platform.installMenus(platform);
         HighCraft.bootstrap();
 
         modEventBus.addListener(HighCraftNeoForge::onRegister);
@@ -117,6 +120,7 @@ public final class HighCraftNeoForge {
 
     private static void onServerTick(ServerTickEvent.Post event) {
         ServerScheduler.tick(event.getServer());
+        Market.tick(event.getServer());
     }
 
     private static void onServerStopped(ServerStoppedEvent event) {

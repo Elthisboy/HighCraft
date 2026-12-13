@@ -52,6 +52,18 @@ public class HighCraftClientGameTest implements FabricClientGameTest {
             sp.getServer().runCommand("effect give @p highcraft:high 60 1");
             ctx.waitTicks(40);
             ctx.takeScreenshot("highcraft_night_high");
+
+            // La ventana del secadero, con hojas a medio secar y producto abajo.
+            sp.getServer().runCommand("effect clear @p");
+            // Al lado del secadero: si no, el menu se cierra solo por distancia.
+            sp.getServer().runCommand("tp @p 14.5 100 -1.5 0 60");
+            ctx.waitTicks(5);
+            sp.getServer().runOnServer(HighCraftChecks::openDryingRack);
+            ctx.waitTicks(20);
+            ctx.runOnClient(mc -> check("drying rack screen opens on the client",
+                    mc.screen instanceof com.elthisboy.highcraft.client.DryingRackScreen, String.valueOf(mc.screen)));
+            ctx.takeScreenshot("highcraft_drying_rack");
+            ctx.runOnClient(mc -> mc.player.closeContainer());
         }
         writeResults();
         if (failures > 0) {

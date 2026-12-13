@@ -53,6 +53,7 @@ public class LanguageGen extends FabricLanguageProvider {
         builder.add(ModBlocks.CURING_BARREL.get(), "Curing Barrel");
         builder.add(ModBlocks.ROLLING_TABLE.get(), "Rolling Table");
         builder.add(ModBlocks.RICH_SOIL.get(), "Rich Soil");
+        builder.add("container.highcraft.drying_rack", "Drying Rack");
 
         // ── Genetica ─────────────────────────────────────────────────────────
         builder.add("highcraft.trait.vigor", "Vigor: %s");

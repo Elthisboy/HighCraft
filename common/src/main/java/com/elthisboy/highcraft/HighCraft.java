@@ -5,6 +5,7 @@ import com.elthisboy.highcraft.registry.ModComponents;
 import com.elthisboy.highcraft.registry.ModBlocks;
 import com.elthisboy.highcraft.registry.ModEffects;
 import com.elthisboy.highcraft.registry.ModItems;
+import com.elthisboy.highcraft.registry.ModMenus;
 import com.elthisboy.highcraft.registry.ModRegistries;
 import com.elthisboy.highcraft.registry.ModSounds;
 import com.elthisboy.highcraft.registry.ModVillagers;
@@ -49,6 +50,7 @@ public final class HighCraft {
         ModBlocks.init();
         ModItems.init();
         ModBlockEntities.init();
+        ModMenus.init();
         ModVillagers.init();
 
         LOGGER.info("{} preparado: {} entradas de registro declaradas.", MOD_NAME, ModRegistries.size());
