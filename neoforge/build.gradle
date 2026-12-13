@@ -144,6 +144,10 @@ dependencies {
         compileOnly "cc.tweaked:cc-tweaked-${cc_minecraft_version}-forge-api:${cc_tweaked_version}"
         testMods("cc.tweaked:cc-tweaked-${cc_minecraft_version}-forge:${cc_tweaked_version}") { transitive = false }
     }
+    // Patchouli: el libro de guia es solo datos; el mod solo se carga para probarlo (26.1).
+    if (findProperty('patchouli_neoforge')) {
+        testMods("maven.modrinth:patchouli:${patchouli_neoforge}") { transitive = false }
+    }
 
     compileOnly project(':common')
     commonJava project(path: ':common', configuration: 'commonJava')

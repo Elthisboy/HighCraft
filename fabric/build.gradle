@@ -116,6 +116,10 @@ dependencies {
         compileOnly "com.terraformersmc:modmenu:${modmenu_version}"
         localRuntime "com.terraformersmc:modmenu:${modmenu_version}"
     }
+    // Patchouli: el libro de guia es solo datos; el mod solo se carga para probarlo (26.1).
+    if (findProperty('patchouli_fabric')) {
+        localRuntime "maven.modrinth:patchouli:${patchouli_fabric}"
+    }
     // Farmer's Delight Refabricated: solo para comprobar que sus recetas cargan.
     if (findProperty('fd_refabricated_version')) {
         localRuntime "maven.modrinth:farmers-delight-refabricated:${fd_refabricated_version}"
