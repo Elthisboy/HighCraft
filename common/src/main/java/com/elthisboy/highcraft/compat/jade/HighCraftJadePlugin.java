@@ -5,6 +5,7 @@ import com.elthisboy.highcraft.content.block.BongBlock;
 import com.elthisboy.highcraft.content.block.CannabisCropBlock;
 import com.elthisboy.highcraft.content.block.CuringBarrelBlock;
 import com.elthisboy.highcraft.content.block.DryingRackBlock;
+import com.elthisboy.highcraft.content.block.GrowLampBlock;
 import com.elthisboy.highcraft.content.block.RollingTableBlock;
 import snownee.jade.api.IWailaClientRegistration;
 import snownee.jade.api.IWailaCommonRegistration;
@@ -42,5 +43,6 @@ public class HighCraftJadePlugin implements IWailaPlugin {
         registration.registerBlockComponent(CannabisCropProvider.INSTANCE, CannabisCropBlock.class);
         registration.registerBlockComponent(CuringBarrelProvider.INSTANCE, CuringBarrelBlock.class);
         registration.registerBlockComponent(RollingTableProvider.INSTANCE, RollingTableBlock.class);
+        registration.registerBlockComponent(GrowLampProvider.INSTANCE, GrowLampBlock.class);
     }
 }

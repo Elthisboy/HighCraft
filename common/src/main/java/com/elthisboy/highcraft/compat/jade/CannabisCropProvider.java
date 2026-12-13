@@ -2,6 +2,7 @@ package com.elthisboy.highcraft.compat.jade;
 
 import com.elthisboy.highcraft.HighCraft;
 import com.elthisboy.highcraft.content.block.CannabisCropBlock;
+import com.elthisboy.highcraft.content.item.CannabisTooltips;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.CropBlock;
@@ -35,6 +36,18 @@ public enum CannabisCropProvider implements IBlockComponentProvider {
 
         tooltip.add(Component.translatable("highcraft.jade.crop.quality",
                 CannabisCropBlock.tierOf(state).displayName()));
+
+        // El sexo no se sabe hasta que florece: asi hay que esperar para elegir machos.
+        int age = state.getValue(CropBlock.AGE);
+        tooltip.add(age >= CannabisCropBlock.FLOWER_AGE
+                ? Component.translatable("highcraft.jade.crop.sex",
+                        Component.translatable(CannabisCropBlock.sexOf(state).translationKey()))
+                : Component.translatable("highcraft.jade.crop.sex_unknown"));
+        CannabisTooltips.genetics(tooltip::add, CannabisCropBlock.geneticsOf(state));
+        if (CannabisCropBlock.isHeldInGrowth(accessor.getLevel(), accessor.getPosition(), state)) {
+            tooltip.add(Component.translatable("highcraft.jade.crop.held")
+                    .withStyle(net.minecraft.ChatFormatting.AQUA));
+        }
 
         // Si ya esta madura y puede mejorar, avisar de que es candidata a cruce.
         boolean ripe = state.getValue(CropBlock.AGE) >= CropBlock.MAX_AGE;

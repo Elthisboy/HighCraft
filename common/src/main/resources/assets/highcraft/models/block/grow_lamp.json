@@ -2,10 +2,10 @@
   "parent": "block/block",
   "ambientocclusion": false,
   "textures": {
-    "diodes": "highcraft:block/grow_lamp",
+    "diodes": "highcraft:block/grow_lamp_growth",
     "chassis": "highcraft:block/grow_lamp_side",
     "sink": "highcraft:block/grow_lamp_top",
-    "particle": "highcraft:block/grow_lamp"
+    "particle": "highcraft:block/grow_lamp_growth"
   },
   "elements": [
     {

@@ -141,6 +141,14 @@ public class RecipeGen extends FabricRecipeProvider {
                     .requires(Items.STRING)
                     .unlockedBy(getHasName(Items.PAPER), has(Items.PAPER))
                     .save(output);
+
+            // Sustrato abonado: tierra con harina de hueso y hojas compostadas.
+            shapeless(RecipeCategory.BUILDING_BLOCKS, ModItems.RICH_SOIL.get(), 4)
+                    .requires(Items.DIRT, 4)
+                    .requires(Items.BONE_MEAL, 2)
+                    .requires(ModItems.leaves(CannabisTier.NORMAL))
+                    .unlockedBy(getHasName(Items.BONE_MEAL), has(Items.BONE_MEAL))
+                    .save(output);
         }
 
         // ── Una tanda por cada calidad ───────────────────────────────────────────

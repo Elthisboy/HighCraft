@@ -5,20 +5,31 @@
       "bonus_rolls": 0.0,
       "conditions": [
         {
-          "condition": "minecraft:inverted",
-          "term": {
-            "block": "highcraft:cannabis_crop",
-            "condition": "minecraft:block_state_property",
-            "properties": {
-              "age": "7"
-            }
+          "block": "highcraft:cannabis_crop",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "age": "7",
+            "quality": "0",
+            "sex": "female",
+            "yield": "0"
           }
         }
       ],
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "highcraft:cannabis_seed"
+          "functions": [
+            {
+              "add": false,
+              "count": {
+                "type": "minecraft:uniform",
+                "max": 4.0,
+                "min": 2.0
+              },
+              "function": "minecraft:set_count"
+            }
+          ],
+          "name": "highcraft:marijuana_leaves"
         }
       ],
       "rolls": 1.0
@@ -31,7 +42,9 @@
           "condition": "minecraft:block_state_property",
           "properties": {
             "age": "7",
-            "quality": "0"
+            "quality": "0",
+            "sex": "pollinated",
+            "yield": "0"
           }
         }
       ],
@@ -62,7 +75,9 @@
           "condition": "minecraft:block_state_property",
           "properties": {
             "age": "7",
-            "quality": "0"
+            "quality": "0",
+            "sex": "female",
+            "yield": "1"
           }
         }
       ],
@@ -74,13 +89,13 @@
               "add": false,
               "count": {
                 "type": "minecraft:uniform",
-                "max": 3.0,
-                "min": 1.0
+                "max": 5.0,
+                "min": 3.0
               },
               "function": "minecraft:set_count"
             }
           ],
-          "name": "highcraft:cannabis_seed"
+          "name": "highcraft:marijuana_leaves"
         }
       ],
       "rolls": 1.0
@@ -93,11 +108,155 @@
           "condition": "minecraft:block_state_property",
           "properties": {
             "age": "7",
+            "quality": "0",
+            "sex": "pollinated",
+            "yield": "1"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "add": false,
+              "count": {
+                "type": "minecraft:uniform",
+                "max": 4.0,
+                "min": 2.0
+              },
+              "function": "minecraft:set_count"
+            }
+          ],
+          "name": "highcraft:marijuana_leaves"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "block": "highcraft:cannabis_crop",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "age": "7",
+            "quality": "0",
+            "sex": "female",
+            "yield": "2"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "add": false,
+              "count": {
+                "type": "minecraft:uniform",
+                "max": 6.0,
+                "min": 4.0
+              },
+              "function": "minecraft:set_count"
+            }
+          ],
+          "name": "highcraft:marijuana_leaves"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "block": "highcraft:cannabis_crop",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "age": "7",
+            "quality": "0",
+            "sex": "pollinated",
+            "yield": "2"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "add": false,
+              "count": {
+                "type": "minecraft:uniform",
+                "max": 5.0,
+                "min": 3.0
+              },
+              "function": "minecraft:set_count"
+            }
+          ],
+          "name": "highcraft:marijuana_leaves"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "block": "highcraft:cannabis_crop",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "age": "7",
+            "quality": "0",
+            "sex": "male"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "add": false,
+              "count": {
+                "type": "minecraft:uniform",
+                "max": 1.0,
+                "min": 0.0
+              },
+              "function": "minecraft:set_count"
+            }
+          ],
+          "name": "highcraft:marijuana_leaves"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "block": "highcraft:cannabis_crop",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "age": "7",
+            "potency": "0",
             "quality": "0"
           }
         },
         {
-          "chance": 0.08,
+          "condition": "minecraft:inverted",
+          "term": {
+            "block": "highcraft:cannabis_crop",
+            "condition": "minecraft:block_state_property",
+            "properties": {
+              "age": "7",
+              "quality": "0",
+              "sex": "male"
+            }
+          }
+        },
+        {
+          "chance": 0.04,
           "condition": "minecraft:random_chance"
         }
       ],
@@ -117,7 +276,116 @@
           "condition": "minecraft:block_state_property",
           "properties": {
             "age": "7",
-            "quality": "1"
+            "potency": "1",
+            "quality": "0"
+          }
+        },
+        {
+          "condition": "minecraft:inverted",
+          "term": {
+            "block": "highcraft:cannabis_crop",
+            "condition": "minecraft:block_state_property",
+            "properties": {
+              "age": "7",
+              "quality": "0",
+              "sex": "male"
+            }
+          }
+        },
+        {
+          "chance": 0.099999994,
+          "condition": "minecraft:random_chance"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "highcraft:premium_marijuana_leaves"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "block": "highcraft:cannabis_crop",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "age": "7",
+            "potency": "2",
+            "quality": "0"
+          }
+        },
+        {
+          "condition": "minecraft:inverted",
+          "term": {
+            "block": "highcraft:cannabis_crop",
+            "condition": "minecraft:block_state_property",
+            "properties": {
+              "age": "7",
+              "quality": "0",
+              "sex": "male"
+            }
+          }
+        },
+        {
+          "chance": 0.16,
+          "condition": "minecraft:random_chance"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "highcraft:premium_marijuana_leaves"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "block": "highcraft:cannabis_crop",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "age": "7",
+            "quality": "1",
+            "sex": "female",
+            "yield": "0"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "add": false,
+              "count": {
+                "type": "minecraft:uniform",
+                "max": 4.0,
+                "min": 2.0
+              },
+              "function": "minecraft:set_count"
+            }
+          ],
+          "name": "highcraft:premium_marijuana_leaves"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "block": "highcraft:cannabis_crop",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "age": "7",
+            "quality": "1",
+            "sex": "pollinated",
+            "yield": "0"
           }
         }
       ],
@@ -148,7 +416,9 @@
           "condition": "minecraft:block_state_property",
           "properties": {
             "age": "7",
-            "quality": "1"
+            "quality": "1",
+            "sex": "female",
+            "yield": "1"
           }
         }
       ],
@@ -157,22 +427,16 @@
           "type": "minecraft:item",
           "functions": [
             {
-              "components": {
-                "highcraft:seed_tier": 1
-              },
-              "function": "minecraft:set_components"
-            },
-            {
               "add": false,
               "count": {
                 "type": "minecraft:uniform",
-                "max": 3.0,
-                "min": 1.0
+                "max": 5.0,
+                "min": 3.0
               },
               "function": "minecraft:set_count"
             }
           ],
-          "name": "highcraft:cannabis_seed"
+          "name": "highcraft:premium_marijuana_leaves"
         }
       ],
       "rolls": 1.0
@@ -185,11 +449,155 @@
           "condition": "minecraft:block_state_property",
           "properties": {
             "age": "7",
+            "quality": "1",
+            "sex": "pollinated",
+            "yield": "1"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "add": false,
+              "count": {
+                "type": "minecraft:uniform",
+                "max": 4.0,
+                "min": 2.0
+              },
+              "function": "minecraft:set_count"
+            }
+          ],
+          "name": "highcraft:premium_marijuana_leaves"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "block": "highcraft:cannabis_crop",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "age": "7",
+            "quality": "1",
+            "sex": "female",
+            "yield": "2"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "add": false,
+              "count": {
+                "type": "minecraft:uniform",
+                "max": 6.0,
+                "min": 4.0
+              },
+              "function": "minecraft:set_count"
+            }
+          ],
+          "name": "highcraft:premium_marijuana_leaves"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "block": "highcraft:cannabis_crop",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "age": "7",
+            "quality": "1",
+            "sex": "pollinated",
+            "yield": "2"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "add": false,
+              "count": {
+                "type": "minecraft:uniform",
+                "max": 5.0,
+                "min": 3.0
+              },
+              "function": "minecraft:set_count"
+            }
+          ],
+          "name": "highcraft:premium_marijuana_leaves"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "block": "highcraft:cannabis_crop",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "age": "7",
+            "quality": "1",
+            "sex": "male"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "add": false,
+              "count": {
+                "type": "minecraft:uniform",
+                "max": 1.0,
+                "min": 0.0
+              },
+              "function": "minecraft:set_count"
+            }
+          ],
+          "name": "highcraft:premium_marijuana_leaves"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "block": "highcraft:cannabis_crop",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "age": "7",
+            "potency": "0",
             "quality": "1"
           }
         },
         {
-          "chance": 0.08,
+          "condition": "minecraft:inverted",
+          "term": {
+            "block": "highcraft:cannabis_crop",
+            "condition": "minecraft:block_state_property",
+            "properties": {
+              "age": "7",
+              "quality": "1",
+              "sex": "male"
+            }
+          }
+        },
+        {
+          "chance": 0.04,
           "condition": "minecraft:random_chance"
         }
       ],
@@ -209,7 +617,116 @@
           "condition": "minecraft:block_state_property",
           "properties": {
             "age": "7",
-            "quality": "2"
+            "potency": "1",
+            "quality": "1"
+          }
+        },
+        {
+          "condition": "minecraft:inverted",
+          "term": {
+            "block": "highcraft:cannabis_crop",
+            "condition": "minecraft:block_state_property",
+            "properties": {
+              "age": "7",
+              "quality": "1",
+              "sex": "male"
+            }
+          }
+        },
+        {
+          "chance": 0.099999994,
+          "condition": "minecraft:random_chance"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "highcraft:primo_marijuana_leaves"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "block": "highcraft:cannabis_crop",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "age": "7",
+            "potency": "2",
+            "quality": "1"
+          }
+        },
+        {
+          "condition": "minecraft:inverted",
+          "term": {
+            "block": "highcraft:cannabis_crop",
+            "condition": "minecraft:block_state_property",
+            "properties": {
+              "age": "7",
+              "quality": "1",
+              "sex": "male"
+            }
+          }
+        },
+        {
+          "chance": 0.16,
+          "condition": "minecraft:random_chance"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "highcraft:primo_marijuana_leaves"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "block": "highcraft:cannabis_crop",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "age": "7",
+            "quality": "2",
+            "sex": "female",
+            "yield": "0"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "add": false,
+              "count": {
+                "type": "minecraft:uniform",
+                "max": 4.0,
+                "min": 2.0
+              },
+              "function": "minecraft:set_count"
+            }
+          ],
+          "name": "highcraft:primo_marijuana_leaves"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "block": "highcraft:cannabis_crop",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "age": "7",
+            "quality": "2",
+            "sex": "pollinated",
+            "yield": "0"
           }
         }
       ],
@@ -240,7 +757,9 @@
           "condition": "minecraft:block_state_property",
           "properties": {
             "age": "7",
-            "quality": "2"
+            "quality": "2",
+            "sex": "female",
+            "yield": "1"
           }
         }
       ],
@@ -249,22 +768,16 @@
           "type": "minecraft:item",
           "functions": [
             {
-              "components": {
-                "highcraft:seed_tier": 2
-              },
-              "function": "minecraft:set_components"
-            },
-            {
               "add": false,
               "count": {
                 "type": "minecraft:uniform",
-                "max": 3.0,
-                "min": 1.0
+                "max": 5.0,
+                "min": 3.0
               },
               "function": "minecraft:set_count"
             }
           ],
-          "name": "highcraft:cannabis_seed"
+          "name": "highcraft:primo_marijuana_leaves"
         }
       ],
       "rolls": 1.0
@@ -277,11 +790,155 @@
           "condition": "minecraft:block_state_property",
           "properties": {
             "age": "7",
+            "quality": "2",
+            "sex": "pollinated",
+            "yield": "1"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "add": false,
+              "count": {
+                "type": "minecraft:uniform",
+                "max": 4.0,
+                "min": 2.0
+              },
+              "function": "minecraft:set_count"
+            }
+          ],
+          "name": "highcraft:primo_marijuana_leaves"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "block": "highcraft:cannabis_crop",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "age": "7",
+            "quality": "2",
+            "sex": "female",
+            "yield": "2"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "add": false,
+              "count": {
+                "type": "minecraft:uniform",
+                "max": 6.0,
+                "min": 4.0
+              },
+              "function": "minecraft:set_count"
+            }
+          ],
+          "name": "highcraft:primo_marijuana_leaves"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "block": "highcraft:cannabis_crop",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "age": "7",
+            "quality": "2",
+            "sex": "pollinated",
+            "yield": "2"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "add": false,
+              "count": {
+                "type": "minecraft:uniform",
+                "max": 5.0,
+                "min": 3.0
+              },
+              "function": "minecraft:set_count"
+            }
+          ],
+          "name": "highcraft:primo_marijuana_leaves"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "block": "highcraft:cannabis_crop",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "age": "7",
+            "quality": "2",
+            "sex": "male"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "add": false,
+              "count": {
+                "type": "minecraft:uniform",
+                "max": 1.0,
+                "min": 0.0
+              },
+              "function": "minecraft:set_count"
+            }
+          ],
+          "name": "highcraft:primo_marijuana_leaves"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "block": "highcraft:cannabis_crop",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "age": "7",
+            "potency": "0",
             "quality": "2"
           }
         },
         {
-          "chance": 0.08,
+          "condition": "minecraft:inverted",
+          "term": {
+            "block": "highcraft:cannabis_crop",
+            "condition": "minecraft:block_state_property",
+            "properties": {
+              "age": "7",
+              "quality": "2",
+              "sex": "male"
+            }
+          }
+        },
+        {
+          "chance": 0.04,
           "condition": "minecraft:random_chance"
         }
       ],
@@ -301,7 +958,116 @@
           "condition": "minecraft:block_state_property",
           "properties": {
             "age": "7",
-            "quality": "3"
+            "potency": "1",
+            "quality": "2"
+          }
+        },
+        {
+          "condition": "minecraft:inverted",
+          "term": {
+            "block": "highcraft:cannabis_crop",
+            "condition": "minecraft:block_state_property",
+            "properties": {
+              "age": "7",
+              "quality": "2",
+              "sex": "male"
+            }
+          }
+        },
+        {
+          "chance": 0.099999994,
+          "condition": "minecraft:random_chance"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "highcraft:legendary_marijuana_leaves"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "block": "highcraft:cannabis_crop",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "age": "7",
+            "potency": "2",
+            "quality": "2"
+          }
+        },
+        {
+          "condition": "minecraft:inverted",
+          "term": {
+            "block": "highcraft:cannabis_crop",
+            "condition": "minecraft:block_state_property",
+            "properties": {
+              "age": "7",
+              "quality": "2",
+              "sex": "male"
+            }
+          }
+        },
+        {
+          "chance": 0.16,
+          "condition": "minecraft:random_chance"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "highcraft:legendary_marijuana_leaves"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "block": "highcraft:cannabis_crop",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "age": "7",
+            "quality": "3",
+            "sex": "female",
+            "yield": "0"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "add": false,
+              "count": {
+                "type": "minecraft:uniform",
+                "max": 4.0,
+                "min": 2.0
+              },
+              "function": "minecraft:set_count"
+            }
+          ],
+          "name": "highcraft:legendary_marijuana_leaves"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "block": "highcraft:cannabis_crop",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "age": "7",
+            "quality": "3",
+            "sex": "pollinated",
+            "yield": "0"
           }
         }
       ],
@@ -332,7 +1098,9 @@
           "condition": "minecraft:block_state_property",
           "properties": {
             "age": "7",
-            "quality": "3"
+            "quality": "3",
+            "sex": "female",
+            "yield": "1"
           }
         }
       ],
@@ -341,22 +1109,147 @@
           "type": "minecraft:item",
           "functions": [
             {
-              "components": {
-                "highcraft:seed_tier": 3
-              },
-              "function": "minecraft:set_components"
-            },
-            {
               "add": false,
               "count": {
                 "type": "minecraft:uniform",
-                "max": 3.0,
-                "min": 1.0
+                "max": 5.0,
+                "min": 3.0
               },
               "function": "minecraft:set_count"
             }
           ],
-          "name": "highcraft:cannabis_seed"
+          "name": "highcraft:legendary_marijuana_leaves"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "block": "highcraft:cannabis_crop",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "age": "7",
+            "quality": "3",
+            "sex": "pollinated",
+            "yield": "1"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "add": false,
+              "count": {
+                "type": "minecraft:uniform",
+                "max": 4.0,
+                "min": 2.0
+              },
+              "function": "minecraft:set_count"
+            }
+          ],
+          "name": "highcraft:legendary_marijuana_leaves"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "block": "highcraft:cannabis_crop",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "age": "7",
+            "quality": "3",
+            "sex": "female",
+            "yield": "2"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "add": false,
+              "count": {
+                "type": "minecraft:uniform",
+                "max": 6.0,
+                "min": 4.0
+              },
+              "function": "minecraft:set_count"
+            }
+          ],
+          "name": "highcraft:legendary_marijuana_leaves"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "block": "highcraft:cannabis_crop",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "age": "7",
+            "quality": "3",
+            "sex": "pollinated",
+            "yield": "2"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "add": false,
+              "count": {
+                "type": "minecraft:uniform",
+                "max": 5.0,
+                "min": 3.0
+              },
+              "function": "minecraft:set_count"
+            }
+          ],
+          "name": "highcraft:legendary_marijuana_leaves"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "block": "highcraft:cannabis_crop",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "age": "7",
+            "quality": "3",
+            "sex": "male"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "add": false,
+              "count": {
+                "type": "minecraft:uniform",
+                "max": 1.0,
+                "min": 0.0
+              },
+              "function": "minecraft:set_count"
+            }
+          ],
+          "name": "highcraft:legendary_marijuana_leaves"
         }
       ],
       "rolls": 1.0

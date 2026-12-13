@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "highcraft:block/rich_soil_top",
+    "side": "highcraft:block/rich_soil_side",
+    "bottom": "highcraft:block/rich_soil_side"
+  }
+}

@@ -46,6 +46,7 @@ public final class ModItems {
     public static final RegistryEntry<Item> GROW_LAMP;
     public static final RegistryEntry<Item> CURING_BARREL;
     public static final RegistryEntry<Item> ROLLING_TABLE;
+    public static final RegistryEntry<Item> RICH_SOIL;
 
     /** Ticks que cuesta fumarse un blunt: es mas grueso que un porro. */
     private static final int BLUNT_USE_TICKS = 120;
@@ -104,6 +105,8 @@ public final class ModItems {
                 key -> new BlockItem(ModBlocks.CURING_BARREL.get(), new Item.Properties().setId(key).useBlockDescriptionPrefix()));
         ROLLING_TABLE = register("rolling_table",
                 key -> new BlockItem(ModBlocks.ROLLING_TABLE.get(), new Item.Properties().setId(key).useBlockDescriptionPrefix()));
+        RICH_SOIL = register("rich_soil",
+                key -> new BlockItem(ModBlocks.RICH_SOIL.get(), new Item.Properties().setId(key).useBlockDescriptionPrefix()));
     }
 
     private ModItems() {

@@ -3,6 +3,9 @@ package com.elthisboy.highcraft.test;
 import com.elthisboy.highcraft.HighCraft;
 import com.elthisboy.highcraft.content.CannabisTier;
 import com.elthisboy.highcraft.content.block.CannabisCropBlock;
+import com.elthisboy.highcraft.content.block.GrowLampBlock;
+import com.elthisboy.highcraft.content.genetics.Genetics;
+import com.elthisboy.highcraft.content.genetics.PlantSex;
 import com.elthisboy.highcraft.content.blockentity.CuringBarrelBlockEntity;
 import com.elthisboy.highcraft.content.blockentity.RollingTableBlockEntity;
 import com.elthisboy.highcraft.content.effect.CannabisEffects;
@@ -88,7 +91,14 @@ public final class HighCraftChecks {
         }
         // Una lampara encima de una planta, como se usa de verdad.
         level.setBlock(ORIGIN.offset(10, 2, 3), ModBlocks.GROW_LAMP.get().defaultBlockState(), 3);
+        // Cuarto de cultivo para el fotoperiodo: lampara bajo un techo. Se monta aqui y
+        // no en la comprobacion porque la luz del cielo tarda unos ticks en recalcularse.
+        level.setBlock(PHOTO_LAMP.above(), Blocks.STONE.defaultBlockState(), 3);
+        level.setBlock(PHOTO_LAMP, ModBlocks.GROW_LAMP.get().defaultBlockState(), 3);
     }
+
+    /** Lampara del fotoperiodo, dos bloques encima de su planta. */
+    private static final BlockPos PHOTO_LAMP = ORIGIN.offset(-2, 2, 7);
 
     public static void run(MinecraftServer server, Reporter r) {
         ServerLevel level = server.overworld();
@@ -98,6 +108,7 @@ public final class HighCraftChecks {
         dataChecks(server, r);
         blockEntityChecks(level, player, r);
         seedCheck(level, player, r);
+        geneticsChecks(level, player, r);
         toleranceCheck(server, r);
         effectCheck(player, r);
     }
@@ -105,8 +116,8 @@ public final class HighCraftChecks {
     private static void registryChecks(Reporter r) {
         long blocks = BuiltInRegistries.BLOCK.keySet().stream().filter(HighCraftChecks::ours).count();
         long items = BuiltInRegistries.ITEM.keySet().stream().filter(HighCraftChecks::ours).count();
-        r.check("blocks registered", blocks == 6, blocks + " blocks");
-        r.check("items registered", items == 33, items + " items");
+        r.check("blocks registered", blocks == 7, blocks + " blocks");
+        r.check("items registered", items == 34, items + " items");
         // Las claves de traduccion no cambian: los idiomas existentes siguen valiendo.
         r.check("seed keeps its item name", ModItems.CANNABIS_SEED.get().getDescriptionId()
                 .equals("item.highcraft.cannabis_seed"), ModItems.CANNABIS_SEED.get().getDescriptionId());
@@ -201,6 +212,66 @@ public final class HighCraftChecks {
         boolean ok = planted.is(ModBlocks.CANNABIS_CROP.get())
                 && planted.getValue(CannabisCropBlock.QUALITY) == CannabisTier.LEGENDARY.ordinal();
         r.check("seed plants a crop of its quality", ok, planted.toString());
+    }
+
+    /** Fila z = 7: semilla con rasgos en sustrato, polen, semillas cruzadas y fotoperiodo. */
+    private static void geneticsChecks(ServerLevel level, ServerPlayer player, Reporter r) {
+        Block crop = ModBlocks.CANNABIS_CROP.get();
+
+        // Semilla con rasgos sobre el sustrato abonado.
+        BlockPos soil = ORIGIN.offset(8, -1, 7);
+        level.setBlock(soil, ModBlocks.RICH_SOIL.get().defaultBlockState(), 3);
+        level.setBlock(soil.above(), Blocks.AIR.defaultBlockState(), 3);
+        Genetics traits = new Genetics(2, 0, 1);
+        ItemStack seed = CannabisSeedItem.of(CannabisTier.PRIMO, traits, 1);
+        ItemStack before = player.getMainHandItem();
+        player.setItemInHand(InteractionHand.MAIN_HAND, seed);
+        seed.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(soil).add(0, 0.5, 0), Direction.UP, soil, false)));
+        player.setItemInHand(InteractionHand.MAIN_HAND, before);
+        BlockState planted = level.getBlockState(soil.above());
+        r.check("seed grows on rich soil", planted.is(crop), planted.toString());
+        r.check("seed passes its traits to the plant", planted.is(crop)
+                && CannabisCropBlock.geneticsOf(planted).equals(traits)
+                && planted.getValue(CannabisCropBlock.QUALITY) == CannabisTier.PRIMO.ordinal(), planted.toString());
+
+        // Polen: un macho en flor poliniza a la hembra de al lado.
+        BlockPos female = ORIGIN.offset(3, 0, 7);
+        BlockPos male = ORIGIN.offset(5, 0, 7);
+        BlockState ripe = crop.defaultBlockState().setValue(CropBlock.AGE, CropBlock.MAX_AGE);
+        level.setBlock(female.below(), Blocks.FARMLAND.defaultBlockState(), 3);
+        level.setBlock(male.below(), Blocks.FARMLAND.defaultBlockState(), 3);
+        level.setBlock(female, CannabisCropBlock.withGenetics(ripe, new Genetics(0, 0, 0)), 3);
+        BlockState maleState = CannabisCropBlock.withGenetics(ripe.setValue(CannabisCropBlock.SEX, PlantSex.MALE),
+                new Genetics(2, 2, 2));
+        level.setBlock(male, maleState, 3);
+        CannabisCropBlock.pollinate(maleState, level, male);
+        BlockState pollinated = level.getBlockState(female);
+        r.check("male pollinates the female next to it",
+                pollinated.getValue(CannabisCropBlock.SEX) == PlantSex.POLLINATED, pollinated.toString());
+        List<ItemStack> seeds = CannabisCropBlock.seedsFor(pollinated, level, female, level.getRandom());
+        boolean allSeeds = seeds.size() >= 2 && seeds.stream().allMatch(s -> s.is(ModItems.CANNABIS_SEED.get()));
+        r.check("pollinated female gives crossed seeds", allSeeds, seeds.size() + " seeds");
+        int leaves = breakAndCount(level, female);
+        r.check("pollinated female still drops leaves", leaves >= 1 + seeds.size() - 4, leaves + " items");
+
+        // Fotoperiodo: bajo techo, con la lampara sin redstone no florece; con redstone si.
+        BlockPos lamp = PHOTO_LAMP;
+        BlockPos plant = lamp.below(2);
+        level.setBlock(plant.below(), Blocks.FARMLAND.defaultBlockState(), 3);
+        level.setBlock(plant, crop.defaultBlockState().setValue(CropBlock.AGE, CannabisCropBlock.FLOWER_AGE - 1), 3);
+        CannabisCropBlock cropBlock = (CannabisCropBlock) crop;
+        cropBlock.growCrops(level, plant, level.getBlockState(plant));
+        int heldAge = level.getBlockState(plant).getValue(CropBlock.AGE);
+        r.check("growth lamp keeps the plant vegetative", heldAge == CannabisCropBlock.FLOWER_AGE - 1,
+                "age " + heldAge + ", sky " + level.getBrightness(net.minecraft.world.level.LightLayer.SKY, plant)
+                        + ", lamps " + CannabisCropBlock.lampCycle(level, plant));
+        level.setBlock(lamp.east(), Blocks.REDSTONE_BLOCK.defaultBlockState(), 3);
+        boolean bloom = level.getBlockState(lamp).getValue(GrowLampBlock.BLOOM);
+        r.check("redstone switches the lamp to bloom", bloom, level.getBlockState(lamp).toString());
+        cropBlock.growCrops(level, plant, level.getBlockState(plant));
+        int bloomAge = level.getBlockState(plant).getValue(CropBlock.AGE);
+        r.check("bloom lamp lets the plant flower", bloomAge >= CannabisCropBlock.FLOWER_AGE, "age " + bloomAge);
     }
 
     private static void toleranceCheck(MinecraftServer server, Reporter r) {

@@ -1,4 +1,5 @@
 // 1.21.11	-999999999-01-01T00:00:00	HighCraft: Mental Journey/HighCraft recipes
+812ccf7649f65f0dceebd12e7b1ca6ad2dfcbad5 data/highcraft/advancement/recipes/building_blocks/rich_soil.json
 1f2d4743dbc3d6b57cc86c9d2ffa09c27cebd7e5 data/highcraft/advancement/recipes/food/cannabis_brownie.json
 0181bf1c0d0435db98df1721f99fb869434edc76 data/highcraft/advancement/recipes/food/cannabis_cookie.json
 9f369b841c0f12337915a5a3cd10d3e413e5a8bf data/highcraft/advancement/recipes/food/legendary_cannabis_brownie.json
@@ -46,6 +47,7 @@ d2d5424b8caf521a2da44540649aeafeecad7c82 data/highcraft/recipe/premium_cannabis_
 f025fb17a4857f1d12c472aceaff5dbb7284d542 data/highcraft/recipe/primo_cannabis_cookie.json
 b5e0c7f981fa79d1ee0b400c4123a6e01c7af7ba data/highcraft/recipe/primo_dried_marijuana_from_smelting.json
 81e81d3d0276decde4660478af67e70abab5d6aa data/highcraft/recipe/primo_joint.json
+c71644644beefad3c69e0ff96b3defba0ab27c00 data/highcraft/recipe/rich_soil.json
 dae6f7c03e6dad2312420f50c063108abd3ef074 data/highcraft/recipe/rolling_table.json
 7419fe2b57e6e730a43cdc786dd47da17950873a data/highcraft/recipe/weed_joint.json
 f934cf670d22eb78e3a3c500eaad908bf0293917 data/highcraft/recipe/wood_pipe.json

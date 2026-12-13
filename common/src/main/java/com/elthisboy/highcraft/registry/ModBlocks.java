@@ -13,6 +13,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.PushReaction;
 
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.material.MapColor;
 
 import java.util.function.Function;
 
@@ -64,6 +65,13 @@ public final class ModBlocks {
                     .strength(2.0F)
                     .sound(SoundType.WOOD)
                     .ignitedByLava()));
+
+    /** Sustrato abonado: tierra de cultivo que no se seca y hace crecer mas rapido. */
+    public static final RegistryEntry<Block> RICH_SOIL = register("rich_soil",
+            key -> new Block(BlockBehaviour.Properties.of().setId(key)
+                    .mapColor(MapColor.DIRT)
+                    .strength(0.6F)
+                    .sound(SoundType.ROOTED_DIRT)));
 
     private ModBlocks() {
     }

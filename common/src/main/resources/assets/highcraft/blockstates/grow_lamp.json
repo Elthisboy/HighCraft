@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
+    "bloom=false": {
       "model": "highcraft:block/grow_lamp"
+    },
+    "bloom=true": {
+      "model": "highcraft:block/grow_lamp_bloom"
     }
   }
 }

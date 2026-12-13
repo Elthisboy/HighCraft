@@ -1,5 +1,9 @@
 package com.elthisboy.highcraft.content.block;
 
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.redstone.Orientation;
 import com.elthisboy.highcraft.content.blockentity.GrowLampBlockEntity;
 import com.elthisboy.highcraft.registry.ModBlockEntities;
 import com.mojang.serialization.MapCodec;
@@ -25,6 +29,11 @@ import org.joml.Vector3f;
  * Lampara de cultivo: acelera el crecimiento de los cultivos que tiene cerca y
  * emite luz, asi que tambien sirve para cultivar bajo tierra.
  *
+ * <p>Tiene dos ciclos de luz. Sin redstone es el de <b>crecimiento</b> (luz fria,
+ * 18 horas): las plantas de debajo no florecen y pueden ganar rendimiento. Con
+ * senhal de redstone pasa al de <b>floracion</b> (luz rosada, 12 horas) y las
+ * plantas florecen. Con un temporizador de redstone se automatiza el cultivo.
+ *
  * <p>Es el primer bloque del mod con {@code BlockEntity}. Se registra igual que
  * todo lo demas y funciona sin cambios en los dos loaders.
  */
@@ -32,8 +41,36 @@ public class GrowLampBlock extends BaseEntityBlock {
 
     public static final MapCodec<GrowLampBlock> CODEC = simpleCodec(GrowLampBlock::new);
 
+    /** Ciclo de floracion: lo enciende la redstone. */
+    public static final BooleanProperty BLOOM = BooleanProperty.create("bloom");
+
     public GrowLampBlock(Properties properties) {
         super(properties);
+        this.registerDefaultState(this.stateDefinition.any().setValue(BLOOM, false));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(BLOOM);
+    }
+
+    @Override
+    @Nullable
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        return this.defaultBlockState().setValue(BLOOM,
+                context.getLevel().hasNeighborSignal(context.getClickedPos()));
+    }
+
+    @Override
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block,
+                                   @Nullable Orientation orientation, boolean movedByPiston) {
+        if (level.isClientSide()) {
+            return;
+        }
+        boolean powered = level.hasNeighborSignal(pos);
+        if (powered != state.getValue(BLOOM)) {
+            level.setBlock(pos, state.setValue(BLOOM, powered), Block.UPDATE_CLIENTS);
+        }
     }
 
     @Override
@@ -50,9 +87,13 @@ public class GrowLampBlock extends BaseEntityBlock {
             Block.box(1.0D, 6.5D, 1.0D, 15.0D, 12.0D, 15.0D),
             Block.box(7.0D, 12.0D, 7.0D, 9.0D, 16.0D, 9.0D));
 
-    /** Color de la neblina: el magenta que sale de mezclar los diodos rojos y azules. */
-    private static final DustParticleOptions HAZE =
+    /** Neblina de floracion: el magenta que sale de mezclar los diodos rojos y azules. */
+    private static final DustParticleOptions HAZE_BLOOM =
             new DustParticleOptions(0xD952F2, 1.5F);
+
+    /** Neblina de crecimiento: luz fria, casi blanca. */
+    private static final DustParticleOptions HAZE_GROWTH =
+            new DustParticleOptions(0xA8C8FF, 1.5F);
 
     private static final int HAZE_PARTICLES = 2;
 
@@ -81,7 +122,7 @@ public class GrowLampBlock extends BaseEntityBlock {
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         for (int i = 0; i < HAZE_PARTICLES; i++) {
-            level.addParticle(HAZE,
+            level.addParticle(state.getValue(BLOOM) ? HAZE_BLOOM : HAZE_GROWTH,
                     pos.getX() + random.nextDouble(),
                     pos.getY() + 0.4D - random.nextDouble() * HAZE_DROP,
                     pos.getZ() + random.nextDouble(),

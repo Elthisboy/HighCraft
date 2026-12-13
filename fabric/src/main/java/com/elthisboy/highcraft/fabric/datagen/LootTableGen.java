@@ -1,6 +1,8 @@
 package com.elthisboy.highcraft.fabric.datagen;
 
 import com.elthisboy.highcraft.content.CannabisTier;
+import com.elthisboy.highcraft.content.genetics.Genetics;
+import com.elthisboy.highcraft.content.genetics.PlantSex;
 import com.elthisboy.highcraft.content.block.CannabisCropBlock;
 import com.elthisboy.highcraft.registry.ModBlocks;
 import com.elthisboy.highcraft.registry.ModComponents;
@@ -47,36 +49,24 @@ public class LootTableGen extends FabricBlockLootTableProvider {
         Block crop = ModBlocks.CANNABIS_CROP.get();
         LootTable.Builder cropDrops = LootTable.lootTable();
 
-        // Si la rompes antes de tiempo recuperas una semilla corriente: pierdes la
-        // linea genetica, que es el castigo por cosechar en verde.
-        cropDrops.withPool(LootPool.lootPool()
-                .setRolls(ConstantValue.exactly(1))
-                .when(InvertedLootItemCondition.invert(ripe(crop)))
-                .add(LootItem.lootTableItem(ModItems.CANNABIS_SEED.get())));
-
+        // Solo hojas: las semillas (con su genetica cruzada) las pone CannabisCropBlock.getDrops.
         for (CannabisTier tier : CannabisTier.values()) {
-            LootItemCondition.Builder ripe = ripeWithQuality(crop, tier);
-
-            cropDrops.withPool(LootPool.lootPool()
-                    .setRolls(ConstantValue.exactly(1))
-                    .when(ripe)
-                    .add(LootItem.lootTableItem(ModItems.leaves(tier))
-                            .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F)))));
-
-            // Las semillas heredan la calidad de la planta: es lo que hace que
-            // cruzar plantas sirva de algo mas alla de la cosecha actual.
-            cropDrops.withPool(LootPool.lootPool()
-                    .setRolls(ConstantValue.exactly(1))
-                    .when(ripe)
-                    .add(seedOfQuality(tier)
-                            .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F)))));
-
+            for (int yield = Genetics.MIN; yield <= Genetics.MAX; yield++) {
+                // Hembra sin polen: la cosecha buena. Polinizada: menos hojas. Macho: casi nada.
+                leaves(cropDrops, crop, tier, PlantSex.FEMALE, yield, 2 + yield, 4 + yield);
+                leaves(cropDrops, crop, tier, PlantSex.POLLINATED, yield, 1 + yield, 3 + yield);
+            }
+            leaves(cropDrops, crop, tier, PlantSex.MALE, -1, 0, 1);
             if (!tier.isMax()) {
-                cropDrops.withPool(LootPool.lootPool()
-                        .setRolls(ConstantValue.exactly(1))
-                        .when(ripe)
-                        .when(LootItemRandomChanceCondition.randomChance(MUTATION_CHANCE))
-                        .add(LootItem.lootTableItem(ModItems.leaves(tier.next()))));
+                for (int potency = Genetics.MIN; potency <= Genetics.MAX; potency++) {
+                    int p = potency;
+                    cropDrops.withPool(LootPool.lootPool()
+                            .when(ripeWith(crop, tier, s -> s.hasProperty(CannabisCropBlock.POTENCY, p)))
+                            .when(InvertedLootItemCondition.invert(ripeWith(crop, tier,
+                                    s -> s.hasProperty(CannabisCropBlock.SEX, PlantSex.MALE))))
+                            .when(LootItemRandomChanceCondition.randomChance(Genetics.mutationLeafChance(potency)))
+                            .add(LootItem.lootTableItem(ModItems.leaves(tier.next()))));
+                }
             }
         }
 
@@ -87,6 +77,31 @@ public class LootTableGen extends FabricBlockLootTableProvider {
         dropSelf(ModBlocks.GROW_LAMP.get());
         dropSelf(ModBlocks.CURING_BARREL.get());
         dropSelf(ModBlocks.ROLLING_TABLE.get());
+        dropSelf(ModBlocks.RICH_SOIL.get());
+    }
+
+    /** Una tanda de hojas para una calidad, un sexo y un rendimiento (-1: cualquiera). */
+    private void leaves(LootTable.Builder table, Block crop, CannabisTier tier, PlantSex sex, int yield,
+                        int min, int max) {
+        table.withPool(LootPool.lootPool()
+                .when(ripeWith(crop, tier, s -> {
+                    s.hasProperty(CannabisCropBlock.SEX, sex);
+                    if (yield >= 0) {
+                        s.hasProperty(CannabisCropBlock.YIELD, yield);
+                    }
+                }))
+                .add(LootItem.lootTableItem(ModItems.leaves(tier))
+                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(min, max)))));
+    }
+
+    /** Planta madura de una calidad, mas lo que pida {@code extra}. */
+    private static LootItemCondition.Builder ripeWith(Block crop, CannabisTier tier,
+            java.util.function.Consumer<StatePropertiesPredicate.Builder> extra) {
+        StatePropertiesPredicate.Builder props = StatePropertiesPredicate.Builder.properties()
+                .hasProperty(CropBlock.AGE, CropBlock.MAX_AGE)
+                .hasProperty(CannabisCropBlock.QUALITY, tier.ordinal());
+        extra.accept(props);
+        return LootItemBlockStatePropertyCondition.hasBlockStateProperties(crop).setProperties(props);
     }
 
     /** Planta madura, de cualquier calidad. */

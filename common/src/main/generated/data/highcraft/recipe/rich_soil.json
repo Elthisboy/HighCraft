@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:dirt",
+    "minecraft:dirt",
+    "minecraft:dirt",
+    "minecraft:dirt",
+    "minecraft:bone_meal",
+    "minecraft:bone_meal",
+    "highcraft:marijuana_leaves"
+  ],
+  "result": {
+    "count": 4,
+    "id": "highcraft:rich_soil"
+  }
+}
