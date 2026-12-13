@@ -1,6 +1,11 @@
 package com.elthisboy.highcraft.content.block;
 
 import com.elthisboy.highcraft.compat.Mc;
+import com.elthisboy.highcraft.content.blockentity.DryingRackBlockEntity;
+import net.minecraft.core.Direction;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import com.elthisboy.highcraft.config.HighCraftConfig;
 import com.elthisboy.highcraft.content.CannabisTier;
 import com.elthisboy.highcraft.registry.ModItems;
@@ -31,15 +36,19 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  *
  * <p>Uso:
  * <ol>
- *   <li>Clic derecho con hojas (de cualquier calidad) para cargarlo.</li>
- *   <li>Va avanzando solo con los random ticks hasta {@link #READY_STAGE}.</li>
- *   <li>Clic derecho con la mano vacia para recoger el producto; si aun no esta
- *       listo, muestra el progreso en la barra de accion.</li>
+ *   <li>Clic derecho con hojas (de cualquier calidad) para colgarlas en un
+ *       tendedero libre; con la mano vacia se abre su ventana.</li>
+ *   <li>Cada tendedero va avanzando solo con los random ticks hasta
+ *       {@link #READY_STAGE}, y el producto baja a la fila de abajo.</li>
+ *   <li>Las tolvas cargan hojas por arriba y sacan el producto por abajo.</li>
  * </ol>
+ *
+ * <p>El contenido vive en {@link DryingRackBlockEntity}; las propiedades del bloque
+ * solo dicen que dibujar (hojas verdes, secas o nada, y de que calidad).
  *
  * <p>Alternativa al horno: mas lento, pero no gasta combustible.
  */
-public class DryingRackBlock extends Block {
+public class DryingRackBlock extends Block implements EntityBlock {
 
     public static final MapCodec<DryingRackBlock> CODEC = Mc.blockCodec(DryingRackBlock::new);
 
@@ -107,56 +116,46 @@ public class DryingRackBlock extends Block {
         return 0;
     }
 
-    // ── Cargar el secadero con hojas ─────────────────────────────────────────
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new DryingRackBlockEntity(pos, state);
+    }
+
+    // ── Cargar hojas / abrir la ventana ──────────────────────────────────────
 
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
-                                              Player player, InteractionHand hand, BlockHitResult hit) {
-        if (state.getValue(DRYING_STAGE) != 0) {
-            // Ya hay algo dentro: que se encargue useWithoutItem (recoger / ver progreso).
+                                          Player player, InteractionHand hand, BlockHitResult hit) {
+        if (ModItems.tierOfLeaves(stack) == null) {
             return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
-
-        CannabisTier tier = ModItems.tierOfLeaves(stack);
-        if (tier == null) {
-            return InteractionResult.TRY_WITH_EMPTY_HAND;
-        }
-
         if (!level.isClientSide()) {
-            level.setBlockAndUpdate(pos, state
-                    .setValue(DRYING_STAGE, 1)
-                    .setValue(LEAF_TYPE, tier.ordinal() + 1));
-            if (!player.getAbilities().instabuild) {
-                stack.shrink(1);
+            DryingRackBlockEntity rack = DryingRackBlockEntity.get(level, pos);
+            int moved = rack == null ? 0 : rack.insert(stack);
+            if (moved == 0) {
+                // Todo lleno: que vea por que.
+                if (rack != null) {
+                    player.openMenu(rack);
+                }
+                return InteractionResult.SUCCESS;
             }
-            level.playSound(null, pos, Mc.grassPlace(), SoundSource.BLOCKS, 0.6F, 1.2F);
+            if (!player.getAbilities().instabuild) {
+                stack.shrink(moved);
+            }
+            level.playSound(null, pos, com.elthisboy.highcraft.registry.ModSounds.RACK_HANG.get(),
+                    SoundSource.BLOCKS, 0.7F, 0.95F + level.getRandom().nextFloat() * 0.1F);
         }
         return InteractionResult.SUCCESS;
     }
 
-    // ── Recoger el producto / consultar el progreso ──────────────────────────
-
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                Player player, BlockHitResult hit) {
-        int stage = state.getValue(DRYING_STAGE);
-        if (stage == 0) {
-            return InteractionResult.PASS;
-        }
-
-        if (stage < READY_STAGE) {
-            if (!level.isClientSide()) {
-                player.sendOverlayMessage(Component.translatable(
-                        "block.highcraft.drying_rack.drying", stage, READY_STAGE));
-            }
-            return InteractionResult.SUCCESS;
-        }
-
         if (!level.isClientSide()) {
-            CannabisTier tier = tierOf(state);
-            Block.popResource(level, pos, new ItemStack(ModItems.dried(tier)));
-            level.setBlockAndUpdate(pos, state.setValue(DRYING_STAGE, 0).setValue(LEAF_TYPE, 0));
-            level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.4F, 1.0F);
+            DryingRackBlockEntity rack = DryingRackBlockEntity.get(level, pos);
+            if (rack != null) {
+                player.openMenu(rack);
+            }
         }
         return InteractionResult.SUCCESS;
     }
@@ -164,65 +163,28 @@ public class DryingRackBlock extends Block {
     // ── Avance del secado ────────────────────────────────────────────────────
 
     /**
-     * Avance del secado y sobresecado.
-     *
-     * <p>Donde pongas el secadero importa:
-     * <ul>
-     *   <li><b>Al sol</b> seca deprisa, pero cada avance puede estropear una
-     *       calidad. Bueno para sacar producto rapido, malo para el bueno.</li>
-     *   <li><b>A la sombra</b> avanza mas despacio y conserva la calidad.</li>
-     * </ul>
-     *
-     * <p>Y una vez seco no puedes olvidarte: si no lo recoges se pasa y va
-     * perdiendo calidad, aunque nunca baja de la normal.
+     * Avance del secado. Las reglas estan en {@link DryingRackBlockEntity#dryTick}:
+     * al sol seca deprisa pero puede estropear una calidad; a la sombra va despacio y
+     * la conserva; y lo seco que no se recoge se va pasando.
      */
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        int stage = state.getValue(DRYING_STAGE);
-        if (stage <= 0) {
-            return;
-        }
-
-        HighCraftConfig config = HighCraftConfig.get();
-
-        if (stage >= READY_STAGE) {
-            overdry(state, level, pos, random, config);
-            return;
-        }
-
-        boolean sunny = config.sunlightAffectsDrying && isInSun(level, pos);
-        if (!sunny && random.nextDouble() >= config.shadeDryingChance) {
-            return;
-        }
-
-        BlockState next = state.setValue(DRYING_STAGE, stage + 1);
-        if (sunny && random.nextDouble() < config.sunDegradeChance) {
-            next = degradeQuality(next);
-        }
-
-        level.setBlockAndUpdate(pos, next);
-        if (stage + 1 == READY_STAGE) {
-            level.playSound(null, pos, Mc.grassBreak(), SoundSource.BLOCKS, 0.5F, 1.3F);
+        DryingRackBlockEntity rack = DryingRackBlockEntity.get(level, pos);
+        if (rack != null) {
+            rack.dryTick(level, random);
         }
     }
 
-    /** Ya seco y sin recoger: se va pasando. */
-    private static void overdry(BlockState state, ServerLevel level, BlockPos pos,
-                                RandomSource random, HighCraftConfig config) {
-        if (random.nextDouble() >= config.overdryChance) {
-            return;
-        }
-        BlockState degraded = degradeQuality(state);
-        if (degraded != state) {
-            level.setBlockAndUpdate(pos, degraded);
-            level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.3F, 0.8F);
-        }
+    /** Comparador: cuanto producto hay listo abajo. */
+    @Override
+    protected boolean hasAnalogOutputSignal(BlockState state) {
+        return true;
     }
 
-    /** Baja una calidad, sin pasar nunca por debajo de la normal. */
-    private static BlockState degradeQuality(BlockState state) {
-        int leafType = state.getValue(LEAF_TYPE);
-        return leafType > 1 ? state.setValue(LEAF_TYPE, leafType - 1) : state;
+    @Override
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
+        return level.getBlockEntity(pos) instanceof DryingRackBlockEntity rack
+                ? AbstractContainerMenu.getRedstoneSignalFromContainer(rack) : 0;
     }
 
     /** Le da el sol de lleno: cielo despejado encima, de dia y sin lluvia. */

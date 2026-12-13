@@ -20,9 +20,13 @@ public final class ToleranceManager {
     }
 
     public static void increment(Player player) {
+        increment(player, 1);
+    }
+
+    public static void increment(Player player, int amount) {
         if (!(player.level() instanceof ServerLevel level)) {
             return;
         }
-        ToleranceData.get(level).increment(player.getUUID(), level.getGameTime());
+        ToleranceData.get(level).increment(player.getUUID(), level.getGameTime(), amount);
     }
 }

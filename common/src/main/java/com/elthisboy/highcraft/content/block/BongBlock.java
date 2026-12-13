@@ -162,7 +162,8 @@ public class BongBlock extends Block {
         AABB area = new AABB(pos).inflate(HighCraftConfig.get().bongRadius);
         List<Player> nearby = level.getEntitiesOfClass(Player.class, area, player -> true);
         for (Player player : nearby) {
-            CannabisEffects.applyHigh(player, tier, tier.bongDuration());
+            CannabisEffects.applyHigh(player, tier, tier.bongDuration(), false,
+                    com.elthisboy.highcraft.config.HighCraftConfig.get().bongToleranceGain);
         }
 
         level.playSound(null, pos, ModSounds.BONG_BUBBLE.get(), SoundSource.BLOCKS, 1.0F, 1.0F);

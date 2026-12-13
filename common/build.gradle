@@ -2,6 +2,8 @@ plugins {
     id 'net.neoforged.moddev'
 }
 
+apply from: rootProject.file('gradle/integrations.gradle')
+
 // ModDevGradle en "modo vanilla": nos da Minecraft descompilado con mappings
 // oficiales de Mojang, sin depender de ningun loader. Todo lo que compila aqui
 // funciona tal cual en Fabric y en NeoForge.
@@ -21,6 +23,18 @@ dependencies {
 
     // JEI y EMI, tambien opcionales: solo se ensena donde se usa el secadero.
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+
+    // REI, WTHIT y CC: Tweaked, opcionales. Jars con nombres de Mojang.
+    if (integrations.contains('rei')) {
+        compileOnly "me.shedaniel:RoughlyEnoughItems-api-neoforge:${rei_version}"
+        compileOnly "me.shedaniel:RoughlyEnoughItems-default-plugin-neoforge:${rei_version}"
+    }
+    if (integrations.contains('wthit')) {
+        compileOnly "mcp.mobius.waila:wthit-api:${wthit_api_version}"
+    }
+    if (integrations.contains('cc')) {
+        compileOnly "cc.tweaked:cc-tweaked-${cc_minecraft_version}-common-api:${cc_tweaked_version}"
+    }
 
     testImplementation platform("org.junit:junit-bom:5.10.2")
     testImplementation "org.junit.jupiter:junit-jupiter"

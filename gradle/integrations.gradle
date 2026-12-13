@@ -1,0 +1,29 @@
+// Integraciones opcionales que no tienen build para todas las versiones de 26.x.
+// Cada una entra si su propiedad de version existe (gradle.properties o
+// versions/<v>.properties); si no, ni su dependencia ni su codigo se compilan.
+def required = [
+        rei    : 'rei_version',
+        wthit  : 'wthit_version',
+        top    : 'top_version',
+        cc     : 'cc_tweaked_version',
+        modmenu: 'modmenu_version',
+]
+def sources = [
+        rei    : ['**/compat/rei/**', '**/compat/HighCraftReiPluginNeoForge.java'],
+        wthit  : ['**/compat/wthit/**'],
+        top    : ['**/compat/TheOneProbeCompat.java'],
+        cc     : ['**/compat/cc/**'],
+        modmenu: ['**/compat/HighCraftModMenu.java'],
+]
+ext.integrations = required.findAll { name, prop -> findProperty(prop) }.keySet() as Set
+// CC: Tweaked publica con su propio nombre de version de Minecraft (26.1.2, 26.2...).
+if (!findProperty('cc_minecraft_version')) {
+    ext.cc_minecraft_version = minecraft_version
+}
+tasks.withType(JavaCompile).configureEach {
+    sources.each { name, patterns ->
+        if (!integrations.contains(name)) {
+            exclude patterns
+        }
+    }
+}

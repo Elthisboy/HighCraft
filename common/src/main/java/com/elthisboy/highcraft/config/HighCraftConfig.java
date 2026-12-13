@@ -27,16 +27,26 @@ public final class HighCraftConfig {
 
     private static HighCraftConfig instance = new HighCraftConfig();
 
+    /** Carpeta de config de la ultima carga, para guardar desde la pantalla de ajustes. */
+    private static Path configDir;
+
     // ── Tolerancia ───────────────────────────────────────────────────────────
 
     /** Tope de tolerancia. Cuanta mas tolerancia, mas corto el colocon. */
     public int maxTolerance = 10;
 
-    /** Ticks sin consumir para bajar un punto de tolerancia (24000 = un dia). */
-    public int toleranceDecayTicks = 24000;
+    /** Ticks sin consumir para bajar un punto de tolerancia (12000 = medio dia). */
+    public int toleranceDecayTicks = 12000;
 
-    /** Ticks que se restan al colocon por cada punto de tolerancia. */
-    public int toleranceDurationPenalty = 100;
+    /**
+     * Porcentaje del colocon que se pierde por cada punto de tolerancia. En
+     * porcentaje y no en ticks fijos: asi pesa lo mismo en un porro normal que en
+     * uno legendario (antes 100 ticks fijos se comian casi entero el normal).
+     */
+    public int tolerancePercentPerPoint = 6;
+
+    /** Puntos de tolerancia que suma una calada de bong (el resto, uno). */
+    public int bongToleranceGain = 2;
 
     /** A partir de esta tolerancia empiezan los efectos de abuso. */
     public int heavyToleranceThreshold = 7;
@@ -142,6 +152,7 @@ public final class HighCraftConfig {
      * por defecto. Cada loader llama a esto con su propia carpeta de config.
      */
     public static void load(Path configDir) {
+        HighCraftConfig.configDir = configDir;
         Path file = configDir.resolve(FILE_NAME);
         // Se parte siempre de los valores por defecto: si no hay archivo, o le
         // faltan campos, lo que valga ahora mismo la instancia anterior no debe
@@ -165,6 +176,25 @@ public final class HighCraftConfig {
         }
     }
 
+    /** Copia editable de los valores actuales (la pantalla de ajustes trabaja sobre ella). */
+    public static HighCraftConfig copy() {
+        return GSON.fromJson(GSON.toJson(instance), HighCraftConfig.class);
+    }
+
+    /** Aplica una copia editada: la corrige, la pone en uso y la guarda en disco. */
+    public static void apply(HighCraftConfig edited) {
+        edited.clamp();
+        instance = edited;
+        if (configDir == null) {
+            return;
+        }
+        try {
+            save(configDir.resolve(FILE_NAME));
+        } catch (IOException e) {
+            HighCraft.LOGGER.error("No se pudo guardar la configuracion.", e);
+        }
+    }
+
     private static void save(Path file) throws IOException {
         Files.createDirectories(file.getParent());
         try (Writer writer = Files.newBufferedWriter(file)) {
@@ -176,7 +206,8 @@ public final class HighCraftConfig {
     private void clamp() {
         this.maxTolerance = Math.clamp(this.maxTolerance, 1, 100);
         this.toleranceDecayTicks = Math.max(1, this.toleranceDecayTicks);
-        this.toleranceDurationPenalty = Math.max(0, this.toleranceDurationPenalty);
+        this.tolerancePercentPerPoint = Math.clamp(this.tolerancePercentPerPoint, 0, 10);
+        this.bongToleranceGain = Math.clamp(this.bongToleranceGain, 1, 10);
         this.heavyToleranceThreshold = Math.clamp(this.heavyToleranceThreshold, 1, this.maxTolerance);
         this.minHighDuration = Math.max(20, this.minHighDuration);
         this.comedownDuration = Math.max(0, this.comedownDuration);

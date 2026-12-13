@@ -1,5 +1,7 @@
 package com.elthisboy.highcraft.content.effect;
 
+import com.elthisboy.highcraft.registry.ModSounds;
+import net.minecraft.sounds.SoundSource;
 import com.elthisboy.highcraft.config.HighCraftConfig;
 import com.elthisboy.highcraft.content.CannabisTier;
 import com.elthisboy.highcraft.data.ToleranceManager;
@@ -42,18 +44,26 @@ public final class CannabisEffects {
      *                 efectos negativos muy suavizados
      */
     public static void applyHigh(Player player, CannabisTier tier, int baseDuration, boolean filtered) {
+        applyHigh(player, tier, baseDuration, filtered, 1);
+    }
+
+    /**
+     * @param toleranceGain puntos de tolerancia que suma (el bong suma mas)
+     */
+    public static void applyHigh(Player player, CannabisTier tier, int baseDuration, boolean filtered,
+                                 int toleranceGain) {
         if (!(player.level() instanceof ServerLevel level)) {
             return;
         }
         HighCraftConfig config = HighCraftConfig.get();
 
         int tolerance = ToleranceManager.get(player);
-        int duration = Math.max(config.minHighDuration,
-                baseDuration - tolerance * config.toleranceDurationPenalty);
-        if (filtered) {
-            duration = Math.max(config.minHighDuration, (int) (duration * config.filterDurationFactor));
-        }
+        int duration = highDuration(baseDuration, tolerance, filtered, config);
 
+        // Solo suena al empezar, no al alargar un colocon que ya estaba.
+        if (!player.hasEffect(ModEffects.HIGH.holder())) {
+            level.playSound(null, player.blockPosition(), ModSounds.HIGH_ONSET.get(), SoundSource.PLAYERS, 0.5F, 1.0F);
+        }
         player.addEffect(new MobEffectInstance(
                 ModEffects.HIGH.holder(), duration, tier.amplifier(), false, true, true));
 
@@ -63,9 +73,22 @@ public final class CannabisEffects {
             applyAbuseEffects(player, tier, tolerance - config.heavyToleranceThreshold + 1);
         }
 
-        ToleranceManager.increment(player);
+        ToleranceManager.increment(player, toleranceGain);
         announceTolerance(player, config);
         scheduleComedown(level.getServer(), player, tier, duration, config);
+    }
+
+    /**
+     * Duracion del colocon: la base menos un porcentaje por punto de tolerancia, y
+     * un cuarto menos con filtro. Nunca baja de {@code minHighDuration}.
+     */
+    public static int highDuration(int baseDuration, int tolerance, boolean filtered, HighCraftConfig config) {
+        int percent = Math.min(90, Math.max(0, tolerance) * config.tolerancePercentPerPoint);
+        double duration = baseDuration * (100 - percent) / 100.0D;
+        if (filtered) {
+            duration *= config.filterDurationFactor;
+        }
+        return Math.max(config.minHighDuration, (int) duration);
     }
 
     /**
@@ -78,7 +101,8 @@ public final class CannabisEffects {
 
         // Positivos: mejoran con la calidad. El filtro no los toca.
         add(player, MobEffects.NIGHT_VISION, 600 + amplifier * 200, 0);
-        add(player, MobEffects.JUMP_BOOST, 300 + amplifier * 100, Math.min(amplifier, 2));
+        // Salto II como mucho: con III se salta un bloque y medio y rompe el parkour.
+        add(player, MobEffects.JUMP_BOOST, 300 + amplifier * 100, Math.min(amplifier, 1));
         add(player, MobEffects.SLOW_FALLING, 400 + amplifier * 100, 0);
 
         // Negativos: se alivian con la calidad y, si lo usas, con el filtro.
@@ -88,11 +112,11 @@ public final class CannabisEffects {
         add(player, MobEffects.WEAKNESS, scale(300 - amplifier * 80, downside), 0);
         add(player, MobEffects.MINING_FATIGUE, scale(300 - amplifier * 80, downside), 0);
 
-        // Golpe inicial. Con filtro no hay: para eso esta.
+        // Golpe inicial. Con filtro no hay: para eso esta. Sin veneno: quitaba vida en
+        // cada calada, y fumar con poca vida no deberia poder matarte de un susto.
         if (!filtered) {
             add(player, MobEffects.BLINDNESS, 10, 0);
             add(player, MobEffects.LEVITATION, 10, 0);
-            add(player, MobEffects.POISON, 20, 0);
         }
     }
 
@@ -150,6 +174,8 @@ public final class CannabisEffects {
             add(player, MobEffects.HUNGER, length, 0);
             add(player, MobEffects.SLOWNESS, length, 0);
             add(player, MobEffects.WEAKNESS, length, 0);
+            player.level().playSound(null, player.blockPosition(), ModSounds.COMEDOWN.get(),
+                    SoundSource.PLAYERS, 0.5F, 1.0F);
             player.sendOverlayMessage(
                     Component.translatable("highcraft.message.comedown").withStyle(ChatFormatting.GRAY));
         });

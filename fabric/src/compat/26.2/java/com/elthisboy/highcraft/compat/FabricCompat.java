@@ -26,4 +26,10 @@ public final class FabricCompat {
     public static void registerPoi(Identifier id, int maxTickets, int validRange, Block block) {
         PoiHelper.register(id, maxTickets, validRange, block);
     }
+
+    /** Pantalla del secadero (MenuScreens.register se abre con el access widener). */
+    public static void registerDryingRackScreen() {
+        net.minecraft.client.gui.screens.MenuScreens.register(com.elthisboy.highcraft.registry.ModMenus.dryingRack(),
+                com.elthisboy.highcraft.client.DryingRackScreen::new);
+    }
 }

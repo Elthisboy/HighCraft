@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_premium_dried_marijuana": {
+      "conditions": {
+        "items": [
+          {
+            "items": "highcraft:premium_dried_marijuana"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "highcraft:premium_cannabis_tea"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_premium_dried_marijuana"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "highcraft:premium_cannabis_tea"
+    ]
+  }
+}

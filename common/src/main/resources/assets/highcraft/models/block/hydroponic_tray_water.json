@@ -1,0 +1,34 @@
+{
+  "render_type": "minecraft:translucent",
+  "parent": "block/block",
+  "textures": {
+    "water": "highcraft:block/hydroponic_tray_water",
+    "particle": "highcraft:block/hydroponic_tray_water"
+  },
+  "elements": [
+    {
+      "from": [
+        1.5,
+        14,
+        1.5
+      ],
+      "to": [
+        14.5,
+        14.75,
+        14.5
+      ],
+      "shade": true,
+      "faces": {
+        "up": {
+          "texture": "#water",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

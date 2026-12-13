@@ -5,6 +5,8 @@ plugins {
     id 'net.darkhax.curseforgegradle'
 }
 
+apply from: rootProject.file('gradle/integrations.gradle')
+
 // Prueba en el juego, solo desarrollo: ./gradlew :neoforge:runClientTest
 // Entra con quick play al mundo runs/clientTest/saves/HighCraftTest, monta la
 // escena, comprueba, saca capturas y cierra. El jar publicado no incluye nada de esto.
@@ -113,6 +115,28 @@ dependencies {
     testMods("mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}") { transitive = false }
     testMods("net.mezzdev.config:mezz_config-${minecraft_version}-neoforge:${mezz_config_version}") { transitive = false }
 
+    // REI, WTHIT, The One Probe y CC: Tweaked, opcionales.
+    if (integrations.contains('rei')) {
+        compileOnly "me.shedaniel:RoughlyEnoughItems-api-neoforge:${rei_version}"
+        compileOnly "me.shedaniel:RoughlyEnoughItems-default-plugin-neoforge:${rei_version}"
+        testMods("me.shedaniel:RoughlyEnoughItems-neoforge:${rei_version}") { transitive = false }
+        testMods("dev.architectury:architectury-neoforge:${architectury_version}") { transitive = false }
+        testMods("me.shedaniel.cloth:cloth-config-neoforge:${cloth_config_version}") { transitive = false }
+    }
+    if (integrations.contains('wthit')) {
+        compileOnly "mcp.mobius.waila:wthit-api:${wthit_api_version}"
+        testMods("maven.modrinth:wthit:neo-${wthit_version}") { transitive = false }
+        testMods("maven.modrinth:badpackets:neo-${badpackets_version}") { transitive = false }
+    }
+    if (integrations.contains('top')) {
+        compileOnly "mcjty.theoneprobe:theoneprobe:${top_version}"
+        testMods("mcjty.theoneprobe:theoneprobe:${top_version}") { transitive = false }
+    }
+    if (integrations.contains('cc')) {
+        compileOnly "cc.tweaked:cc-tweaked-${cc_minecraft_version}-forge-api:${cc_tweaked_version}"
+        testMods("cc.tweaked:cc-tweaked-${cc_minecraft_version}-forge:${cc_tweaked_version}") { transitive = false }
+    }
+
     compileOnly project(':common')
     commonJava project(path: ':common', configuration: 'commonJava')
     commonResources project(path: ':common', configuration: 'commonResources')
@@ -152,7 +176,7 @@ tasks.register('publishCurseForge', TaskPublishCurseForge) {
     file.changelogType = 'markdown'
     file.changelog = rootProject.file('CHANGELOG.md').text
     // Opcionales: el mod funciona sin ellos. NeoForge no necesita Fabric API.
-    file.addOptional('jade', 'jei')
+    file.addOptional('jade', 'jei', 'roughly-enough-items', 'wthit', 'the-one-probe', 'cc-tweaked')
 }
 
 // Lo que cambia en NeoForge entre versiones de 26.x.

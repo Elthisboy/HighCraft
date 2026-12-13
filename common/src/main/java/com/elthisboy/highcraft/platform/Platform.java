@@ -1,5 +1,8 @@
 package com.elthisboy.highcraft.platform;
 
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -30,13 +33,38 @@ public final class Platform {
         <T extends BlockEntity> BlockEntityType<T> build(BlockEntityFactory<T> factory, Block... blocks);
     }
 
+    /** Constructor de un menu en el cliente. */
+    @FunctionalInterface
+    public interface MenuFactory<T extends AbstractContainerMenu> {
+        T create(int id, Inventory inventory);
+    }
+
+    /** Crear un {@link MenuType}: su constructor es privado en vanilla. */
+    @FunctionalInterface
+    public interface MenuTypeBuilder {
+        <T extends AbstractContainerMenu> MenuType<T> build(MenuFactory<T> factory);
+    }
+
     private static BlockEntityTypeBuilder blockEntityTypeBuilder;
+    private static MenuTypeBuilder menuTypeBuilder;
 
     private Platform() {
     }
 
     public static void install(BlockEntityTypeBuilder builder) {
         blockEntityTypeBuilder = builder;
+    }
+
+    public static void installMenus(MenuTypeBuilder builder) {
+        menuTypeBuilder = builder;
+    }
+
+    public static <T extends AbstractContainerMenu> MenuType<T> menuType(MenuFactory<T> factory) {
+        if (menuTypeBuilder == null) {
+            throw new IllegalStateException(
+                    "El loader no ha llamado a Platform.installMenus() antes de HighCraft.bootstrap().");
+        }
+        return menuTypeBuilder.build(factory);
     }
 
     public static <T extends BlockEntity> BlockEntityType<T> blockEntityType(BlockEntityFactory<T> factory,

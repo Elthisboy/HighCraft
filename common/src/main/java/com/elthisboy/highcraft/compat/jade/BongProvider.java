@@ -1,5 +1,6 @@
 package com.elthisboy.highcraft.compat.jade;
 
+import com.elthisboy.highcraft.compat.BlockInfo;
 import com.elthisboy.highcraft.HighCraft;
 import com.elthisboy.highcraft.content.block.BongBlock;
 import net.minecraft.ChatFormatting;
@@ -25,20 +26,6 @@ public enum BongProvider implements IBlockComponentProvider {
 
     @Override
     public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
-        BlockState state = accessor.getBlockState();
-
-        boolean filled = state.getValue(BongBlock.FILLED);
-        tooltip.add(Component.translatable(filled
-                        ? "highcraft.jade.bong.water"
-                        : "highcraft.jade.bong.no_water")
-                .withStyle(filled ? ChatFormatting.AQUA : ChatFormatting.GRAY));
-
-        if (state.getValue(BongBlock.CHARGE) == 0) {
-            tooltip.add(Component.translatable("highcraft.jade.bong.no_charge")
-                    .withStyle(ChatFormatting.GRAY));
-        } else {
-            tooltip.add(Component.translatable("highcraft.jade.bong.charge",
-                    BongBlock.tierOf(state).displayName()));
-        }
+        BlockInfo.bong(tooltip::add, accessor.getBlockState());
     }
 }

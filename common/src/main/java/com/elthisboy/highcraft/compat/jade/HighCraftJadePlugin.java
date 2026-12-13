@@ -5,6 +5,7 @@ import com.elthisboy.highcraft.content.block.BongBlock;
 import com.elthisboy.highcraft.content.block.CannabisCropBlock;
 import com.elthisboy.highcraft.content.block.CuringBarrelBlock;
 import com.elthisboy.highcraft.content.block.DryingRackBlock;
+import com.elthisboy.highcraft.content.block.GrowLampBlock;
 import com.elthisboy.highcraft.content.block.RollingTableBlock;
 import snownee.jade.api.IWailaClientRegistration;
 import snownee.jade.api.IWailaCommonRegistration;
@@ -34,6 +35,7 @@ public class HighCraftJadePlugin implements IWailaPlugin {
 
     @Override
     public void registerClient(IWailaClientRegistration registration) {
+        com.elthisboy.highcraft.compat.Integrations.mark("jade");
         // Nada de addConfig: registerBlockComponent ya da de alta el uid como
         // clave de configuracion, y hacerlo dos veces revienta con
         // "Duplicate config key".
@@ -42,5 +44,10 @@ public class HighCraftJadePlugin implements IWailaPlugin {
         registration.registerBlockComponent(CannabisCropProvider.INSTANCE, CannabisCropBlock.class);
         registration.registerBlockComponent(CuringBarrelProvider.INSTANCE, CuringBarrelBlock.class);
         registration.registerBlockComponent(RollingTableProvider.INSTANCE, RollingTableBlock.class);
+        registration.registerBlockComponent(GrowLampProvider.INSTANCE, GrowLampBlock.class);
+        registration.registerBlockComponent(VaporizerProvider.INSTANCE,
+                com.elthisboy.highcraft.content.block.VaporizerBlock.class);
+        registration.registerBlockComponent(HydroponicTrayProvider.INSTANCE,
+                com.elthisboy.highcraft.content.block.HydroponicTrayBlock.class);
     }
 }

@@ -143,6 +143,34 @@ public class RecipeGen extends CompatRecipeProvider {
                     .requires(Items.STRING)
                     .unlockedBy(getHasName(Items.PAPER), has(Items.PAPER))
                     .save(output);
+
+            // Sustrato abonado: tierra con harina de hueso y hojas compostadas.
+            shapeless(RecipeCategory.BUILDING_BLOCKS, ModItems.RICH_SOIL.get(), 4)
+                    .requires(Items.DIRT, 4)
+                    .requires(Items.BONE_MEAL, 2)
+                    .requires(ModItems.leaves(CannabisTier.NORMAL))
+                    .unlockedBy(getHasName(Items.BONE_MEAL), has(Items.BONE_MEAL))
+                    .save(output);
+
+            // Vaporizador: camara de cristal sobre una base de cobre con resistencia.
+            shaped(RecipeCategory.MISC, ModItems.VAPORIZER.get())
+                    .pattern(" G ")
+                    .pattern("CRC")
+                    .pattern("CCC")
+                    .define('G', Items.GLASS)
+                    .define('C', Items.COPPER_INGOT)
+                    .define('R', Items.REDSTONE)
+                    .unlockedBy(getHasName(Items.COPPER_INGOT), has(Items.COPPER_INGOT))
+                    .save(output);
+
+            // Bandeja hidroponica: una cubeta de hierro sobre piedra lisa.
+            shaped(RecipeCategory.BUILDING_BLOCKS, ModItems.HYDROPONIC_TRAY.get())
+                    .pattern("I I")
+                    .pattern("SSS")
+                    .define('I', Items.IRON_INGOT)
+                    .define('S', Items.SMOOTH_STONE_SLAB)
+                    .unlockedBy(getHasName(Items.IRON_INGOT), has(Items.IRON_INGOT))
+                    .save(output);
         }
 
         // ── Una tanda por cada calidad ───────────────────────────────────────────
@@ -175,6 +203,14 @@ public class RecipeGen extends CompatRecipeProvider {
                     .requires(Items.COOKIE)
                     .requires(ModItems.butter(tier))
                     .unlockedBy(getHasName(ModItems.butter(tier)), has(ModItems.butter(tier)))
+                    .save(output);
+
+            // Te: cogollo seco en agua; el cubo vuelve vacio.
+            shapeless(RecipeCategory.FOOD, ModItems.tea(tier), 3)
+                    .requires(Items.GLASS_BOTTLE, 3)
+                    .requires(Items.WATER_BUCKET)
+                    .requires(ModItems.dried(tier))
+                    .unlockedBy(getHasName(ModItems.dried(tier)), has(ModItems.dried(tier)))
                     .save(output);
 
             shapeless(RecipeCategory.FOOD, ModItems.cookie(tier), 4)

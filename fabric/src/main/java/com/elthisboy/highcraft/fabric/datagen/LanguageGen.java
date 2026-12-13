@@ -38,6 +38,7 @@ public class LanguageGen extends FabricLanguageProvider {
             builder.add(ModItems.edible(tier), prefix + "Cannabis Brownie");
             builder.add(ModItems.butter(tier), prefix + "Cannabis Butter");
             builder.add(ModItems.cookie(tier), prefix + "Cannabis Cookie");
+            builder.add(ModItems.tea(tier), prefix + "Cannabis Tea");
         }
 
         // ── Resto de items ───────────────────────────────────────────────────
@@ -52,12 +53,50 @@ public class LanguageGen extends FabricLanguageProvider {
         builder.add(ModBlocks.GROW_LAMP.get(), "Grow Lamp");
         builder.add(ModBlocks.CURING_BARREL.get(), "Curing Barrel");
         builder.add(ModBlocks.ROLLING_TABLE.get(), "Rolling Table");
+        builder.add(ModBlocks.RICH_SOIL.get(), "Rich Soil");
+        builder.add(ModBlocks.HYDROPONIC_TRAY.get(), "Hydroponic Tray");
+        builder.add(ModBlocks.VAPORIZER.get(), "Vaporizer");
+        builder.add("highcraft.jade.vaporizer.empty", "Empty: load a dried bud");
+        builder.add("highcraft.jade.vaporizer.loaded", "%s, %s puffs left");
+        builder.add("highcraft.strain", "Strain: %s");
+        builder.add("highcraft.strain.indica", "Indica");
+        builder.add("highcraft.strain.sativa", "Sativa");
+        builder.add("highcraft.strain.hybrid", "Hybrid");
+        builder.add("highcraft.strain.random", "random when planted");
+        builder.add("highcraft.jade.tray.water", "Water: plants grow fastest here");
+        builder.add("highcraft.jade.tray.dry", "No water: use a water bucket");
+        builder.add("container.highcraft.drying_rack", "Drying Rack");
+
+        // ── Genetica ─────────────────────────────────────────────────────────
+        builder.add("highcraft.trait.vigor", "Vigor: %s");
+        builder.add("highcraft.trait.yield", "Yield: %s");
+        builder.add("highcraft.trait.potency", "Potency: %s");
+        builder.add("highcraft.trait.level.0", "Low");
+        builder.add("highcraft.trait.level.1", "Medium");
+        builder.add("highcraft.trait.level.2", "High");
+        builder.add("highcraft.sex.female", "Female");
+        builder.add("highcraft.sex.pollinated", "Female (pollinated)");
+        builder.add("highcraft.sex.male", "Male");
+        builder.add("highcraft.jade.crop.sex", "Sex: %s");
+        builder.add("highcraft.jade.crop.sex_unknown", "Sex: shows when it flowers");
+        builder.add("highcraft.jade.crop.held", "Held in growth: switch the lamp to bloom with redstone");
+        builder.add("highcraft.jade.lamp.growth", "Growth cycle: plants stay vegetative");
+        builder.add("highcraft.jade.lamp.bloom", "Bloom cycle: plants flower");
+        builder.add("highcraft.jade.lamp.hint", "A redstone signal switches it to bloom");
+        builder.add("highcraft.tooltip.seed", "Plants keep this quality and these traits. The sex shows when they flower");
 
         // ── Efecto y aldeano ─────────────────────────────────────────────────
         builder.add("effect.highcraft.high", "High");
 
         // ── Subtitulos de los sonidos propios ────────────────────────────────
         builder.add("subtitles.highcraft.smoke_inhale", "Taking a drag");
+        builder.add("subtitles.highcraft.pollinate", "Pollen drifts");
+        builder.add("subtitles.highcraft.lamp_switch", "Grow lamp switches");
+        builder.add("subtitles.highcraft.rack_hang", "Leaves hung to dry");
+        builder.add("subtitles.highcraft.rack_done", "Leaves crackle dry");
+        builder.add("subtitles.highcraft.lighter", "Lighter flicks");
+        builder.add("subtitles.highcraft.high_onset", "The high kicks in");
+        builder.add("subtitles.highcraft.comedown", "The high fades");
         builder.add("subtitles.highcraft.smoke_exhale", "Blowing out smoke");
         builder.add("subtitles.highcraft.bong_bubble", "Bong bubbling");
         builder.add("subtitles.highcraft.rolling", "Rolling a joint");
@@ -70,7 +109,6 @@ public class LanguageGen extends FabricLanguageProvider {
         builder.add("highcraft.tooltip.leaves", "Dry it in a furnace or a drying rack");
         builder.add("highcraft.tooltip.dried", "Roll it, or load a bong or a pipe");
         builder.add("highcraft.tooltip.pipe", "Reusable: load it, smoke it, load it again");
-        builder.add("highcraft.tooltip.seed", "Plants keep this quality. Crossbreed to improve it");
         builder.add("highcraft.tooltip.butter", "Bake it into food, or cure it further");
         builder.add("highcraft.tooltip.filter", "Hold it in your off hand while smoking");
 
@@ -119,6 +157,7 @@ public class LanguageGen extends FabricLanguageProvider {
         builder.add("config.jade.plugin_highcraft.cannabis_crop", "Cannabis Crop");
         builder.add("config.jade.plugin_highcraft.curing_barrel", "Curing Barrel");
         builder.add("config.jade.plugin_highcraft.rolling_table", "Rolling Table");
+        builder.add("config.jade.plugin_highcraft.grow_lamp", "Grow Lamp");
 
         builder.add("highcraft.jade.bong.water", "Filled with water");
         builder.add("highcraft.jade.bong.no_water", "No water");

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "G": "minecraft:glass",
+    "R": "minecraft:redstone"
+  },
+  "pattern": [
+    " G ",
+    "CRC",
+    "CCC"
+  ],
+  "result": {
+    "id": "highcraft:vaporizer"
+  }
+}

@@ -42,7 +42,8 @@
     },
     {
       "when": {
-        "age": "5"
+        "age": "5",
+        "sex": "female|pollinated"
       },
       "apply": {
         "model": "highcraft:block/cannabis_crop_stage5"
@@ -50,7 +51,17 @@
     },
     {
       "when": {
-        "age": "6"
+        "age": "5",
+        "sex": "male"
+      },
+      "apply": {
+        "model": "highcraft:block/cannabis_crop_stage5_male"
+      }
+    },
+    {
+      "when": {
+        "age": "6",
+        "sex": "female|pollinated"
       },
       "apply": {
         "model": "highcraft:block/cannabis_crop_stage6"
@@ -58,7 +69,17 @@
     },
     {
       "when": {
+        "age": "6",
+        "sex": "male"
+      },
+      "apply": {
+        "model": "highcraft:block/cannabis_crop_stage6_male"
+      }
+    },
+    {
+      "when": {
         "age": "7",
+        "sex": "female|pollinated",
         "quality": "0"
       },
       "apply": {
@@ -68,6 +89,7 @@
     {
       "when": {
         "age": "7",
+        "sex": "female|pollinated",
         "quality": "1"
       },
       "apply": {
@@ -77,6 +99,7 @@
     {
       "when": {
         "age": "7",
+        "sex": "female|pollinated",
         "quality": "2"
       },
       "apply": {
@@ -86,10 +109,20 @@
     {
       "when": {
         "age": "7",
+        "sex": "female|pollinated",
         "quality": "3"
       },
       "apply": {
         "model": "highcraft:block/cannabis_crop_stage7_legendary"
+      }
+    },
+    {
+      "when": {
+        "age": "7",
+        "sex": "male"
+      },
+      "apply": {
+        "model": "highcraft:block/cannabis_crop_stage7_male"
       }
     }
   ]

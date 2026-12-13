@@ -1,6 +1,7 @@
 package com.elthisboy.highcraft.registry;
 
 import com.elthisboy.highcraft.content.blockentity.CuringBarrelBlockEntity;
+import com.elthisboy.highcraft.content.blockentity.DryingRackBlockEntity;
 import com.elthisboy.highcraft.content.blockentity.GrowLampBlockEntity;
 import com.elthisboy.highcraft.content.blockentity.RollingTableBlockEntity;
 import com.elthisboy.highcraft.platform.Platform;
@@ -21,6 +22,10 @@ public final class ModBlockEntities {
             ModRegistries.register(Registries.BLOCK_ENTITY_TYPE, "rolling_table",
                     () -> Platform.blockEntityType(RollingTableBlockEntity::new, ModBlocks.ROLLING_TABLE.get()));
 
+    public static final RegistryEntry<BlockEntityType<?>> DRYING_RACK =
+            ModRegistries.register(Registries.BLOCK_ENTITY_TYPE, "drying_rack",
+                    () -> Platform.blockEntityType(DryingRackBlockEntity::new, ModBlocks.DRYING_RACK.get()));
+
     private ModBlockEntities() {
     }
 
@@ -39,6 +44,11 @@ public final class ModBlockEntities {
     @SuppressWarnings("unchecked")
     public static BlockEntityType<RollingTableBlockEntity> rollingTable() {
         return (BlockEntityType<RollingTableBlockEntity>) ROLLING_TABLE.get();
+    }
+
+    @SuppressWarnings("unchecked")
+    public static BlockEntityType<DryingRackBlockEntity> dryingRack() {
+        return (BlockEntityType<DryingRackBlockEntity>) DRYING_RACK.get();
     }
 
     public static void init() {

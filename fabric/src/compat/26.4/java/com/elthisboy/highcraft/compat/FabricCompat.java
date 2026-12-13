@@ -50,4 +50,12 @@ public final class FabricCompat {
             throw new IllegalStateException("No se pudo registrar el punto de interes " + id, e);
         }
     }
+
+    /** Pantalla del secadero. En 26.4 las pantallas de menu son un registro de cliente. */
+    public static void registerDryingRackScreen() {
+        Registry.register(net.minecraft.client.core.registries.BuiltInClientRegistries.MENU_SCREEN,
+                com.elthisboy.highcraft.HighCraft.id("drying_rack"),
+                (net.minecraft.client.gui.screens.MenuScreens.ScreenConstructor<com.elthisboy.highcraft.content.menu.DryingRackMenu,
+                        com.elthisboy.highcraft.client.DryingRackScreen>) com.elthisboy.highcraft.client.DryingRackScreen::new);
+    }
 }

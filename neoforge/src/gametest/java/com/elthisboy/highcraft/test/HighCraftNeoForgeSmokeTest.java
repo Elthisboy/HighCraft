@@ -93,7 +93,26 @@ public final class HighCraftNeoForgeSmokeTest {
                 run(server, "effect give @p highcraft:high 60 1");
             });
             case 320 -> Screenshot.grab(mc.gameDirectory, "highcraft_neoforge_night_high.png", Mc.mainRenderTarget(mc), 1, msg -> { });
-            case 340 -> finish(mc);
+            case 325 -> server.execute(() -> {
+                run(server, "effect clear @p");
+                run(server, "tp @p 14.5 100 -1.5 0 60");
+            });
+            case 330 -> server.execute(() -> HighCraftChecks.openDryingRack(server));
+            case 345 -> {
+                check("drying rack screen opens on the client",
+                        Mc.screen(mc) instanceof com.elthisboy.highcraft.client.DryingRackScreen, String.valueOf(Mc.screen(mc)));
+                mc.player.closeContainer();
+                List<String> missing = HighCraftChecks.missingSounds(mc);
+                check("every mod sound resolves on the client", missing.isEmpty(), missing.toString());
+                String screen = HighCraftChecks.configScreenProblem(mc);
+                check("config screen opens", screen == null, String.valueOf(screen));
+                List<String> integrations = HighCraftChecks.missingIntegrations(net.neoforged.fml.ModList.get()::isLoaded);
+                check("every installed integration is active", integrations.isEmpty(), integrations.toString());
+                boolean fd = net.neoforged.fml.ModList.get().isLoaded("farmersdelight");
+                check("Farmer's Delight recipes follow the mod (loaded " + fd + ")",
+                        HighCraftChecks.farmersDelightRecipesMatch(server, fd), "cannabis_butter");
+            }
+            case 350 -> finish(mc);
             default -> { }
         }
     }

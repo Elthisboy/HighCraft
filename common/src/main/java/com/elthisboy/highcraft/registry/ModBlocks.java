@@ -12,6 +12,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.material.MapColor;
 
 import java.util.function.Function;
 
@@ -63,6 +64,33 @@ public final class ModBlocks {
                     .strength(2.0F)
                     .sound(Mc.Sounds.WOOD)
                     .ignitedByLava()));
+
+    /** Sustrato abonado: tierra de cultivo que no se seca y hace crecer mas rapido. */
+    public static final RegistryEntry<Block> RICH_SOIL = register("rich_soil",
+            key -> new Block(BlockBehaviour.Properties.of().setId(key)
+                    .mapColor(MapColor.DIRT)
+                    .strength(0.6F)
+                    .sound(Mc.Sounds.ROOTED_DIRT)));
+
+    /** Bandeja hidroponica: con agua, la mejor tierra para el cultivo. */
+    public static final RegistryEntry<Block> HYDROPONIC_TRAY = register("hydroponic_tray",
+            key -> new com.elthisboy.highcraft.content.block.HydroponicTrayBlock(
+                    BlockBehaviour.Properties.of().setId(key)
+                            .mapColor(MapColor.METAL)
+                            .noOcclusion()
+                            .strength(1.5F)
+                            .requiresCorrectToolForDrops()
+                            .sound(Mc.Sounds.METAL)));
+
+    /** Vaporizador de mesa: tres caladas suaves por cogollo. */
+    public static final RegistryEntry<Block> VAPORIZER = register("vaporizer",
+            key -> new com.elthisboy.highcraft.content.block.VaporizerBlock(
+                    BlockBehaviour.Properties.of().setId(key)
+                            .mapColor(MapColor.METAL)
+                            .noOcclusion()
+                            .strength(1.0F)
+                            .sound(Mc.Sounds.COPPER)
+                            .pushReaction(Mc.PUSH_BREAKS)));
 
     private ModBlocks() {
     }

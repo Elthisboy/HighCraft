@@ -1,0 +1,2 @@
+# Loom antiguo no acepta finales CRLF en el access widener.
+*.accesswidener text eol=lf

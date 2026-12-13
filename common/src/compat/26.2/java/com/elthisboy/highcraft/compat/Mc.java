@@ -120,8 +120,34 @@ public final class Mc {
         public static final SoundType GLASS = SoundType.GLASS;
         public static final SoundType LANTERN = SoundType.LANTERN;
         public static final SoundType WOOD = SoundType.WOOD;
+        public static final SoundType ROOTED_DIRT = SoundType.ROOTED_DIRT;
+        public static final SoundType METAL = SoundType.METAL;
+        public static final SoundType COPPER = SoundType.COPPER;
 
         private Sounds() {
         }
+    }
+
+    /** Tipo de entidad del aldeano (desde 26.2 las constantes estan a EntityTypes). */
+    public static net.minecraft.world.entity.EntityType<net.minecraft.world.entity.npc.villager.Villager> villagerType() {
+        return net.minecraft.world.entity.EntityTypes.VILLAGER;
+    }
+
+    /** Oculta o muestra la interfaz (F1). Desde 26.2 el HUD solo tiene toggle(). */
+    public static void setHudHidden(Minecraft mc, boolean hidden) {
+        if (mc.gui.hud.isHidden() != hidden) {
+            mc.gui.hud.toggle();
+        }
+    }
+
+    /** Slot que solo acepta lo que diga {@code mayPlace} (en 26.4 el slot lleva su seccion). */
+    public static net.minecraft.world.inventory.Slot slot(net.minecraft.world.Container container, int index, int x, int y,
+                                                          boolean result, java.util.function.Predicate<ItemStack> mayPlace) {
+        return new net.minecraft.world.inventory.Slot(container, index, x, y) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                return mayPlace.test(stack);
+            }
+        };
     }
 }

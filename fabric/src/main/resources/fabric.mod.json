@@ -15,6 +15,7 @@
 	"license": "${mod_license}",
 	"icon": "assets/highcraft/icon.png",
 	"environment": "*",
+	"accessWidener": "highcraft.accesswidener",
 	"entrypoints": {
 		"main": [
 			"com.elthisboy.highcraft.fabric.HighCraftFabric"
@@ -27,6 +28,12 @@
 		],
 		"jade": [
 			"com.elthisboy.highcraft.compat.jade.HighCraftJadePlugin"
+		],
+		"rei_client": [
+			"com.elthisboy.highcraft.compat.rei.HighCraftReiPlugin"
+		],
+		"modmenu": [
+			"com.elthisboy.highcraft.fabric.compat.HighCraftModMenu"
 		]
 	},
 	"depends": {
@@ -37,6 +44,11 @@
 	},
 	"suggests": {
 		"jade": "*",
-		"jei": "*"
+		"jei": "*",
+		"roughlyenoughitems": "*",
+		"wthit": "*",
+		"modmenu": "*",
+		"computercraft": "*",
+		"farmersdelight": "*"
 	}
 }

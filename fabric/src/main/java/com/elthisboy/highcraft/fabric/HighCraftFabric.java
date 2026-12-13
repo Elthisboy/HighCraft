@@ -1,5 +1,6 @@
 package com.elthisboy.highcraft.fabric;
 
+import com.elthisboy.highcraft.content.market.Market;
 import com.elthisboy.highcraft.HighCraft;
 import com.elthisboy.highcraft.config.HighCraftConfig;
 import com.elthisboy.highcraft.content.ModCauldronRecipes;
@@ -32,7 +33,13 @@ public final class HighCraftFabric implements ModInitializer {
     @Override
     public void onInitialize() {
         HighCraftConfig.load(FabricLoader.getInstance().getConfigDir());
-        Platform.install(new FabricPlatform());
+        FabricPlatform platform = new FabricPlatform();
+        Platform.install(platform);
+        if (FabricLoader.getInstance().isModLoaded("computercraft")) {
+            com.elthisboy.highcraft.compat.Integrations.callStatic(
+                    "com.elthisboy.highcraft.compat.cc.HighCraftPeripherals", "register");
+        }
+        Platform.installMenus(platform);
         HighCraft.bootstrap();
 
         flushRegistries();
@@ -43,6 +50,7 @@ public final class HighCraftFabric implements ModInitializer {
         registerWildCannabis();
 
         ServerTickEvents.END_SERVER_TICK.register(ServerScheduler::tick);
+        ServerTickEvents.END_SERVER_TICK.register(Market::tick);
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> ServerScheduler.clear());
 
         HighCraft.LOGGER.info("{} cargado en Fabric.", HighCraft.MOD_NAME);

@@ -41,6 +41,43 @@ subprojects {
                 includeGroupAndSubgroups 'net.mezzdev'
             }
         }
+        // Integraciones opcionales: cada repositorio limitado a sus grupos.
+        maven {
+            name = 'shedaniel (REI, Cloth Config)'
+            url = 'https://maven.shedaniel.me/'
+            content { includeGroupAndSubgroups 'me.shedaniel' }
+        }
+        maven {
+            name = 'Architectury'
+            url = 'https://maven.architectury.dev/'
+            content { includeGroupAndSubgroups 'dev.architectury' }
+        }
+        maven {
+            name = 'bai (WTHIT)'
+            url = 'https://maven.bai.lol/'
+            content {
+                includeGroupAndSubgroups 'mcp.mobius'
+                includeGroupAndSubgroups 'lol.bai'
+            }
+        }
+        maven {
+            name = 'McJty (The One Probe)'
+            url = 'https://maven.k-4u.nl/'
+            content { includeGroupAndSubgroups 'mcjty' }
+        }
+        maven {
+            name = 'SquidDev (CC: Tweaked)'
+            url = 'https://maven.squiddev.cc/'
+            content {
+                includeGroupAndSubgroups 'cc.tweaked'
+                includeGroupAndSubgroups 'org.squiddev'
+            }
+        }
+        maven {
+            name = 'TerraformersMC (Mod Menu)'
+            url = 'https://maven.terraformersmc.com/releases/'
+            content { includeGroupAndSubgroups 'com.terraformersmc' }
+        }
         // Mods opcionales con los que nos integramos (Jade, EMI). Se limita al
         // grupo maven.modrinth para no ralentizar el resto de resoluciones.
         exclusiveContent {

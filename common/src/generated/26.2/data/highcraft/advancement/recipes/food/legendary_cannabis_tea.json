@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_legendary_dried_marijuana": {
+      "conditions": {
+        "items": [
+          {
+            "items": "highcraft:legendary_dried_marijuana"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "highcraft:legendary_cannabis_tea"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_legendary_dried_marijuana"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "highcraft:legendary_cannabis_tea"
+    ]
+  }
+}

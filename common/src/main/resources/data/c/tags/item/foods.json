@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "#c:foods/cookie",
+    "highcraft:cannabis_brownie",
+    "highcraft:premium_cannabis_brownie",
+    "highcraft:primo_cannabis_brownie",
+    "highcraft:legendary_cannabis_brownie"
+  ]
+}

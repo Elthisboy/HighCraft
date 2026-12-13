@@ -1,5 +1,6 @@
 package com.elthisboy.highcraft.neoforge;
 
+import com.elthisboy.highcraft.content.market.Market;
 import com.elthisboy.highcraft.HighCraft;
 import com.elthisboy.highcraft.config.HighCraftConfig;
 import com.elthisboy.highcraft.content.ModCauldronRecipes;
@@ -34,11 +35,25 @@ public final class HighCraftNeoForge {
 
     public HighCraftNeoForge(IEventBus modEventBus, Dist dist) {
         HighCraftConfig.load(FMLPaths.CONFIGDIR.get());
-        Platform.install(new NeoForgePlatform());
+        NeoForgePlatform platform = new NeoForgePlatform();
+        Platform.install(platform);
+        Platform.installMenus(platform);
         HighCraft.bootstrap();
 
         modEventBus.addListener(HighCraftNeoForge::onRegister);
         modEventBus.addListener(HighCraftNeoForge::onCommonSetup);
+        if (net.neoforged.fml.ModList.get().isLoaded("computercraft")) {
+            com.elthisboy.highcraft.compat.Integrations.callStatic(
+                    "com.elthisboy.highcraft.compat.cc.HighCraftPeripherals", "register");
+        }
+        // The One Probe, opcional: se le pasa el proveedor solo si esta cargado.
+        modEventBus.addListener((net.neoforged.fml.event.lifecycle.InterModEnqueueEvent event) -> {
+            if (net.neoforged.fml.ModList.get().isLoaded("theoneprobe")) {
+                net.neoforged.fml.InterModComms.sendTo("theoneprobe", "getTheOneProbe",
+                        () -> com.elthisboy.highcraft.compat.Integrations.create(
+                                "com.elthisboy.highcraft.neoforge.compat.TheOneProbeCompat"));
+            }
+        });
 
         NeoForge.EVENT_BUS.addListener(HighCraftNeoForge::onServerTick);
         NeoForge.EVENT_BUS.addListener(HighCraftNeoForge::onServerStopped);
@@ -101,6 +116,7 @@ public final class HighCraftNeoForge {
 
     private static void onServerTick(ServerTickEvent.Post event) {
         ServerScheduler.tick(event.getServer());
+        Market.tick(event.getServer());
     }
 
     private static void onServerStopped(ServerStoppedEvent event) {

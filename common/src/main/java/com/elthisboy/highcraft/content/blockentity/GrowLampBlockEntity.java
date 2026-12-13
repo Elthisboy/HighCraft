@@ -1,6 +1,7 @@
 package com.elthisboy.highcraft.content.blockentity;
 
 import com.elthisboy.highcraft.compat.Mc;
+import com.elthisboy.highcraft.content.block.CannabisCropBlock;
 import com.elthisboy.highcraft.config.HighCraftConfig;
 import com.elthisboy.highcraft.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
@@ -57,6 +58,11 @@ public class GrowLampBlockEntity extends BlockEntity {
     private static void grow(ServerLevel level, BlockPos pos, RandomSource random) {
         BlockState state = level.getBlockState(pos);
         if (!(state.getBlock() instanceof BonemealableBlock growable)) {
+            return;
+        }
+        // Planta esperando a florecer: en vez de crecer, a veces gana rendimiento.
+        if (CannabisCropBlock.isHeldInGrowth(level, pos, state)) {
+            CannabisCropBlock.growthBoost(level, pos, state, random);
             return;
         }
         if (!Mc.tryBonemeal(growable, level, random, pos, state)) {

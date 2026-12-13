@@ -16,4 +16,11 @@ public final class NeoCompat {
     public static void addHud(Consumer<GuiGraphicsExtractor> draw) {
         NeoForge.EVENT_BUS.addListener(RenderGuiEvent.Post.class, event -> draw.accept(event.getGuiGraphics()));
     }
+
+    /** Pantalla del secadero. */
+    public static void registerDryingRackScreen(net.neoforged.bus.api.IEventBus modEventBus) {
+        modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event) ->
+                event.register(com.elthisboy.highcraft.registry.ModMenus.dryingRack(),
+                        com.elthisboy.highcraft.client.DryingRackScreen::new));
+    }
 }

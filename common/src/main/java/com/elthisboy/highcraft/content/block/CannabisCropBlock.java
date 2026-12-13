@@ -23,6 +23,21 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.levelgen.Heightmap;
+import com.elthisboy.highcraft.content.genetics.Genetics;
+import com.elthisboy.highcraft.content.genetics.PlantSex;
+import com.elthisboy.highcraft.content.item.CannabisSeedItem;
+import com.elthisboy.highcraft.registry.ModSounds;
+import net.minecraft.sounds.SoundSource;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 
 /**
  * Cultivo de cannabis.
@@ -33,9 +48,18 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * solo de la suerte al cosechar, y hay una progresion real
  * normal -> premium -> primo -> legendary.
  *
+ * <p>Ademas lleva su genetica: sexo ({@link PlantSex}) y tres rasgos heredables
+ * ({@link Genetics}). Los machos, al florecer, polinizan a las hembras de alrededor;
+ * una hembra polinizada da muchas semillas que mezclan los rasgos de los dos.
+ *
+ * <p>Fotoperiodo: bajo techo, con una lampara de cultivo en ciclo de crecimiento
+ * (sin redstone) la planta se queda en la ultima etapa vegetativa y no florece. Con
+ * la lampara en ciclo de floracion (con redstone) florece. Mientras espera, la
+ * lampara le puede subir el rendimiento.
+ *
  * <p>El crecimiento esta reimplementado en vez de heredado porque
  * {@link CropBlock#getStateForAge(int)} construye el estado desde cero y perderia
- * la calidad en cada tick de crecimiento.
+ * la calidad y la genetica en cada tick de crecimiento.
  */
 public class CannabisCropBlock extends CropBlock {
 
@@ -46,6 +70,26 @@ public class CannabisCropBlock extends CropBlock {
             IntegerProperty.create("quality", 0, CannabisTier.values().length - 1);
 
     private static final int MAX_QUALITY = CannabisTier.values().length - 1;
+
+    /** Sexo, y si una hembra ya tiene polen. */
+    public static final EnumProperty<PlantSex> SEX = EnumProperty.create("sex", PlantSex.class);
+    public static final IntegerProperty VIGOR = IntegerProperty.create("vigor", Genetics.MIN, Genetics.MAX);
+    public static final IntegerProperty YIELD = IntegerProperty.create("yield", Genetics.MIN, Genetics.MAX);
+    public static final IntegerProperty POTENCY = IntegerProperty.create("potency", Genetics.MIN, Genetics.MAX);
+    public static final EnumProperty<com.elthisboy.highcraft.content.genetics.Strain> STRAIN =
+            EnumProperty.create("strain", com.elthisboy.highcraft.content.genetics.Strain.class);
+
+    /** Primera etapa de floracion: desde aqui se ve el sexo y los machos sueltan polen. */
+    public static final int FLOWER_AGE = 5;
+
+    /** Alcance del polen de un macho, en bloques (en horizontal; en vertical, uno). */
+    public static final int POLLEN_RADIUS = 6;
+
+    /** Probabilidad de que una hembra sin polen suelte una semilla (autopolinizada). */
+    private static final float SELFED_SEED_CHANCE = 0.3F;
+
+    /** Probabilidad por pulso de la lampara de que una planta en espera gane rendimiento. */
+    private static final float VEG_BOOST_CHANCE = 0.25F;
 
     private static final VoxelShape[] SHAPE_BY_AGE = new VoxelShape[]{
             Block.box(0.0D, 0.0D, 0.0D, 16.0D, 2.0D, 16.0D),
@@ -62,7 +106,12 @@ public class CannabisCropBlock extends CropBlock {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(this.getAgeProperty(), 0)
-                .setValue(QUALITY, 0));
+                .setValue(QUALITY, 0)
+                .setValue(SEX, PlantSex.FEMALE)
+                .setValue(VIGOR, Genetics.DEFAULT.vigor())
+                .setValue(YIELD, Genetics.DEFAULT.yield())
+                .setValue(POTENCY, Genetics.DEFAULT.potency())
+                .setValue(STRAIN, Genetics.DEFAULT.strain()));
     }
 
     // Sin @Override: 26.3 ya no tiene codec() en los bloques (ver compat.Mc)
@@ -73,7 +122,14 @@ public class CannabisCropBlock extends CropBlock {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(QUALITY);
+        builder.add(QUALITY, SEX, VIGOR, YIELD, POTENCY, STRAIN);
+    }
+
+    /** Ademas de la tierra de cultivo, el sustrato abonado y la bandeja hidroponica. */
+    @Override
+    protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
+        return state.is(Blocks.FARMLAND) || state.is(ModBlocks.RICH_SOIL.get())
+                || state.is(ModBlocks.HYDROPONIC_TRAY.get());
     }
 
     @Override
@@ -95,12 +151,17 @@ public class CannabisCropBlock extends CropBlock {
             // Red de seguridad: plantas que ya estaban maduras antes de que existiera
             // el tick programado (mundos viejos, /setblock) se apuntan aqui.
             scheduleCrossbreed(state, level, pos, random);
+            // Un macho maduro sigue soltando polen: llega a las hembras que florecen despues.
+            pollinate(state, level, pos);
             return;
         }
         if (level.getRawBrightness(pos, 0) < 9) {
             return;
         }
-        float speed = growthSpeed(this, level, pos);
+        if (age == FLOWER_AGE - 1 && !canFlower(level, pos)) {
+            return;
+        }
+        float speed = growthSpeed(this, level, pos) * geneticsOf(state).growthMultiplier();
         if (random.nextInt((int) (25.0F / speed) + 1) != 0) {
             return;
         }
@@ -108,6 +169,7 @@ public class CannabisCropBlock extends CropBlock {
         BlockState grown = state.setValue(this.getAgeProperty(), age + 1);
         level.setBlock(pos, grown, Block.UPDATE_CLIENTS);
         scheduleCrossbreed(grown, level, pos, random);
+        pollinate(grown, level, pos);
     }
 
     /**
@@ -117,11 +179,20 @@ public class CannabisCropBlock extends CropBlock {
      */
     @Override
     public void growCrops(Level level, BlockPos pos, BlockState state) {
-        int age = Math.min(this.getAge(state) + this.getBonemealAgeIncrease(level), this.getMaxAge());
+        int current = this.getAge(state);
+        int age = Math.min(current + this.getBonemealAgeIncrease(level), this.getMaxAge());
+        // El fotoperiodo manda tambien sobre el polvo de hueso y la lampara.
+        if (current < FLOWER_AGE && age >= FLOWER_AGE && !canFlower(level, pos)) {
+            age = FLOWER_AGE - 1;
+        }
+        if (age == current) {
+            return;
+        }
         BlockState grown = state.setValue(this.getAgeProperty(), age);
         level.setBlock(pos, grown, Block.UPDATE_CLIENTS);
         if (level instanceof ServerLevel server) {
             scheduleCrossbreed(grown, server, pos, level.getRandom());
+            pollinate(grown, server, pos);
         }
     }
 
@@ -132,6 +203,7 @@ public class CannabisCropBlock extends CropBlock {
         super.onPlace(state, level, pos, oldState, movedByPiston);
         if (level instanceof ServerLevel server) {
             scheduleCrossbreed(state, server, pos, level.getRandom());
+            pollinate(state, server, pos);
         }
     }
 
@@ -143,6 +215,12 @@ public class CannabisCropBlock extends CropBlock {
      * {@code Block} a {@code BlockState}: llamarla directamente compila en un
      * loader y falla en el otro.
      */
+    /** Lo que aporta el sustrato abonado (la tierra de cultivo mojada aporta 3). */
+    private static final float RICH_SOIL_BONUS = 4.5F;
+
+    /** La bandeja con agua es lo que mas alimenta; vacia, como tierra seca. */
+    private static final float HYDROPONIC_BONUS = 6.0F;
+
     private static float growthSpeed(Block crop, BlockGetter level, BlockPos pos) {
         float speed = 1.0F;
         BlockPos below = pos.below();
@@ -153,6 +231,12 @@ public class CannabisCropBlock extends CropBlock {
                 BlockState soil = level.getBlockState(below.offset(dx, 0, dz));
                 if (soil.is(Blocks.FARMLAND)) {
                     bonus = soil.getValue(FarmlandBlock.MOISTURE) > 0 ? 3.0F : 1.0F;
+                } else if (soil.is(ModBlocks.RICH_SOIL.get())) {
+                    // El sustrato abonado no se seca y alimenta mas que la tierra mojada.
+                    bonus = RICH_SOIL_BONUS;
+                } else if (soil.is(ModBlocks.HYDROPONIC_TRAY.get())) {
+                    bonus = soil.getValue(com.elthisboy.highcraft.content.block.HydroponicTrayBlock.FILLED)
+                            ? HYDROPONIC_BONUS : 1.0F;
                 }
                 if (dx != 0 || dz != 0) {
                     bonus /= 4.0F;
@@ -211,7 +295,8 @@ public class CannabisCropBlock extends CropBlock {
 
         // Subir de calidad cuesta mas cuanto mejor es ya la planta. La mitad del
         // tiempo es al azar para que un campo entero no suba de golpe a la vez.
-        int base = HighCraftConfig.get().crossbreedDelayTicks * (quality + 1);
+        int base = Math.max(2, Math.round(HighCraftConfig.get().crossbreedDelayTicks * (quality + 1)
+                * geneticsOf(state).crossbreedDelayMultiplier()));
         level.scheduleTick(pos, crop, base / 2 + random.nextInt(base / 2 + 1));
     }
 
@@ -319,6 +404,191 @@ public class CannabisCropBlock extends CropBlock {
                     pos.getX() + 0.5D, pos.getY() + height, pos.getZ() + 0.5D,
                     10, 0.2D, 0.1D, 0.2D, 0.03D);
         }
+    }
+
+    // ── Fotoperiodo ──────────────────────────────────────────────────────────
+
+    /** Luz de las lamparas de alrededor de una planta. */
+    public enum LampCycle { NONE, GROWTH, BLOOM }
+
+    /** Que ciclo marcan las lamparas cercanas: basta una en floracion. */
+    public static LampCycle lampCycle(Level level, BlockPos pos) {
+        int radius = HighCraftConfig.get().growLampRadius;
+        LampCycle cycle = LampCycle.NONE;
+        for (BlockPos candidate : BlockPos.betweenClosed(
+                pos.offset(-radius, 0, -radius), pos.offset(radius, 2, radius))) {
+            BlockState lamp = level.getBlockState(candidate);
+            if (lamp.is(ModBlocks.GROW_LAMP.get())) {
+                if (lamp.getValue(GrowLampBlock.BLOOM)) {
+                    return LampCycle.BLOOM;
+                }
+                cycle = LampCycle.GROWTH;
+            }
+        }
+        return cycle;
+    }
+
+    /**
+     * Si la planta puede pasar a floracion. Al aire libre manda el sol, y bajo techo
+     * sin lampara no hay quien controle la luz: florece. Solo la retiene una lampara
+     * en ciclo de crecimiento.
+     */
+    public static boolean canFlower(Level level, BlockPos pos) {
+        return !isCovered(level, pos) || lampCycle(level, pos) != LampCycle.GROWTH;
+    }
+
+    /**
+     * Si hay algo encima de la planta (techo, o la propia lampara). Se mira el mapa
+     * de alturas y no la luz del cielo: la luz se recalcula con retraso, y una
+     * lampara colgada encima ya cuenta como cultivo de interior.
+     */
+    public static boolean isCovered(Level level, BlockPos pos) {
+        return level.getHeight(Heightmap.Types.WORLD_SURFACE, pos.getX(), pos.getZ()) > pos.getY() + 1;
+    }
+
+    /** La planta esta esperando en vegetativo por la lampara. */
+    public static boolean isHeldInGrowth(Level level, BlockPos pos, BlockState state) {
+        return state.getBlock() instanceof CannabisCropBlock crop
+                && crop.getAge(state) == FLOWER_AGE - 1
+                && !canFlower(level, pos);
+    }
+
+    /**
+     * Pulso de la lampara sobre una planta en espera: a veces le sube el
+     * rendimiento. Es la recompensa por alargar el vegetativo antes de florecer.
+     *
+     * @return si ha ganado rendimiento
+     */
+    public static boolean growthBoost(ServerLevel level, BlockPos pos, BlockState state, RandomSource random) {
+        int yield = state.getValue(YIELD);
+        if (yield >= Genetics.MAX || random.nextFloat() >= VEG_BOOST_CHANCE) {
+            return false;
+        }
+        level.setBlockAndUpdate(pos, state.setValue(YIELD, yield + 1));
+        level.sendParticles(ParticleTypes.HAPPY_VILLAGER,
+                pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, 8, 0.3D, 0.3D, 0.3D, 0.0D);
+        return true;
+    }
+
+    // ── Polen y semillas ─────────────────────────────────────────────────────
+
+    /**
+     * Un macho en flor poliniza a las hembras en flor que tiene alrededor.
+     *
+     * @return cuantas hembras ha polinizado
+     */
+    public static int pollinate(BlockState state, ServerLevel level, BlockPos pos) {
+        if (!(state.getBlock() instanceof CannabisCropBlock crop)
+                || state.getValue(SEX) != PlantSex.MALE || crop.getAge(state) < FLOWER_AGE) {
+            return 0;
+        }
+        int pollinated = 0;
+        for (BlockPos target : BlockPos.betweenClosed(
+                pos.offset(-POLLEN_RADIUS, -1, -POLLEN_RADIUS), pos.offset(POLLEN_RADIUS, 1, POLLEN_RADIUS))) {
+            BlockState other = level.getBlockState(target);
+            if (other.getBlock() instanceof CannabisCropBlock otherCrop
+                    && other.getValue(SEX) == PlantSex.FEMALE
+                    && otherCrop.getAge(other) >= FLOWER_AGE) {
+                level.setBlock(target, other.setValue(SEX, PlantSex.POLLINATED), Block.UPDATE_CLIENTS);
+                level.sendParticles(ParticleTypes.WHITE_ASH,
+                        target.getX() + 0.5D, target.getY() + 0.8D, target.getZ() + 0.5D,
+                        6, 0.3D, 0.3D, 0.3D, 0.0D);
+                pollinated++;
+            }
+        }
+        if (pollinated > 0) {
+            level.playSound(null, pos, ModSounds.POLLINATE.get(), SoundSource.BLOCKS, 0.7F,
+                    0.9F + level.getRandom().nextFloat() * 0.2F);
+        }
+        return pollinated;
+    }
+
+    /**
+     * Las hojas salen de la tabla de loot (segun sexo y rendimiento); las semillas
+     * se anhaden aqui porque llevan la genetica cruzada, y eso una tabla de loot no
+     * lo puede calcular.
+     */
+    @Override
+    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+        List<ItemStack> drops = new ArrayList<>(super.getDrops(state, params));
+        // La sativa madura suelta mas hojas que lo que dice la tabla de loot.
+        int extra = state.getValue(STRAIN).extraLeaves();
+        if (extra > 0 && isMaxAge(state)) {
+            drops.stream().filter(stack -> stack.is(ModItems.leaves(tierOf(state)))).findFirst()
+                    .ifPresent(stack -> stack.grow(extra));
+        }
+        Vec3 origin = params.getOptionalParameter(LootContextParams.ORIGIN);
+        if (origin != null) {
+            drops.addAll(seedsFor(state, params.getLevel(), BlockPos.containing(origin), params.getLevel().getRandom()));
+        }
+        return drops;
+    }
+
+    /** Semillas que suelta una planta al romperse. */
+    public static List<ItemStack> seedsFor(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        if (!(state.getBlock() instanceof CannabisCropBlock crop)) {
+            return List.of();
+        }
+        CannabisTier tier = tierOf(state);
+        Genetics mother = geneticsOf(state);
+        if (!crop.isMaxAge(state)) {
+            // Cosecha en verde: una semilla corriente. Se pierde la linea genetica.
+            return List.of(CannabisSeedItem.withTier(CannabisTier.NORMAL, 1));
+        }
+        List<ItemStack> seeds = new ArrayList<>();
+        switch (state.getValue(SEX)) {
+            case FEMALE -> {
+                if (random.nextFloat() < SELFED_SEED_CHANCE) {
+                    seeds.add(CannabisSeedItem.of(tier, Genetics.cross(mother, mother, random), 1));
+                }
+            }
+            case POLLINATED -> {
+                Genetics father = nearestMale(level, pos).orElse(mother);
+                int count = 2 + random.nextInt(3);
+                for (int i = 0; i < count; i++) {
+                    seeds.add(CannabisSeedItem.of(tier, Genetics.cross(mother, father, random), 1));
+                }
+            }
+            case MALE -> seeds.add(CannabisSeedItem.of(tier, Genetics.cross(mother, mother, random), 1));
+        }
+        return seeds;
+    }
+
+    /** Rasgos del macho en flor mas cercano, el que ha puesto el polen. */
+    private static Optional<Genetics> nearestMale(Level level, BlockPos pos) {
+        Genetics best = null;
+        double bestDistance = Double.MAX_VALUE;
+        for (BlockPos candidate : BlockPos.betweenClosed(
+                pos.offset(-POLLEN_RADIUS, -1, -POLLEN_RADIUS), pos.offset(POLLEN_RADIUS, 1, POLLEN_RADIUS))) {
+            BlockState other = level.getBlockState(candidate);
+            if (other.getBlock() instanceof CannabisCropBlock crop && other.getValue(SEX) == PlantSex.MALE
+                    && crop.getAge(other) >= FLOWER_AGE) {
+                double distance = candidate.distSqr(pos);
+                if (distance < bestDistance) {
+                    bestDistance = distance;
+                    best = geneticsOf(other);
+                }
+            }
+        }
+        return Optional.ofNullable(best);
+    }
+
+    // ── Genetica en el estado ────────────────────────────────────────────────
+
+    public static Genetics geneticsOf(BlockState state) {
+        return new Genetics(state.getValue(VIGOR), state.getValue(YIELD), state.getValue(POTENCY),
+                state.getValue(STRAIN));
+    }
+
+    public static BlockState withGenetics(BlockState state, Genetics genetics) {
+        return state.setValue(VIGOR, genetics.vigor())
+                .setValue(YIELD, genetics.yield())
+                .setValue(POTENCY, genetics.potency())
+                .setValue(STRAIN, genetics.strain());
+    }
+
+    public static PlantSex sexOf(BlockState state) {
+        return state.getValue(SEX);
     }
 
     /** Calidad de una planta concreta. */

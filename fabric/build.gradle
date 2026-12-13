@@ -5,6 +5,8 @@ plugins {
     id 'net.darkhax.curseforgegradle'
 }
 
+apply from: rootProject.file('gradle/integrations.gradle')
+
 // El datagen escribe en el modulo comun, para que NeoForge use el mismo
 // resultado sin duplicar los providers. addToResources = false evita que la
 // carpeta se anhada dos veces al jar.
@@ -30,10 +32,19 @@ fabricApi {
     }
 }
 
+// REI y WTHIT mueven paquetes por debajo del sincronizador de red de la prueba,
+// que entonces se cuelga al azar ("interfacing with packets at a lower level").
+// La prueba ya espera ticks entre pasos, asi que no lo necesita.
+tasks.matching { it.name == 'runClientGameTest' }.configureEach {
+    jvmArgs '-Dfabric.client.gametest.disableNetworkSynchronizer=true'
+}
+
 // Comprobaciones compartidas con la prueba de NeoForge.
 sourceSets.gametest.java.srcDir(project(':common').file('src/gametest/java'))
 
 loom {
+    // Uno por version: en 26.4 MenuScreens.register ya no existe.
+    accessWidenerPath = file("src/compat/${compat_dir}/resources/highcraft.accesswidener")
     runs {
         client {
             client()
@@ -72,6 +83,32 @@ dependencies {
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
     compileOnly "mezz.jei:jei-${minecraft_version}-fabric-api:${jei_version}"
     // En Fabric se prueba con EMI; en NeoForge, con JEI. Los dos a la vez se pisan.
+
+    // REI, WTHIT, CC: Tweaked y Mod Menu, opcionales; se cargan en las pruebas.
+    // Solo en las versiones de 26.x que tienen build de ese mod (ver versions/<v>.properties);
+    // sin ella su codigo tampoco se compila (ver integrations en el build.gradle raiz).
+    if (integrations.contains('rei')) {
+        compileOnly "me.shedaniel:RoughlyEnoughItems-api-fabric:${rei_version}"
+        compileOnly "me.shedaniel:RoughlyEnoughItems-default-plugin-fabric:${rei_version}"
+        localRuntime "me.shedaniel:RoughlyEnoughItems-fabric:${rei_version}"
+    }
+    if (integrations.contains('wthit')) {
+        compileOnly "mcp.mobius.waila:wthit-api:fabric-${wthit_version}"
+        localRuntime "maven.modrinth:wthit:fabric-${wthit_version}"
+        localRuntime "maven.modrinth:badpackets:fabric-${badpackets_version}"
+    }
+    if (integrations.contains('cc')) {
+        compileOnly "cc.tweaked:cc-tweaked-${cc_minecraft_version}-fabric-api:${cc_tweaked_version}"
+        localRuntime "cc.tweaked:cc-tweaked-${cc_minecraft_version}-fabric:${cc_tweaked_version}"
+    }
+    if (integrations.contains('modmenu')) {
+        compileOnly "com.terraformersmc:modmenu:${modmenu_version}"
+        localRuntime "com.terraformersmc:modmenu:${modmenu_version}"
+    }
+    // Farmer's Delight Refabricated: solo para comprobar que sus recetas cargan.
+    if (findProperty('fd_refabricated_version')) {
+        localRuntime "maven.modrinth:farmers-delight-refabricated:${fd_refabricated_version}"
+    }
 
     // Solo para que el IDE resuelva las clases de :common; el codigo real se
     // compila desde las fuentes (ver configurations de abajo).
@@ -117,8 +154,9 @@ tasks.register('publishCurseForge', TaskPublishCurseForge) {
     file.changelog = rootProject.file('CHANGELOG.md').text
     file.addRequirement('fabric-api')
     // Opcionales: el mod funciona sin ellos.
-    file.addOptional('jade', 'jei')
+    file.addOptional('jade', 'jei', 'roughly-enough-items', 'wthit', 'cc-tweaked', 'modmenu', 'farmers-delight-refabricated')
 }
 
 // Lo que cambia en Fabric API entre versiones de 26.x.
 sourceSets.main.java.srcDir("src/compat/${compat_dir}/java")
+sourceSets.main.resources.srcDir("src/compat/${compat_dir}/resources")

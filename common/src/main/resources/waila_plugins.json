@@ -1,0 +1,10 @@
+{
+  "highcraft:main": {
+    "entrypoints": {
+      "common": "com.elthisboy.highcraft.compat.wthit.HighCraftWthitCommon",
+      "client": "com.elthisboy.highcraft.compat.wthit.HighCraftWthitClient"
+    },
+    "side": "*",
+    "required": ["highcraft"]
+  }
+}

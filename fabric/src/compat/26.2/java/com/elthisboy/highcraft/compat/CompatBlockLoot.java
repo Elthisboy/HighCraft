@@ -21,6 +21,10 @@ public abstract class CompatBlockLoot extends FabricBlockLootSubProvider {
         super(output, registries);
     }
 
+    /** Requisitos de estado del bloque (el paquete de la clase cambia entre versiones). */
+    protected interface Props extends Consumer<StatePropertiesPredicate.Builder> {
+    }
+
     /** Condicion: el bloque roto es este y sus propiedades cumplen {@code properties}. */
     protected LootItemCondition.Builder blockState(Block block, Consumer<StatePropertiesPredicate.Builder> properties) {
         StatePropertiesPredicate.Builder predicate = StatePropertiesPredicate.Builder.properties();

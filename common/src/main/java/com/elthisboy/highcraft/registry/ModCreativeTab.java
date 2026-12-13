@@ -1,5 +1,6 @@
 package com.elthisboy.highcraft.registry;
 
+import com.elthisboy.highcraft.content.genetics.Genetics;
 import com.elthisboy.highcraft.HighCraft;
 import com.elthisboy.highcraft.content.CannabisTier;
 import com.elthisboy.highcraft.content.item.CannabisSeedItem;
@@ -48,5 +49,8 @@ public final class ModCreativeTab {
                 output.accept(CannabisSeedItem.withTier(tier, 1));
             }
         }
+        // Una linea de las buenas, para probar el cultivo en creativo.
+        output.accept(CannabisSeedItem.of(CannabisTier.LEGENDARY,
+                new Genetics(Genetics.MAX, Genetics.MAX, Genetics.MAX), 1));
     }
 }

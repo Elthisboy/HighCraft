@@ -1,5 +1,6 @@
 package com.elthisboy.highcraft.content.item;
 
+import com.elthisboy.highcraft.content.genetics.Genetics;
 import java.util.function.Consumer;
 import com.elthisboy.highcraft.content.CannabisTier;
 import net.minecraft.ChatFormatting;
@@ -22,6 +23,30 @@ public final class CannabisTooltips {
     public static void duration(Consumer<Component> tooltip, int ticks) {
         tooltip.accept(Component.translatable("highcraft.tooltip.duration", seconds(ticks))
                 .withStyle(ChatFormatting.DARK_GRAY));
+    }
+
+    /** "Vigor: Alto  Rendimiento: Medio  Potencia: Bajo", una linea por rasgo. */
+    public static void genetics(Consumer<Component> tooltip, Genetics genetics) {
+        genetics(tooltip, genetics, true);
+    }
+
+    /** Con {@code strainKnown} falso (semilla sin genetica) la cepa sale "al azar". */
+    public static void genetics(Consumer<Component> tooltip, Genetics genetics, boolean strainKnown) {
+        Component strain = strainKnown
+                ? Component.translatable(genetics.strain().translationKey()).withStyle(genetics.strain().color())
+                : Component.translatable("highcraft.strain.random").withStyle(ChatFormatting.DARK_GRAY);
+        tooltip.accept(Component.translatable("highcraft.strain", strain).withStyle(ChatFormatting.GRAY));
+        trait(tooltip, "vigor", genetics.vigor());
+        trait(tooltip, "yield", genetics.yield());
+        trait(tooltip, "potency", genetics.potency());
+    }
+
+    private static void trait(Consumer<Component> tooltip, String trait, int level) {
+        ChatFormatting color = level >= Genetics.MAX ? ChatFormatting.GREEN
+                : level <= Genetics.MIN ? ChatFormatting.RED : ChatFormatting.GRAY;
+        tooltip.accept(Component.translatable("highcraft.trait." + trait,
+                Component.translatable("highcraft.trait.level." + level).withStyle(color))
+                .withStyle(ChatFormatting.GRAY));
     }
 
     /** Linea de ayuda suelta. */
