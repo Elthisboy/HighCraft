@@ -1,0 +1,26 @@
+{
+  "name": "Rolling",
+  "icon": "highcraft:rolling_table",
+  "category": "highcraft:processing",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "highcraft:rolling_table",
+      "text": "Load dried weed and paper. The table rolls three joints per unit instead of two, and you can mix qualities: the result is the average."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "highcraft:rolling_table"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "highcraft:weed_joint",
+      "text": "Rolling by hand at a crafting table also works."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "highcraft:blunt"
+    }
+  ]
+}

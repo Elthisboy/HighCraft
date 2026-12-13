@@ -111,6 +111,14 @@ public final class HighCraftNeoForgeSmokeTest {
                 boolean fd = net.neoforged.fml.ModList.get().isLoaded("farmersdelight");
                 check("Farmer's Delight recipes follow the mod (loaded " + fd + ")",
                         HighCraftChecks.farmersDelightRecipesMatch(server, fd), "cannabis_butter");
+                boolean patchouli = net.neoforged.fml.ModList.get().isLoaded("patchouli");
+                check("Patchouli book recipe follows the mod (loaded " + patchouli + ")",
+                        HighCraftChecks.compatRecipeIs(server, "compat/patchouli/guide_book",
+                                patchouli ? "minecraft:crafting_shapeless" : null), "guide_book");
+                if (patchouli) {
+                    String book = HighCraftChecks.guideBookProblem();
+                    check("guide book loads every category and entry", book == null, String.valueOf(book));
+                }
             }
             case 350 -> finish(mc);
             default -> { }

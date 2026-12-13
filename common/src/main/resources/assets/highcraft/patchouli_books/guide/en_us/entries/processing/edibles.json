@@ -1,0 +1,21 @@
+{
+  "name": "Butter, Food and Tea",
+  "icon": "highcraft:cannabis_brownie",
+  "category": "highcraft:processing",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A $(item)cauldron with water over a fire$() turns dried weed into two cannabis butters.$(br2)Butter makes brownies and cookies. Edibles take a while to kick in."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "highcraft:cannabis_cookie"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "highcraft:cannabis_tea",
+      "text": "Three glass bottles, a water bucket and a dried bud make three teas. Drink it like a potion; it kicks in faster than food and gives the bottle back."
+    }
+  ]
+}

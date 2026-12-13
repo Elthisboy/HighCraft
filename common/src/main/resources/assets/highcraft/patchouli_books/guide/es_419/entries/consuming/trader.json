@@ -1,0 +1,12 @@
+{
+  "name": "El comerciante",
+  "icon": "highcraft:drying_rack",
+  "category": "highcraft:consuming",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Un aldeano que toma un secadero como puesto de trabajo se vuelve comerciante. Compra hojas y vende semillas, herramientas y producto terminado.$(br2)Los precios cambian cada día, y la calidad que más vendes se encarece un tiempo."
+    }
+  ]
+}

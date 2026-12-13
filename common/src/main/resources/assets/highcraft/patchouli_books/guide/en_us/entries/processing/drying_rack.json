@@ -1,0 +1,25 @@
+{
+  "name": "Drying Rack",
+  "icon": "highcraft:drying_rack",
+  "category": "highcraft:processing",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "highcraft:drying_rack",
+      "text": "Right-click to open it. Four racks hold up to 16 leaves each, and the dried product drops into the row of slots below."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(item)In full sun$() leaves dry fast, but each step may lose a quality. $(item)In the shade$() they dry slower and keep it.$(br2)Take the product out: if it stays on the rack it over-dries and loses quality. Hoppers can fill and empty the rack, and comparators read it."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "A furnace also dries leaves, without the sun or shade rules."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "highcraft:drying_rack"
+    }
+  ]
+}

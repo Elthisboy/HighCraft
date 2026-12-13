@@ -119,6 +119,14 @@ public class HighCraftClientGameTest implements FabricClientGameTest {
             boolean fd = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("farmersdelight");
             sp.getServer().runOnServer(server -> check("Farmer's Delight recipes follow the mod (loaded " + fd + ")",
                     HighCraftChecks.farmersDelightRecipesMatch(server, fd), "cannabis_butter"));
+            boolean patchouli = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("patchouli");
+            sp.getServer().runOnServer(server -> check("Patchouli book recipe follows the mod (loaded " + patchouli + ")",
+                    HighCraftChecks.compatRecipeIs(server, "compat/patchouli/guide_book",
+                            patchouli ? "minecraft:crafting_shapeless" : null), "guide_book"));
+            if (patchouli) {
+                String book = ctx.computeOnClient(mc -> HighCraftChecks.guideBookProblem());
+                check("guide book loads every category and entry", book == null, String.valueOf(book));
+            }
         }
         writeResults();
         if (failures > 0) {

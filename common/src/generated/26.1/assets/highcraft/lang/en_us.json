@@ -41,6 +41,8 @@
   "effect.highcraft.high": "High",
   "emi.category.highcraft.process": "HighCraft: Processing",
   "entity.minecraft.villager.cannabis_trader": "Cannabis Trader",
+  "highcraft.guide.landing": "Everything about growing, processing and consuming in HighCraft. Pick a category to start.",
+  "highcraft.guide.name": "HighCraft Grower's Guide",
   "highcraft.jade.barrel.contents": "%s x %s inside",
   "highcraft.jade.barrel.empty": "Empty",
   "highcraft.jade.barrel.progress": "Curing: %s%%",
