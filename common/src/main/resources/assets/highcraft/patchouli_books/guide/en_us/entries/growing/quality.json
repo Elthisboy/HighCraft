@@ -10,7 +10,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(item)Primo$() and $(item)Legendary$() need an indoor grow: no open sky above the plant.$(br2)Harvesting still has a small chance to mutate, so keep an eye on your crop. The curing barrel can raise dried bud up to Primo, but $(item)Legendary$() only comes from growing it."
+      "text": "$(item)Primo$() and $(item)Legendary$() need a roof over the plant and a Grow Lamp nearby.$(br2)Harvesting still has a small chance to mutate, so keep an eye on your crop. The curing barrel can raise dried bud up to Primo, but $(item)Legendary$() only comes from growing it."
     }
   ]
 }

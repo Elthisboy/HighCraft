@@ -10,7 +10,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(item)Primo$() y $(item)Legendaria$() necesitan cultivo de interior: sin cielo abierto encima.$(br2)Al cosechar aún puede haber una pequeña mutación. El barril de curado sube la marihuana seca hasta Primo, pero la $(item)Legendaria$() solo se consigue cultivando."
+      "text": "$(item)Primo$() y $(item)Legendaria$() necesitan techo encima y una lámpara de cultivo cerca.$(br2)Al cosechar aún puede haber una pequeña mutación. El barril de curado sube la marihuana seca hasta Primo, pero la $(item)Legendaria$() solo se consigue cultivando."
     }
   ]
 }
