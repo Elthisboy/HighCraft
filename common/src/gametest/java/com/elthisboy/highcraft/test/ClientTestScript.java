@@ -42,6 +42,8 @@ public final class ClientTestScript {
     private int waiting;
     private int failures;
     private boolean opened;
+    /** Solo con -Pshowcase: la galeria para CurseForge en vez de las comprobaciones. */
+    private final Showcase showcase = Showcase.enabled() ? new Showcase() : null;
 
     public ClientTestScript(String prefix, Predicate<String> modLoaded) {
         this.prefix = prefix;
@@ -66,6 +68,12 @@ public final class ClientTestScript {
         }
         ticks++;
         MinecraftServer server = mc.getSingleplayerServer();
+        if (showcase != null) {
+            if (showcase.tick(mc, server, ticks)) {
+                finish(mc);
+            }
+            return;
+        }
         switch (ticks) {
             case 60 -> server.execute(() -> {
                 for (String command : List.of("time set noon", "gamerule doDaylightCycle false",

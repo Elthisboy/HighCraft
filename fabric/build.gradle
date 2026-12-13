@@ -45,6 +45,14 @@ loom {
             name 'Client Test'
             source sourceSets.gametest
             runDir 'run-test'
+            if (project.hasProperty('showcase')) {
+                // Galeria con shaders: Iris + Sodium y el pack, fijados por el estudio
+                // (scripts/fetch_dev_mods.py --loader fabric_shaders, tools/shaderpacks/)
+                vmArg '-Dhighcraft.showcase=true'
+                programArgs '--width', '1920', '--height', '1080'
+                vmArg "-Dhighcraft.showcase.scenes=${project.findProperty('scenes') ?: ''}"
+                vmArg "-Dfabric.addMods=${rootProject.file('../../../tools/mods/fabric_shaders').absolutePath}"
+            }
         }
         client {
             client()
@@ -139,6 +147,15 @@ tasks.matching { it.name == 'runClientTest' }.configureEach {
         def fixed = [onboardAccessibility: 'false', joinedFirstServer: 'true', tutorialStep: 'none']
         def lines = options.exists() ? options.readLines().findAll { l -> !fixed.keySet().any { l.startsWith(it + ':') } } : []
         options.text = (lines + fixed.collect { k, v -> "${k}:${v}" }).join('\n') + '\n'
+        def dir = file('run-test')
+        def pack = rootProject.file('../../../tools/shaderpacks').listFiles()?.find { it.name.endsWith('.zip') }
+        new File(dir, 'config').mkdirs()
+        if (project.hasProperty('showcase') && pack) {
+            copy { from pack; into new File(dir, 'shaderpacks') }
+            new File(dir, 'config/iris.properties').text = "shaderPack=${pack.name}\nenableShaders=true\n"
+        } else {
+            new File(dir, 'config/iris.properties').delete()
+        }
     }
 }
 

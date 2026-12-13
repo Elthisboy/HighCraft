@@ -82,7 +82,7 @@ def entries_en() -> list[tuple[str, str, str, int, list[dict]]]:
             text("Every plant has a $(item)quality$(): Normal, Premium, Primo or Legendary. Better quality means a "
                  "longer, stronger effect.$(br2)A ripe plant next to another ripe plant of equal or better quality "
                  "slowly climbs one quality step: about one minute to Premium, two to Primo and three to Legendary."),
-            text("$(item)Primo$() and $(item)Legendary$() need an indoor grow: no open sky above the plant.$(br2)"
+            text("$(item)Primo$() and $(item)Legendary$() need a roof over the plant and a Grow Lamp nearby.$(br2)"
                  "Harvesting still has a small chance to mutate, so keep an eye on your crop. The curing barrel can "
                  "raise dried bud up to Primo, but $(item)Legendary$() only comes from growing it."),
         ]),
@@ -183,7 +183,7 @@ ES = {
         "Cada planta tiene una $(item)calidad$(): Normal, Premium, Primo o Legendaria. Mejor calidad significa un "
         "efecto más largo y fuerte.$(br2)Una planta madura junto a otra madura de calidad igual o mejor sube "
         "despacio un paso: un minuto hasta Premium, dos hasta Primo y tres hasta Legendaria.",
-        "$(item)Primo$() y $(item)Legendaria$() necesitan cultivo de interior: sin cielo abierto encima.$(br2)"
+        "$(item)Primo$() y $(item)Legendaria$() necesitan techo encima y una lámpara de cultivo cerca.$(br2)"
         "Al cosechar aún puede haber una pequeña mutación. El barril de curado sube la {weed} seca hasta Primo, "
         "pero la $(item)Legendaria$() solo se consigue cultivando.",
     ]),
