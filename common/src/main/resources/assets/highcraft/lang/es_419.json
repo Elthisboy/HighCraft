@@ -83,6 +83,8 @@
   "highcraft.jade.rack.sunny": "Al sol: rapido, pero arriesga la calidad",
   "highcraft.jade.rack.shaded": "A la sombra: lento, conserva la calidad",
   "config.jade.plugin_highcraft.curing_barrel": "Barril de Curado",
+  "config.jade.plugin_highcraft.vaporizer": "Vaporizador",
+  "config.jade.plugin_highcraft.hydroponic_tray": "Bandeja Hidroponica",
   "config.jade.plugin_highcraft.rolling_table": "Mesa para Armar",
   "item.highcraft.cannabis_butter": "Mantequilla de Mota",
   "item.highcraft.cannabis_cookie": "Galleta de Mota",
