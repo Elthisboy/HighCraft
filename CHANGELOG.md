@@ -1,5 +1,69 @@
 # Changelog
 
+## 2.1.0 — Genetics, new stations and more Minecraft versions
+
+HighCraft now runs on **Minecraft 1.21.1, 1.21.11 and 26.1–26.4**, on both
+Fabric and NeoForge. Your 2.0.x worlds load as they are: old seeds, racks and
+tolerance carry over.
+
+### Growing
+
+- **Plant genetics.** Seeds carry vigor, yield and potency, and each plant is
+  male or female. Flowering males pollinate females within 6 blocks, and the
+  seeds they drop mix both parents' traits, with small mutations.
+- **Strains: Indica, Sativa and Hybrid.** Indica grows 25% faster. Sativa
+  grows 20% slower but drops one more leaf. Crossing Indica with Sativa gives
+  Hybrid. Plain seeds roll a random strain when planted.
+- **Grow lamp cycles.** The lamp runs a growth cycle by default and a bloom
+  cycle when powered by redstone. Covered plants under a growth lamp stay
+  vegetative and may gain yield.
+- **Rich Soil**: crops grow on it faster than on wet farmland.
+- **Hydroponic tray**: fill it with a water bucket and it feeds the crop even
+  better than rich soil. The water is not used up.
+
+### Processing
+
+- **The drying rack has a window.** It has four racks of up to 16 leaves each,
+  with the same sun and shade rules as before. Hoppers can load and empty it,
+  and comparators read it.
+- **Vaporizer**: load a dried bud and take three puffs. It gives a softer high
+  than the bong and affects only you.
+- **Cannabis tea**, one per quality, brewed from bottles, water and a dried
+  bud. Drink it like a potion.
+- **Daily market prices.** Each quality tier has a price that changes every
+  day, and the Cannabis Trader charges more for the tiers you have been
+  selling.
+
+### Balance
+
+- Tolerance now shortens a high by 6% per point instead of a flat amount.
+  Bong hits add 2 points, and tolerance drops one point every half day.
+- Side effects are gentler: no poison on every hit, and Jump Boost is capped
+  at level II.
+- Leaf drops are back near the old 1–3 per plant.
+
+### Looks and sound
+
+- New models and textures for the bong, grow lamp, drying rack and rolling
+  table, and a redrawn blunt.
+- Seven new sounds: pollination, the lamp switch, the drying rack, the
+  lighter, the start of the high and the comedown. The original recordings
+  are kept.
+
+### Other mods (all optional)
+
+- **REI**, **WTHIT** and **The One Probe** show the same information as JEI
+  and Jade.
+- **CC: Tweaked** computers can read the drying rack, curing barrel and grow
+  lamp.
+- **Farmer's Delight**: cook cannabis butter and brownies in the cooking pot.
+- A **settings screen**, opened from Mod Menu on Fabric and from the mod list
+  on NeoForge.
+- Common `c:` tags for seeds, crops and foods.
+
+Which of these mods exist depends on your Minecraft version; HighCraft uses
+whichever ones you have installed.
+
 ## 2.0.2 — Update notifications
 
 Nothing changes in the game itself. If you are already on 2.0.1 there is no
