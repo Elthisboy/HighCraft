@@ -83,16 +83,21 @@ public final class ToleranceData extends SavedData {
         }
         int decayed = decay(entry, gameTime);
         if (decayed != entry.tolerance) {
+            entry.lastUse = decayed == 0 ? gameTime : decayedLastUse(entry, gameTime);
             entry.tolerance = decayed;
-            entry.lastUse = gameTime;
             this.setDirty();
         }
         return entry.tolerance;
     }
 
     public void increment(UUID player, long gameTime) {
+        increment(player, gameTime, 1);
+    }
+
+    /** Suma {@code amount} puntos (el bong suma mas que un porro). */
+    public void increment(UUID player, long gameTime, int amount) {
         Entry entry = this.entries.computeIfAbsent(player, unused -> new Entry(0, gameTime));
-        entry.tolerance = Math.min(decay(entry, gameTime) + 1, HighCraftConfig.get().maxTolerance);
+        entry.tolerance = Math.min(decay(entry, gameTime) + Math.max(1, amount), HighCraftConfig.get().maxTolerance);
         entry.lastUse = gameTime;
         this.setDirty();
     }
@@ -112,6 +117,16 @@ public final class ToleranceData extends SavedData {
         }
         long steps = elapsed / perStep;
         return (int) Math.max(0L, entry.tolerance - steps);
+    }
+
+    /**
+     * Momento desde el que se cuenta el siguiente punto: se guarda el resto, para
+     * que mirar la tolerancia a mitad de periodo no reinicie la cuenta.
+     */
+    private static long decayedLastUse(Entry entry, long gameTime) {
+        long perStep = HighCraftConfig.get().toleranceDecayTicks;
+        long steps = (gameTime - entry.lastUse) / perStep;
+        return entry.lastUse + steps * perStep;
     }
 
     private static final class Entry {

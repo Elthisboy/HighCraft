@@ -383,6 +383,23 @@ public final class HighCraftChecks {
         CannabisEffects.applyHigh(player, CannabisTier.PREMIUM, 200, false);
         boolean high = player.hasEffect(ModEffects.HIGH.holder());
         r.check("smoking applies the high effect", high, player.getActiveEffects().size() + " effects");
+        r.check("smoking no longer poisons", !player.hasEffect(net.minecraft.world.effect.MobEffects.POISON),
+                player.getActiveEffects().size() + " effects");
+
+        // Bong: suma dos puntos, y el colocon dura lo que dice highDuration.
+        ToleranceData.get(player.level()).setTolerance(player.getUUID(), 4, player.level().getGameTime());
+        player.removeAllEffects();
+        CannabisEffects.applyHigh(player, CannabisTier.NORMAL, CannabisTier.NORMAL.bongDuration(), false,
+                com.elthisboy.highcraft.config.HighCraftConfig.get().bongToleranceGain);
+        int tolerance = ToleranceData.get(player.level()).getTolerance(player.getUUID(), player.level().getGameTime());
+        var effect = player.getEffect(ModEffects.HIGH.holder());
+        int expected = CannabisEffects.highDuration(CannabisTier.NORMAL.bongDuration(), 4, false,
+                com.elthisboy.highcraft.config.HighCraftConfig.get());
+        r.check("bong adds two tolerance points", tolerance == 6, "tolerance " + tolerance);
+        r.check("tolerance shortens the high by a percentage", effect != null
+                && Math.abs(effect.getDuration() - expected) <= 2, (effect == null ? "none" : effect.getDuration())
+                + " vs " + expected);
+        ToleranceData.get(player.level()).setTolerance(player.getUUID(), 0, player.level().getGameTime());
     }
 
     private static boolean ours(net.minecraft.resources.Identifier id) {

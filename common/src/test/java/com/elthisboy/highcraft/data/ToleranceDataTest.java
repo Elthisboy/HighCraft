@@ -59,6 +59,19 @@ class ToleranceDataTest {
     }
 
     @Test
+    void lookingMidPeriodDoesNotResetTheCount() {
+        data.setTolerance(PLAYER, 5, 0L);
+        assertEquals(4, data.getTolerance(PLAYER, decayTicks + decayTicks / 2));
+        assertEquals(3, data.getTolerance(PLAYER, decayTicks * 2));
+    }
+
+    @Test
+    void bongAddsMoreThanOnePoint() {
+        data.increment(PLAYER, 0L, 2);
+        assertEquals(2, data.getTolerance(PLAYER, 0L));
+    }
+
+    @Test
     void decayNeverGoesNegative() {
         data.setTolerance(PLAYER, 2, 0L);
         assertEquals(0, data.getTolerance(PLAYER, decayTicks * 100));

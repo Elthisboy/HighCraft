@@ -53,8 +53,10 @@ public class LootTableGen extends FabricBlockLootTableProvider {
         for (CannabisTier tier : CannabisTier.values()) {
             for (int yield = Genetics.MIN; yield <= Genetics.MAX; yield++) {
                 // Hembra sin polen: la cosecha buena. Polinizada: menos hojas. Macho: casi nada.
-                leaves(cropDrops, crop, tier, PlantSex.FEMALE, yield, 2 + yield, 4 + yield);
-                leaves(cropDrops, crop, tier, PlantSex.POLLINATED, yield, 1 + yield, 3 + yield);
+                // Rendimiento medio = lo de antes de la genetica (1-3) mas uno, que es el
+                // premio por separar los machos; el alto da dos mas.
+                leaves(cropDrops, crop, tier, PlantSex.FEMALE, yield, 1 + yield, 3 + yield);
+                leaves(cropDrops, crop, tier, PlantSex.POLLINATED, yield, Math.max(1, yield), 2 + yield);
             }
             leaves(cropDrops, crop, tier, PlantSex.MALE, -1, 0, 1);
             if (!tier.isMax()) {

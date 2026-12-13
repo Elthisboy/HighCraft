@@ -32,11 +32,18 @@ public final class HighCraftConfig {
     /** Tope de tolerancia. Cuanta mas tolerancia, mas corto el colocon. */
     public int maxTolerance = 10;
 
-    /** Ticks sin consumir para bajar un punto de tolerancia (24000 = un dia). */
-    public int toleranceDecayTicks = 24000;
+    /** Ticks sin consumir para bajar un punto de tolerancia (12000 = medio dia). */
+    public int toleranceDecayTicks = 12000;
 
-    /** Ticks que se restan al colocon por cada punto de tolerancia. */
-    public int toleranceDurationPenalty = 100;
+    /**
+     * Porcentaje del colocon que se pierde por cada punto de tolerancia. En
+     * porcentaje y no en ticks fijos: asi pesa lo mismo en un porro normal que en
+     * uno legendario (antes 100 ticks fijos se comian casi entero el normal).
+     */
+    public int tolerancePercentPerPoint = 6;
+
+    /** Puntos de tolerancia que suma una calada de bong (el resto, uno). */
+    public int bongToleranceGain = 2;
 
     /** A partir de esta tolerancia empiezan los efectos de abuso. */
     public int heavyToleranceThreshold = 7;
@@ -176,7 +183,8 @@ public final class HighCraftConfig {
     private void clamp() {
         this.maxTolerance = Math.clamp(this.maxTolerance, 1, 100);
         this.toleranceDecayTicks = Math.max(1, this.toleranceDecayTicks);
-        this.toleranceDurationPenalty = Math.max(0, this.toleranceDurationPenalty);
+        this.tolerancePercentPerPoint = Math.clamp(this.tolerancePercentPerPoint, 0, 10);
+        this.bongToleranceGain = Math.clamp(this.bongToleranceGain, 1, 10);
         this.heavyToleranceThreshold = Math.clamp(this.heavyToleranceThreshold, 1, this.maxTolerance);
         this.minHighDuration = Math.max(20, this.minHighDuration);
         this.comedownDuration = Math.max(0, this.comedownDuration);
