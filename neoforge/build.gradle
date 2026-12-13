@@ -119,18 +119,26 @@ dependencies {
     if (integrations.contains('rei')) {
         compileOnly "me.shedaniel:RoughlyEnoughItems-api-neoforge:${rei_version}"
         compileOnly "me.shedaniel:RoughlyEnoughItems-default-plugin-neoforge:${rei_version}"
-        testMods("me.shedaniel:RoughlyEnoughItems-neoforge:${rei_version}") { transitive = false }
-        testMods("dev.architectury:architectury-neoforge:${architectury_version}") { transitive = false }
-        testMods("me.shedaniel.cloth:cloth-config-neoforge:${cloth_config_version}") { transitive = false }
+        if (findProperty('rei_neoforge_test') != 'false') {
+            testMods("me.shedaniel:RoughlyEnoughItems-neoforge:${rei_version}") { transitive = false }
+            testMods("dev.architectury:architectury-neoforge:${architectury_version}") { transitive = false }
+            testMods("me.shedaniel.cloth:cloth-config-neoforge:${cloth_config_version}") { transitive = false }
+        }
     }
     if (integrations.contains('wthit')) {
         compileOnly "mcp.mobius.waila:wthit-api:${wthit_api_version}"
-        testMods("maven.modrinth:wthit:neo-${wthit_version}") { transitive = false }
-        testMods("maven.modrinth:badpackets:neo-${badpackets_version}") { transitive = false }
+        // wthit_neoforge_test=false: esa version de WTHIT solo existe para Fabric.
+        if (findProperty('wthit_neoforge_test') != 'false') {
+            testMods("maven.modrinth:wthit:neo-${wthit_version}") { transitive = false }
+            testMods("maven.modrinth:badpackets:neo-${badpackets_version}") { transitive = false }
+        }
     }
     if (integrations.contains('top')) {
         compileOnly "mcjty.theoneprobe:theoneprobe:${top_version}"
-        testMods("mcjty.theoneprobe:theoneprobe:${top_version}") { transitive = false }
+        // top_neoforge_test=false: esa version de TOP pide un NeoForge mas nuevo que el nuestro.
+        if (findProperty('top_neoforge_test') != 'false') {
+            testMods("mcjty.theoneprobe:theoneprobe:${top_version}") { transitive = false }
+        }
     }
     if (integrations.contains('cc')) {
         compileOnly "cc.tweaked:cc-tweaked-${cc_minecraft_version}-forge-api:${cc_tweaked_version}"
