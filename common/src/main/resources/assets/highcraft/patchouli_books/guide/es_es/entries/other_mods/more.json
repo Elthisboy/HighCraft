@@ -1,0 +1,12 @@
+{
+  "name": "Otros mods",
+  "icon": "highcraft:cannabis_brownie",
+  "category": "highcraft:other_mods",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(item)Farmer's Delight$(): la olla hace mantequilla (marihuana seca y leche) y brownies.$(br2)$(item)JEI, REI y EMI$() muestran cada proceso. $(item)Jade, WTHIT y The One Probe$() dicen qué hace cada bloque. Los ordenadores de $(item)CC: Tweaked$() leen el secadero, el barril y la lámpara."
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "name": "Smoking",
+  "icon": "highcraft:weed_joint",
+  "category": "highcraft:consuming",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Use a joint, the blunt or a loaded pipe to smoke. The quality sets how long the effect lasts.$(br2)Holding a $(item)filter$() in your off hand uses it up: the effect is 25% shorter, but without the first hit and with half the side effects."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "highcraft:wood_pipe"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "highcraft:filter_tip"
+    }
+  ]
+}

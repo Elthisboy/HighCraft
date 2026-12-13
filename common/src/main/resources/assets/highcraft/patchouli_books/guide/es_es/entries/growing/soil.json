@@ -1,0 +1,26 @@
+{
+  "name": "Sustrato e hidroponía",
+  "icon": "highcraft:hydroponic_tray",
+  "category": "highcraft:growing",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "highcraft:rich_soil",
+      "text": "Los cultivos crecen más rápido sobre sustrato abonado que sobre tierra de cultivo húmeda."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "highcraft:rich_soil"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "highcraft:hydroponic_tray",
+      "text": "Llénala con un cubo de agua y alimenta el cultivo aún mejor que el sustrato. El agua no se gasta. Sin agua cuenta como tierra seca."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "highcraft:hydroponic_tray"
+    }
+  ]
+}

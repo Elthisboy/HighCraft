@@ -443,6 +443,45 @@ public final class HighCraftChecks {
         return server.getRecipeManager().byKey(key).isPresent() == loaded;
     }
 
+    /**
+     * La receta de compatibilidad existe con el serializador esperado, o no existe
+     * si {@code serializer} es null (el mod no esta y su condicion de carga la quita).
+     */
+    public static boolean compatRecipeIs(net.minecraft.server.MinecraftServer server, String path,
+            @org.jetbrains.annotations.Nullable String serializer) {
+        var key = net.minecraft.resources.ResourceKey.create(Registries.RECIPE, com.elthisboy.highcraft.HighCraft.id(path));
+        var recipe = server.getRecipeManager().byKey(key);
+        if (serializer == null) {
+            return recipe.isEmpty();
+        }
+        return recipe.isPresent() && serializer.equals(String.valueOf(
+                net.minecraft.core.registries.BuiltInRegistries.RECIPE_SERIALIZER.getKey(recipe.get().value().getSerializer())));
+    }
+
+    /**
+     * Libro de Patchouli, leido por reflexion para no compilar contra Patchouli.
+     * Devuelve el problema o null si estan las 4 categorias y las 13 entradas
+     * (en 1.21.2+ no hay entrada de Create).
+     */
+    public static @org.jetbrains.annotations.Nullable String guideBookProblem() {
+        try {
+            Object registry = Class.forName("vazkii.patchouli.common.book.BookRegistry").getField("INSTANCE").get(null);
+            Object book = ((java.util.Map<?, ?>) registry.getClass().getField("books").get(registry))
+                    .get(com.elthisboy.highcraft.HighCraft.id("guide"));
+            if (book == null) {
+                return "book not registered";
+            }
+            Object contents = book.getClass().getMethod("getContents").invoke(book);
+            boolean errored = (boolean) contents.getClass().getMethod("isErrored").invoke(contents);
+            int categories = ((java.util.Map<?, ?>) contents.getClass().getField("categories").get(contents)).size();
+            int entries = ((java.util.Map<?, ?>) contents.getClass().getField("entries").get(contents)).size();
+            return !errored && categories == 4 && entries == 13 ? null
+                    : "errored=" + errored + " categories=" + categories + " entries=" + entries;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return e.toString();
+        }
+    }
+
     /** Abre y cierra la pantalla de ajustes; devuelve el problema o null. */
     public static @org.jetbrains.annotations.Nullable String configScreenProblem(net.minecraft.client.Minecraft mc) {
         mc.setScreen(new com.elthisboy.highcraft.client.HighCraftConfigScreen(null));

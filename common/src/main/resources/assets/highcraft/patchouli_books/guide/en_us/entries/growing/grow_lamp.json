@@ -1,0 +1,21 @@
+{
+  "name": "Grow Lamp",
+  "icon": "highcraft:grow_lamp",
+  "category": "highcraft:growing",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "highcraft:grow_lamp",
+      "text": "Speeds up plants around it and gives full light, so you can grow underground. It works on any crop."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The lamp has two cycles. By default it runs the $(item)growth$() cycle: plants under it stay vegetative and may gain yield. A $(item)redstone$() signal switches it to $(item)bloom$(), and plants flower."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "highcraft:grow_lamp"
+    }
+  ]
+}

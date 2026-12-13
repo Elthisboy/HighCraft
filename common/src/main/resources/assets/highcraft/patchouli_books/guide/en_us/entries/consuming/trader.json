@@ -1,0 +1,12 @@
+{
+  "name": "The Trader",
+  "icon": "highcraft:drying_rack",
+  "category": "highcraft:consuming",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A villager who takes a drying rack as a workstation becomes the trader. They buy leaves and sell seeds, tools and finished products.$(br2)Prices change every day, and a quality you sell a lot of gets more expensive for a while."
+    }
+  ]
+}

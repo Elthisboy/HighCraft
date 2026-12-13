@@ -152,6 +152,9 @@ public class LanguageGen extends FabricLanguageProvider {
         // ── Integracion con Jade (mod opcional) ──────────────────────────────
         // Jade exige una traduccion por cada proveedor para su pantalla de
         // ajustes, con la forma config.jade.plugin_<namespace>.<ruta>.
+        // Libro de guia de Patchouli (solo se usa con Patchouli instalado).
+        builder.add("highcraft.guide.name", "HighCraft Grower's Guide");
+        builder.add("highcraft.guide.landing", "Everything about growing, processing and consuming in HighCraft. Pick a category to start.");
         builder.add("config.jade.plugin_highcraft.bong", "Bong");
         builder.add("config.jade.plugin_highcraft.drying_rack", "Drying Rack");
         builder.add("config.jade.plugin_highcraft.cannabis_crop", "Cannabis Crop");

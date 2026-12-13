@@ -1,0 +1,16 @@
+{
+  "name": "Seeds and Quality",
+  "icon": "highcraft:cannabis_seed",
+  "category": "highcraft:growing",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Every plant has a $(item)quality$(): Normal, Premium, Primo or Legendary. Better quality means a longer, stronger effect.$(br2)A ripe plant next to another ripe plant of equal or better quality slowly climbs one quality step: about one minute to Premium, two to Primo and three to Legendary."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(item)Primo$() and $(item)Legendary$() need an indoor grow: no open sky above the plant.$(br2)Harvesting still has a small chance to mutate, so keep an eye on your crop. The curing barrel can raise dried bud up to Primo, but $(item)Legendary$() only comes from growing it."
+    }
+  ]
+}

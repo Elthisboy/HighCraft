@@ -1,0 +1,20 @@
+{
+  "name": "Fumar",
+  "icon": "highcraft:weed_joint",
+  "category": "highcraft:consuming",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Usa un churro, el blunt o una pipa cargada. La calidad marca cuánto dura el efecto.$(br2)Con un $(item)filtro$() en la otra mano se gasta: el efecto dura un 25% menos, pero sin el golpe inicial y con la mitad de efectos secundarios."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "highcraft:wood_pipe"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "highcraft:filter_tip"
+    }
+  ]
+}
