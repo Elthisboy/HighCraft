@@ -1,11 +1,37 @@
 {
   "homepage": "https://www.curseforge.com/minecraft/mc-mods/highcraft-mental-journey",
   "promos": {
-    "1.21.1-latest": "2.0.2",
-    "1.21.1-recommended": "2.0.2"
+    "1.21.1-latest": "2.1.0",
+    "1.21.1-recommended": "2.1.0",
+    "1.21.11-latest": "2.1.0",
+    "1.21.11-recommended": "2.1.0",
+    "26.1-latest": "2.1.0",
+    "26.1-recommended": "2.1.0",
+    "26.2-latest": "2.1.0",
+    "26.2-recommended": "2.1.0",
+    "26.3-latest": "2.1.0",
+    "26.3-recommended": "2.1.0",
+    "26.4-latest": "2.1.0",
+    "26.4-recommended": "2.1.0"
   },
   "1.21.1": {
     "2.0.1": "Crossbreeding now runs on a timer instead of a random-tick lottery. Primo and Legendary need an indoor grow. Plants get taller with quality, and the Grow Lamp is a real UV panel.",
-    "2.0.2": "Adds in-game update notifications and an issue tracker link. No gameplay changes."
+    "2.0.2": "Adds in-game update notifications and an issue tracker link. No gameplay changes.",
+    "2.1.0": "Plant genetics and strains, drying rack window, vaporizer, tea, hydroponic tray, daily market prices, new models and sounds, optional REI/WTHIT/TOP/CC: Tweaked/Farmer's Delight support."
+  },
+  "1.21.11": {
+    "2.1.0": "Plant genetics and strains, drying rack window, vaporizer, tea, hydroponic tray, daily market prices, new models and sounds, optional REI/WTHIT/TOP/CC: Tweaked/Farmer's Delight support."
+  },
+  "26.1": {
+    "2.1.0": "Plant genetics and strains, drying rack window, vaporizer, tea, hydroponic tray, daily market prices, new models and sounds, optional REI/WTHIT/TOP/CC: Tweaked/Farmer's Delight support."
+  },
+  "26.2": {
+    "2.1.0": "Plant genetics and strains, drying rack window, vaporizer, tea, hydroponic tray, daily market prices, new models and sounds, optional REI/WTHIT/TOP/CC: Tweaked/Farmer's Delight support."
+  },
+  "26.3": {
+    "2.1.0": "Plant genetics and strains, drying rack window, vaporizer, tea, hydroponic tray, daily market prices, new models and sounds, optional REI/WTHIT/TOP/CC: Tweaked/Farmer's Delight support."
+  },
+  "26.4": {
+    "2.1.0": "Plant genetics and strains, drying rack window, vaporizer, tea, hydroponic tray, daily market prices, new models and sounds, optional REI/WTHIT/TOP/CC: Tweaked/Farmer's Delight support."
   }
 }

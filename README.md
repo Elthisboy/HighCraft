@@ -6,6 +6,19 @@ Minecraft 1.21.1, más una tanda de contenido nuevo.
 
 El proyecto original sigue intacto en `../HighCraft_Mental_Journey`.
 
+## Ramas y versiones de Minecraft
+
+Desde la 2.1.0 el mismo contenido se mantiene en tres ramas:
+
+| Rama | Minecraft | Notas |
+|---|---|---|
+| `release/1.21.x` | 1.21.1 | Fabric + NeoForge |
+| `release/1.21.11` | 1.21.11 | Fabric + NeoForge |
+| `port/26.x` | 26.1–26.4 | elige con `-Pmc=26.x`; ajustes en `versions/<v>.properties` |
+
+Los cambios de contenido se hacen en `release/1.21.11` y se fusionan en las
+otras dos. Lo que cambia la API se adapta en cada rama.
+
 ---
 
 ## Estructura
