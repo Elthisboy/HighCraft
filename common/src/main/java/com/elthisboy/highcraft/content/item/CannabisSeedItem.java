@@ -77,16 +77,22 @@ public class CannabisSeedItem extends BlockItem {
         }
         ItemStack seed = context.getItemInHand();
         PlantSex sex = context.getLevel().getRandom().nextBoolean() ? PlantSex.FEMALE : PlantSex.MALE;
+        // Una semilla sin genetica propia (crafteo, cofres) saca una cepa al azar.
+        com.elthisboy.highcraft.content.genetics.Genetics genetics = geneticsOf(seed);
+        if (!seed.has(ModComponents.genetics())) {
+            genetics = genetics.withStrain(com.elthisboy.highcraft.content.genetics.Strain.random(
+                    context.getLevel().getRandom()));
+        }
         return CannabisCropBlock.withGenetics(
                 state.setValue(CannabisCropBlock.QUALITY, tierOf(seed).ordinal()).setValue(CannabisCropBlock.SEX, sex),
-                geneticsOf(seed));
+                genetics);
     }
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
                                 Consumer<Component> tooltip, TooltipFlag flag) {
         CannabisTooltips.quality(tooltip, tierOf(stack));
-        CannabisTooltips.genetics(tooltip, geneticsOf(stack));
+        CannabisTooltips.genetics(tooltip, geneticsOf(stack), stack.has(ModComponents.genetics()));
         CannabisTooltips.hint(tooltip, "highcraft.tooltip.seed");
     }
 }

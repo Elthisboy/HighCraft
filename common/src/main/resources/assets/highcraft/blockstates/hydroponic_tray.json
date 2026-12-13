@@ -1,0 +1,17 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "highcraft:block/hydroponic_tray"
+      }
+    },
+    {
+      "when": {
+        "filled": "true"
+      },
+      "apply": {
+        "model": "highcraft:block/hydroponic_tray_water"
+      }
+    }
+  ]
+}

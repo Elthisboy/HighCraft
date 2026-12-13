@@ -73,6 +73,16 @@ public final class ModBlocks {
                     .strength(0.6F)
                     .sound(SoundType.ROOTED_DIRT)));
 
+    /** Bandeja hidroponica: con agua, la mejor tierra para el cultivo. */
+    public static final RegistryEntry<Block> HYDROPONIC_TRAY = register("hydroponic_tray",
+            key -> new com.elthisboy.highcraft.content.block.HydroponicTrayBlock(
+                    BlockBehaviour.Properties.of().setId(key)
+                            .mapColor(MapColor.METAL)
+                            .noOcclusion()
+                            .strength(1.5F)
+                            .requiresCorrectToolForDrops()
+                            .sound(SoundType.METAL)));
+
     private ModBlocks() {
     }
 

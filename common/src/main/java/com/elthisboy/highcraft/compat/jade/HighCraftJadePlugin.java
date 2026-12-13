@@ -45,5 +45,7 @@ public class HighCraftJadePlugin implements IWailaPlugin {
         registration.registerBlockComponent(CuringBarrelProvider.INSTANCE, CuringBarrelBlock.class);
         registration.registerBlockComponent(RollingTableProvider.INSTANCE, RollingTableBlock.class);
         registration.registerBlockComponent(GrowLampProvider.INSTANCE, GrowLampBlock.class);
+        registration.registerBlockComponent(HydroponicTrayProvider.INSTANCE,
+                com.elthisboy.highcraft.content.block.HydroponicTrayBlock.class);
     }
 }

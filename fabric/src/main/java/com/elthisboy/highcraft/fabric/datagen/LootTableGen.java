@@ -80,6 +80,7 @@ public class LootTableGen extends FabricBlockLootTableProvider {
         dropSelf(ModBlocks.CURING_BARREL.get());
         dropSelf(ModBlocks.ROLLING_TABLE.get());
         dropSelf(ModBlocks.RICH_SOIL.get());
+        dropSelf(ModBlocks.HYDROPONIC_TRAY.get());
     }
 
     /** Una tanda de hojas para una calidad, un sexo y un rendimiento (-1: cualquiera). */

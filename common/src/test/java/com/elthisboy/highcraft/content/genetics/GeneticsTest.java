@@ -70,4 +70,28 @@ class GeneticsTest {
         assertTrue(PlantSex.POLLINATED.isFemale());
         assertTrue(!PlantSex.MALE.isFemale());
     }
+
+    @Test
+    void indicaTimesSativaGivesHybridAndPureLinesStayPure() {
+        RandomSource random = RandomSource.create(7);
+        for (int i = 0; i < 50; i++) {
+            assertEquals(Strain.HYBRID, Strain.cross(Strain.INDICA, Strain.SATIVA, random));
+            assertEquals(Strain.SATIVA, Strain.cross(Strain.SATIVA, Strain.SATIVA, random));
+            Strain withHybrid = Strain.cross(Strain.HYBRID, Strain.INDICA, random);
+            assertTrue(withHybrid == Strain.HYBRID || withHybrid == Strain.INDICA);
+        }
+    }
+
+    @Test
+    void strainChangesGrowthAndOldSeedsReadAsHybrid() {
+        Genetics base = new Genetics(1, 1, 1);
+        assertEquals(Strain.HYBRID, base.strain());
+        assertTrue(base.withStrain(Strain.INDICA).growthMultiplier() > base.growthMultiplier());
+        assertTrue(base.withStrain(Strain.SATIVA).growthMultiplier() < base.growthMultiplier());
+        assertEquals(1, Strain.SATIVA.extraLeaves());
+        Genetics old = Genetics.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE,
+                com.google.gson.JsonParser.parseString("{\"vigor\":2,\"yield\":0,\"potency\":1}"))
+                .getOrThrow();
+        assertEquals(new Genetics(2, 0, 1, Strain.HYBRID), old);
+    }
 }

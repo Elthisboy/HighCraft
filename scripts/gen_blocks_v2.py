@@ -156,7 +156,7 @@ def diodes(panel: RGB, core: RGB, ring: RGB) -> Image.Image:
     return img
 
 
-def water() -> Image.Image:
+def water(alpha: int = 168) -> Image.Image:
     r = shades((64, 140, 150))
     img = canvas()
     for y in range(16):
@@ -164,7 +164,7 @@ def water() -> Image.Image:
             c = r[2] if (y + x // 5) % 5 else r[3]
             if y > 11:
                 c = r[1]
-            img.putpixel((x, y), (*c, 168))
+            img.putpixel((x, y), (*c, alpha))
     return img
 
 
@@ -300,6 +300,44 @@ def tan_sprite(rel: str) -> None:
     save(recolour(img, (150, 116, 62), top=2), rel)
 
 
+def pebbles() -> Image.Image:
+    """Bolitas de arcilla expandida: circulos de 3 px en tonos de terracota, en mosaico."""
+    r = shades((176, 98, 58))
+    img = Image.new("RGBA", (16, 16), (*r[0], 255))
+    for cx, cy in ((2, 2), (7, 1), (12, 3), (4, 7), (9, 6), (14, 8), (1, 11), (6, 12), (11, 11),
+                   (15, 14), (3, 15), (9, 15)):
+        for dx, dy, c in ((0, 0, r[3]), (1, 0, r[2]), (0, 1, r[2]), (-1, 0, r[2]), (0, -1, r[4]),
+                          (1, 1, r[1]), (-1, 1, r[1]), (1, -1, r[2]), (-1, -1, r[3])):
+            img.putpixel(((cx + dx) % 16, (cy + dy) % 16), (*c, 255))
+    return img
+
+
+def tray_assets() -> None:
+    """Bandeja hidroponica: cubeta de piedra con bolitas de arcilla; agua aparte, translucida."""
+    stone = vanilla("block/smooth_stone")
+    save(recolour(stone, (92, 104, 98)) if stone is not None else metal((92, 104, 98)),
+         "block/hydroponic_tray_side")
+    save(pebbles(), "block/hydroponic_tray_media")
+    save(water(104), "block/hydroponic_tray_water")
+    side, media = "highcraft:block/hydroponic_tray_side", "highcraft:block/hydroponic_tray_media"
+    model("hydroponic_tray", {"side": side, "media": media}, [
+        el((0, 0, 0), (16, 2, 16), "side"),
+        el((0, 2, 0), (16, 15, 1.5), "side"), el((0, 2, 14.5), (16, 15, 16), "side"),
+        el((0, 2, 1.5), (1.5, 15, 14.5), "side"), el((14.5, 2, 1.5), (16, 15, 14.5), "side"),
+        el((1.5, 2, 1.5), (14.5, 14, 14.5), "media", faces=("up",)),
+    ])
+    model("hydroponic_tray_water", {"water": "highcraft:block/hydroponic_tray_water"},
+          [el((1.5, 14, 1.5), (14.5, 14.75, 14.5), "water", faces=("up",))],
+          render="minecraft:translucent")
+    states = {"multipart": [{"apply": {"model": "highcraft:block/hydroponic_tray"}},
+                            {"when": {"filled": "true"},
+                             "apply": {"model": "highcraft:block/hydroponic_tray_water"}}]}
+    item = {"model": {"type": "minecraft:model", "model": "highcraft:block/hydroponic_tray"}}
+    for path, data in ((ASSETS / "blockstates" / "hydroponic_tray.json", states),
+                       (ASSETS / "items" / "hydroponic_tray.json", item)):
+        path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+
 def main() -> None:
     save(glass(), "block/bong")
     save(metal((176, 132, 62), "block/gold_block"), "block/bong_bowl")
@@ -320,6 +358,7 @@ def main() -> None:
     lamp_models()
     rack_models()
     table_model()
+    tray_assets()
     print(f"blocks v2 written to {ASSETS}")
 
 

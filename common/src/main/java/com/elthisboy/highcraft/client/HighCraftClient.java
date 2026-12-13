@@ -42,7 +42,7 @@ public final class HighCraftClient {
      * vacio.
      */
     public static List<Block> translucentBlocks() {
-        return List.of(ModBlocks.BONG.get());
+        return List.of(ModBlocks.BONG.get(), ModBlocks.HYDROPONIC_TRAY.get());
     }
 
 

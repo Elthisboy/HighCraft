@@ -7,6 +7,7 @@ import com.elthisboy.highcraft.content.block.CannabisCropBlock;
 import com.elthisboy.highcraft.content.block.CuringBarrelBlock;
 import com.elthisboy.highcraft.content.block.DryingRackBlock;
 import com.elthisboy.highcraft.content.block.GrowLampBlock;
+import com.elthisboy.highcraft.content.block.HydroponicTrayBlock;
 import com.elthisboy.highcraft.content.block.RollingTableBlock;
 import com.elthisboy.highcraft.content.blockentity.CuringBarrelBlockEntity;
 import com.elthisboy.highcraft.content.blockentity.RollingTableBlockEntity;
@@ -55,7 +56,8 @@ public final class BlockInfo {
     public static boolean handles(Block block) {
         return block instanceof BongBlock || block instanceof DryingRackBlock
                 || block instanceof CannabisCropBlock || block instanceof GrowLampBlock
-                || block instanceof CuringBarrelBlock || block instanceof RollingTableBlock;
+                || block instanceof CuringBarrelBlock || block instanceof RollingTableBlock
+                || block instanceof HydroponicTrayBlock;
     }
 
     /** Servidor: los datos del block entity que necesita {@link #lines}. */
@@ -88,6 +90,8 @@ public final class BlockInfo {
             curingBarrel(out, data);
         } else if (block instanceof RollingTableBlock) {
             rollingTable(out, data);
+        } else if (block instanceof HydroponicTrayBlock) {
+            hydroponicTray(out, state);
         }
     }
 
@@ -161,6 +165,12 @@ public final class BlockInfo {
                 ? "highcraft.jade.crop.crossbreedable"
                 : "highcraft.jade.crop.needs_greenhouse";
         out.accept(Component.translatable(key).withStyle(ChatFormatting.DARK_GRAY));
+    }
+
+    public static void hydroponicTray(Consumer<Component> out, BlockState state) {
+        boolean filled = state.getValue(HydroponicTrayBlock.FILLED);
+        out.accept(Component.translatable(filled ? "highcraft.jade.tray.water" : "highcraft.jade.tray.dry")
+                .withStyle(filled ? ChatFormatting.AQUA : ChatFormatting.GRAY));
     }
 
     public static void growLamp(Consumer<Component> out, BlockState state) {

@@ -109,6 +109,58 @@ public final class HighCraftChecks {
     /** Lampara del fotoperiodo, dos bloques encima de su planta. */
     private static final BlockPos PHOTO_LAMP = ORIGIN.offset(-2, 2, 7);
 
+    /** Fila z = 10: bandeja hidroponica, semilla corriente con cepa al azar y hojas extra de la sativa. */
+    private static void hydroponicsChecks(ServerLevel level, ServerPlayer player, Reporter r) {
+        Block crop = ModBlocks.CANNABIS_CROP.get();
+        BlockPos tray = ORIGIN.offset(2, -1, 10);
+        level.setBlock(tray, ModBlocks.HYDROPONIC_TRAY.get().defaultBlockState(), 3);
+        level.setBlock(tray.above(), Blocks.AIR.defaultBlockState(), 3);
+        com.elthisboy.highcraft.content.block.HydroponicTrayBlock.fill(level, tray, level.getBlockState(tray));
+        r.check("water bucket fills the hydroponic tray",
+                level.getBlockState(tray).getValue(com.elthisboy.highcraft.content.block.HydroponicTrayBlock.FILLED), "");
+
+        ItemStack seed = CannabisSeedItem.withTier(CannabisTier.NORMAL, 1);
+        ItemStack before = player.getMainHandItem();
+        player.setItemInHand(InteractionHand.MAIN_HAND, seed);
+        seed.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(tray).add(0, 0.5, 0), Direction.UP, tray, false)));
+        player.setItemInHand(InteractionHand.MAIN_HAND, before);
+        BlockState planted = level.getBlockState(tray.above());
+        r.check("seed grows in the hydroponic tray", planted.is(crop), planted.toString());
+
+        // Muchas semillas corrientes: deben salir las tres cepas.
+        java.util.Set<com.elthisboy.highcraft.content.genetics.Strain> seen = new java.util.HashSet<>();
+        for (int i = 0; i < 60 && planted.is(crop); i++) {
+            level.setBlock(tray.above(), Blocks.AIR.defaultBlockState(), 3);
+            ItemStack plain = CannabisSeedItem.withTier(CannabisTier.NORMAL, 1);
+            player.setItemInHand(InteractionHand.MAIN_HAND, plain);
+            plain.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND,
+                    new BlockHitResult(Vec3.atCenterOf(tray).add(0, 0.5, 0), Direction.UP, tray, false)));
+            BlockState state = level.getBlockState(tray.above());
+            if (state.is(crop)) {
+                seen.add(state.getValue(CannabisCropBlock.STRAIN));
+            }
+        }
+        player.setItemInHand(InteractionHand.MAIN_HAND, before);
+        r.check("plain seeds roll every strain", seen.size() == 3, seen.toString());
+
+        // Sativa madura con rendimiento alto: al menos 4 hojas (la hibrida puede dar 3).
+        BlockState sativa = CannabisCropBlock.withGenetics(crop.defaultBlockState()
+                        .setValue(CropBlock.AGE, CropBlock.MAX_AGE).setValue(CannabisCropBlock.SEX,
+                                com.elthisboy.highcraft.content.genetics.PlantSex.FEMALE),
+                new Genetics(1, 2, 1, com.elthisboy.highcraft.content.genetics.Strain.SATIVA));
+        level.setBlock(tray.above(), sativa, 3);
+        int least = Integer.MAX_VALUE;
+        for (int i = 0; i < 8; i++) {
+            int leaves = Block.getDrops(sativa, level, tray.above(), null).stream()
+                    .filter(s -> s.is(com.elthisboy.highcraft.registry.ModItems.leaves(CannabisTier.NORMAL)))
+                    .mapToInt(ItemStack::getCount).sum();
+            least = Math.min(least, leaves);
+        }
+        r.check("mature sativa drops an extra leaf", least >= 4, "least " + least);
+        level.setBlock(tray.above(), Blocks.AIR.defaultBlockState(), 3);
+    }
+
     /** Tags comunes (c:) que leen otros mods: semillas, cosechas y comida. */
     private static void commonTagChecks(Reporter r) {
         for (String[] pair : new String[][] {{"seeds", "cannabis_seed"}, {"crops", "premium_marijuana_leaves"},
@@ -133,6 +185,7 @@ public final class HighCraftChecks {
         dryingRackChecks(level, player, r);
         marketChecks(level, r);
         commonTagChecks(r);
+        hydroponicsChecks(level, player, r);
         toleranceCheck(server, r);
         effectCheck(player, r);
     }
@@ -140,8 +193,8 @@ public final class HighCraftChecks {
     private static void registryChecks(Reporter r) {
         long blocks = BuiltInRegistries.BLOCK.keySet().stream().filter(HighCraftChecks::ours).count();
         long items = BuiltInRegistries.ITEM.keySet().stream().filter(HighCraftChecks::ours).count();
-        r.check("blocks registered", blocks == 7, blocks + " blocks");
-        r.check("items registered", items == 34, items + " items");
+        r.check("blocks registered", blocks == 8, blocks + " blocks");
+        r.check("items registered", items == 35, items + " items");
         // Las claves de traduccion no cambian: los idiomas existentes siguen valiendo.
         r.check("seed keeps its item name", ModItems.CANNABIS_SEED.get().getDescriptionId()
                 .equals("item.highcraft.cannabis_seed"), ModItems.CANNABIS_SEED.get().getDescriptionId());

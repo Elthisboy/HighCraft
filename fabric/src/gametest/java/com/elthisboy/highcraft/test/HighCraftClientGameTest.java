@@ -82,7 +82,7 @@ public class HighCraftClientGameTest implements FabricClientGameTest {
                     "setblock 46 100 43 highcraft:curing_barrel",
                     "setblock 48 100 43 highcraft:rolling_table[has_paper=true,has_herb=true,herb_tier=2]",
                     "setblock 50 102 43 highcraft:grow_lamp", "setblock 52 102 43 highcraft:grow_lamp[bloom=true]",
-                    "setblock 50 99 43 highcraft:rich_soil", "setblock 52 99 43 highcraft:rich_soil",
+                    "setblock 50 99 43 highcraft:rich_soil", "setblock 52 99 43 highcraft:hydroponic_tray[filled=true]",
                     "setblock 50 100 43 highcraft:cannabis_crop[age=4]",
                     "setblock 52 100 43 highcraft:cannabis_crop[age=7,quality=2]",
                     "tp @p 46.5 101.0 50.5 180 12")) {
@@ -102,7 +102,8 @@ public class HighCraftClientGameTest implements FabricClientGameTest {
             ctx.waitTicks(200); // que se pase del todo la distorsion del efecto de antes
             ctx.takeScreenshot("highcraft_showcase");
             for (Object[] shot : new Object[][] {{"highcraft_showcase_left", "44.5 101.6 47.6", 22F},
-                    {"highcraft_showcase_right", "51.0 101.4 47.2", 0F}}) {
+                    {"highcraft_showcase_right", "51.0 101.4 47.2", 0F},
+                    {"highcraft_showcase_tray", "52.5 101.4 45.6", 38F}}) {
                 sp.getServer().runCommand("tp @p " + shot[1] + " 180 " + shot[2]);
                 ctx.waitTicks(5);
                 ctx.runOnClient(mc -> {

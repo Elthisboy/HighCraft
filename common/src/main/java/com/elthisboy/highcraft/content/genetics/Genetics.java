@@ -17,10 +17,12 @@ import net.minecraft.util.RandomSource;
  *       probabilidad de soltar hojas de la calidad siguiente.</li>
  * </ul>
  *
+ * <p>Ademas lleva la cepa ({@link Strain}), que se hereda aparte.
+ *
  * <p>La semilla los lleva como componente de item y la planta como propiedades de
  * bloque, asi que se ven en Jade y sobreviven a pistones y estructuras.
  */
-public record Genetics(int vigor, int yield, int potency) {
+public record Genetics(int vigor, int yield, int potency, Strain strain) {
 
     public static final int MIN = 0;
     public static final int MAX = 2;
@@ -34,16 +36,25 @@ public record Genetics(int vigor, int yield, int potency) {
     public static final Codec<Genetics> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.intRange(MIN, MAX).fieldOf("vigor").forGetter(Genetics::vigor),
             Codec.intRange(MIN, MAX).fieldOf("yield").forGetter(Genetics::yield),
-            Codec.intRange(MIN, MAX).fieldOf("potency").forGetter(Genetics::potency)
+            Codec.intRange(MIN, MAX).fieldOf("potency").forGetter(Genetics::potency),
+            // Opcional: las semillas de antes de las cepas se leen como hibridas.
+            Strain.CODEC.optionalFieldOf("strain", Strain.HYBRID).forGetter(Genetics::strain)
     ).apply(i, Genetics::new));
 
     public static final StreamCodec<ByteBuf, Genetics> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, Genetics::vigor,
             ByteBufCodecs.VAR_INT, Genetics::yield,
             ByteBufCodecs.VAR_INT, Genetics::potency,
+            ByteBufCodecs.VAR_INT.map(i -> Strain.values()[i], Strain::ordinal), Genetics::strain,
             Genetics::new);
 
+    /** Hibrida: lo que eran todas las plantas antes de las cepas. */
+    public Genetics(int vigor, int yield, int potency) {
+        this(vigor, yield, potency, Strain.HYBRID);
+    }
+
     public Genetics {
+        strain = strain == null ? Strain.HYBRID : strain;
         vigor = clamp(vigor);
         yield = clamp(yield);
         potency = clamp(potency);
@@ -57,7 +68,8 @@ public record Genetics(int vigor, int yield, int potency) {
         return new Genetics(
                 inherit(mother.vigor, father.vigor, random),
                 inherit(mother.yield, father.yield, random),
-                inherit(mother.potency, father.potency, random));
+                inherit(mother.potency, father.potency, random),
+                Strain.cross(mother.strain, father.strain, random));
     }
 
     private static int inherit(int mother, int father, RandomSource random) {
@@ -68,13 +80,18 @@ public record Genetics(int vigor, int yield, int potency) {
         return clamp(value);
     }
 
-    /** Multiplicador de la velocidad de crecimiento. */
+    /** Multiplicador de la velocidad de crecimiento (vigor y cepa). */
     public float growthMultiplier() {
-        return switch (vigor) {
+        float byVigor = switch (vigor) {
             case 0 -> 0.75F;
             case 2 -> 1.4F;
             default -> 1.0F;
         };
+        return byVigor * strain.growth();
+    }
+
+    public Genetics withStrain(Strain value) {
+        return new Genetics(vigor, yield, potency, value);
     }
 
     /** Multiplicador del tiempo que tarda en subir de calidad (menos es mejor). */
@@ -97,7 +114,7 @@ public record Genetics(int vigor, int yield, int potency) {
     }
 
     public Genetics withYield(int value) {
-        return new Genetics(vigor, value, potency);
+        return new Genetics(vigor, value, potency, strain);
     }
 
     public static int clamp(int value) {

@@ -53,6 +53,14 @@ public class LanguageGen extends FabricLanguageProvider {
         builder.add(ModBlocks.CURING_BARREL.get(), "Curing Barrel");
         builder.add(ModBlocks.ROLLING_TABLE.get(), "Rolling Table");
         builder.add(ModBlocks.RICH_SOIL.get(), "Rich Soil");
+        builder.add(ModBlocks.HYDROPONIC_TRAY.get(), "Hydroponic Tray");
+        builder.add("highcraft.strain", "Strain: %s");
+        builder.add("highcraft.strain.indica", "Indica");
+        builder.add("highcraft.strain.sativa", "Sativa");
+        builder.add("highcraft.strain.hybrid", "Hybrid");
+        builder.add("highcraft.strain.random", "random when planted");
+        builder.add("highcraft.jade.tray.water", "Water: plants grow fastest here");
+        builder.add("highcraft.jade.tray.dry", "No water: use a water bucket");
         builder.add("container.highcraft.drying_rack", "Drying Rack");
 
         // ── Genetica ─────────────────────────────────────────────────────────

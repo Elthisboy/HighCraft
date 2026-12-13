@@ -75,6 +75,8 @@ public class CannabisCropBlock extends CropBlock {
     public static final IntegerProperty VIGOR = IntegerProperty.create("vigor", Genetics.MIN, Genetics.MAX);
     public static final IntegerProperty YIELD = IntegerProperty.create("yield", Genetics.MIN, Genetics.MAX);
     public static final IntegerProperty POTENCY = IntegerProperty.create("potency", Genetics.MIN, Genetics.MAX);
+    public static final EnumProperty<com.elthisboy.highcraft.content.genetics.Strain> STRAIN =
+            EnumProperty.create("strain", com.elthisboy.highcraft.content.genetics.Strain.class);
 
     /** Primera etapa de floracion: desde aqui se ve el sexo y los machos sueltan polen. */
     public static final int FLOWER_AGE = 5;
@@ -107,7 +109,8 @@ public class CannabisCropBlock extends CropBlock {
                 .setValue(SEX, PlantSex.FEMALE)
                 .setValue(VIGOR, Genetics.DEFAULT.vigor())
                 .setValue(YIELD, Genetics.DEFAULT.yield())
-                .setValue(POTENCY, Genetics.DEFAULT.potency()));
+                .setValue(POTENCY, Genetics.DEFAULT.potency())
+                .setValue(STRAIN, Genetics.DEFAULT.strain()));
     }
 
     @Override
@@ -118,13 +121,14 @@ public class CannabisCropBlock extends CropBlock {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(QUALITY, SEX, VIGOR, YIELD, POTENCY);
+        builder.add(QUALITY, SEX, VIGOR, YIELD, POTENCY, STRAIN);
     }
 
-    /** Ademas de la tierra de cultivo, el sustrato abonado. */
+    /** Ademas de la tierra de cultivo, el sustrato abonado y la bandeja hidroponica. */
     @Override
     protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
-        return state.is(Blocks.FARMLAND) || state.is(ModBlocks.RICH_SOIL.get());
+        return state.is(Blocks.FARMLAND) || state.is(ModBlocks.RICH_SOIL.get())
+                || state.is(ModBlocks.HYDROPONIC_TRAY.get());
     }
 
     @Override
@@ -213,6 +217,9 @@ public class CannabisCropBlock extends CropBlock {
     /** Lo que aporta el sustrato abonado (la tierra de cultivo mojada aporta 3). */
     private static final float RICH_SOIL_BONUS = 4.5F;
 
+    /** La bandeja con agua es lo que mas alimenta; vacia, como tierra seca. */
+    private static final float HYDROPONIC_BONUS = 6.0F;
+
     private static float growthSpeed(Block crop, BlockGetter level, BlockPos pos) {
         float speed = 1.0F;
         BlockPos below = pos.below();
@@ -226,6 +233,9 @@ public class CannabisCropBlock extends CropBlock {
                 } else if (soil.is(ModBlocks.RICH_SOIL.get())) {
                     // El sustrato abonado no se seca y alimenta mas que la tierra mojada.
                     bonus = RICH_SOIL_BONUS;
+                } else if (soil.is(ModBlocks.HYDROPONIC_TRAY.get())) {
+                    bonus = soil.getValue(com.elthisboy.highcraft.content.block.HydroponicTrayBlock.FILLED)
+                            ? HYDROPONIC_BONUS : 1.0F;
                 }
                 if (dx != 0 || dz != 0) {
                     bonus /= 4.0F;
@@ -500,6 +510,12 @@ public class CannabisCropBlock extends CropBlock {
     @Override
     protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
         List<ItemStack> drops = new ArrayList<>(super.getDrops(state, params));
+        // La sativa madura suelta mas hojas que lo que dice la tabla de loot.
+        int extra = state.getValue(STRAIN).extraLeaves();
+        if (extra > 0 && isMaxAge(state)) {
+            drops.stream().filter(stack -> stack.is(ModItems.leaves(tierOf(state)))).findFirst()
+                    .ifPresent(stack -> stack.grow(extra));
+        }
         Vec3 origin = params.getOptionalParameter(LootContextParams.ORIGIN);
         if (origin != null) {
             drops.addAll(seedsFor(state, params.getLevel(), BlockPos.containing(origin), params.getLevel().getRandom()));
@@ -559,13 +575,15 @@ public class CannabisCropBlock extends CropBlock {
     // ── Genetica en el estado ────────────────────────────────────────────────
 
     public static Genetics geneticsOf(BlockState state) {
-        return new Genetics(state.getValue(VIGOR), state.getValue(YIELD), state.getValue(POTENCY));
+        return new Genetics(state.getValue(VIGOR), state.getValue(YIELD), state.getValue(POTENCY),
+                state.getValue(STRAIN));
     }
 
     public static BlockState withGenetics(BlockState state, Genetics genetics) {
         return state.setValue(VIGOR, genetics.vigor())
                 .setValue(YIELD, genetics.yield())
-                .setValue(POTENCY, genetics.potency());
+                .setValue(POTENCY, genetics.potency())
+                .setValue(STRAIN, genetics.strain());
     }
 
     public static PlantSex sexOf(BlockState state) {

@@ -27,6 +27,15 @@ public final class CannabisTooltips {
 
     /** "Vigor: Alto  Rendimiento: Medio  Potencia: Bajo", una linea por rasgo. */
     public static void genetics(Consumer<Component> tooltip, Genetics genetics) {
+        genetics(tooltip, genetics, true);
+    }
+
+    /** Con {@code strainKnown} falso (semilla sin genetica) la cepa sale "al azar". */
+    public static void genetics(Consumer<Component> tooltip, Genetics genetics, boolean strainKnown) {
+        Component strain = strainKnown
+                ? Component.translatable(genetics.strain().translationKey()).withStyle(genetics.strain().color())
+                : Component.translatable("highcraft.strain.random").withStyle(ChatFormatting.DARK_GRAY);
+        tooltip.accept(Component.translatable("highcraft.strain", strain).withStyle(ChatFormatting.GRAY));
         trait(tooltip, "vigor", genetics.vigor());
         trait(tooltip, "yield", genetics.yield());
         trait(tooltip, "potency", genetics.potency());

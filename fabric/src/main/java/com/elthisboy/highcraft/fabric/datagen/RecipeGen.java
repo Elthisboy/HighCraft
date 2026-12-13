@@ -149,6 +149,15 @@ public class RecipeGen extends FabricRecipeProvider {
                     .requires(ModItems.leaves(CannabisTier.NORMAL))
                     .unlockedBy(getHasName(Items.BONE_MEAL), has(Items.BONE_MEAL))
                     .save(output);
+
+            // Bandeja hidroponica: una cubeta de hierro sobre piedra lisa.
+            shaped(RecipeCategory.BUILDING_BLOCKS, ModItems.HYDROPONIC_TRAY.get())
+                    .pattern("I I")
+                    .pattern("SSS")
+                    .define('I', Items.IRON_INGOT)
+                    .define('S', Items.SMOOTH_STONE_SLAB)
+                    .unlockedBy(getHasName(Items.IRON_INGOT), has(Items.IRON_INGOT))
+                    .save(output);
         }
 
         // ── Una tanda por cada calidad ───────────────────────────────────────────

@@ -139,5 +139,13 @@
   "subtitles.highcraft.rack_done": "Crujen las hojas secas",
   "subtitles.highcraft.lighter": "Chasquido de mechero",
   "subtitles.highcraft.high_onset": "Empieza el colocon",
-  "subtitles.highcraft.comedown": "Se pasa el colocon"
+  "subtitles.highcraft.comedown": "Se pasa el colocon",
+  "block.highcraft.hydroponic_tray": "Bandeja Hidroponica",
+  "highcraft.strain": "Cepa: %s",
+  "highcraft.strain.indica": "Indica",
+  "highcraft.strain.sativa": "Sativa",
+  "highcraft.strain.hybrid": "Hibrida",
+  "highcraft.strain.random": "al azar al plantarla",
+  "highcraft.jade.tray.water": "Con agua: aqui crecen mas rapido",
+  "highcraft.jade.tray.dry": "Sin agua: usa un cubo de agua"
 }
