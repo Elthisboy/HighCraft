@@ -1,0 +1,17 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "highcraft:block/vaporizer"
+      }
+    },
+    {
+      "when": {
+        "charge": "1|2|3|4"
+      },
+      "apply": {
+        "model": "highcraft:block/vaporizer_charge"
+      }
+    }
+  ]
+}

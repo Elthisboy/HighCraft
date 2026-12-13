@@ -109,6 +109,35 @@ public final class HighCraftChecks {
     /** Lampara del fotoperiodo, dos bloques encima de su planta. */
     private static final BlockPos PHOTO_LAMP = ORIGIN.offset(-2, 2, 7);
 
+    /** Fila z = 12: vaporizador (carga, tres caladas, colocon) y te (devuelve la botella). */
+    private static void vaporizerAndTeaChecks(ServerLevel level, ServerPlayer player, Reporter r) {
+        BlockPos pos = ORIGIN.offset(2, 0, 12);
+        level.setBlock(pos, ModBlocks.VAPORIZER.get().defaultBlockState(), 3);
+        ItemStack bud = new ItemStack(com.elthisboy.highcraft.registry.ModItems.dried(CannabisTier.PREMIUM));
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
+        level.getBlockState(pos).useItemOn(bud, level, player, InteractionHand.MAIN_HAND, hit);
+        BlockState loaded = level.getBlockState(pos);
+        r.check("vaporizer loads a dried bud",
+                loaded.getValue(com.elthisboy.highcraft.content.block.VaporizerBlock.CHARGE) == 2
+                        && loaded.getValue(com.elthisboy.highcraft.content.block.VaporizerBlock.PUFFS_LEFT) == 3,
+                loaded.toString());
+        player.removeAllEffects();
+        for (int i = 0; i < 3; i++) {
+            com.elthisboy.highcraft.content.block.VaporizerBlock.puff(level, pos, level.getBlockState(pos), player);
+        }
+        r.check("three vaporizer puffs get you high and empty it",
+                player.hasEffect(com.elthisboy.highcraft.registry.ModEffects.HIGH.holder())
+                        && level.getBlockState(pos).getValue(
+                                com.elthisboy.highcraft.content.block.VaporizerBlock.CHARGE) == 0,
+                level.getBlockState(pos).toString());
+        player.removeAllEffects();
+
+        ItemStack tea = new ItemStack(com.elthisboy.highcraft.registry.ModItems.tea(CannabisTier.NORMAL));
+        ItemStack left = tea.finishUsingItem(level, player);
+        r.check("drinking tea gives the bottle back", left.is(net.minecraft.world.item.Items.GLASS_BOTTLE)
+                || player.getAbilities().instabuild, left.toString());
+    }
+
     /** Fila z = 10: bandeja hidroponica, semilla corriente con cepa al azar y hojas extra de la sativa. */
     private static void hydroponicsChecks(ServerLevel level, ServerPlayer player, Reporter r) {
         Block crop = ModBlocks.CANNABIS_CROP.get();
@@ -186,6 +215,7 @@ public final class HighCraftChecks {
         marketChecks(level, r);
         commonTagChecks(r);
         hydroponicsChecks(level, player, r);
+        vaporizerAndTeaChecks(level, player, r);
         toleranceCheck(server, r);
         effectCheck(player, r);
     }
@@ -193,8 +223,8 @@ public final class HighCraftChecks {
     private static void registryChecks(Reporter r) {
         long blocks = BuiltInRegistries.BLOCK.keySet().stream().filter(HighCraftChecks::ours).count();
         long items = BuiltInRegistries.ITEM.keySet().stream().filter(HighCraftChecks::ours).count();
-        r.check("blocks registered", blocks == 8, blocks + " blocks");
-        r.check("items registered", items == 35, items + " items");
+        r.check("blocks registered", blocks == 9, blocks + " blocks");
+        r.check("items registered", items == 40, items + " items");
         // Las claves de traduccion no cambian: los idiomas existentes siguen valiendo.
         r.check("seed keeps its item name", ModItems.CANNABIS_SEED.get().getDescriptionId()
                 .equals("item.highcraft.cannabis_seed"), ModItems.CANNABIS_SEED.get().getDescriptionId());

@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "highcraft:hydroponic_tray"
+    "highcraft:hydroponic_tray",
+    "highcraft:vaporizer"
   ]
 }

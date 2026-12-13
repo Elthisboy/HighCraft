@@ -57,7 +57,8 @@ public final class BlockInfo {
         return block instanceof BongBlock || block instanceof DryingRackBlock
                 || block instanceof CannabisCropBlock || block instanceof GrowLampBlock
                 || block instanceof CuringBarrelBlock || block instanceof RollingTableBlock
-                || block instanceof HydroponicTrayBlock;
+                || block instanceof HydroponicTrayBlock
+                || block instanceof com.elthisboy.highcraft.content.block.VaporizerBlock;
     }
 
     /** Servidor: los datos del block entity que necesita {@link #lines}. */
@@ -92,6 +93,8 @@ public final class BlockInfo {
             rollingTable(out, data);
         } else if (block instanceof HydroponicTrayBlock) {
             hydroponicTray(out, state);
+        } else if (block instanceof com.elthisboy.highcraft.content.block.VaporizerBlock) {
+            vaporizer(out, state);
         }
     }
 
@@ -165,6 +168,17 @@ public final class BlockInfo {
                 ? "highcraft.jade.crop.crossbreedable"
                 : "highcraft.jade.crop.needs_greenhouse";
         out.accept(Component.translatable(key).withStyle(ChatFormatting.DARK_GRAY));
+    }
+
+    public static void vaporizer(Consumer<Component> out, BlockState state) {
+        int charge = state.getValue(com.elthisboy.highcraft.content.block.VaporizerBlock.CHARGE);
+        if (charge == 0) {
+            out.accept(Component.translatable("highcraft.jade.vaporizer.empty").withStyle(ChatFormatting.GRAY));
+            return;
+        }
+        out.accept(Component.translatable("highcraft.jade.vaporizer.loaded",
+                com.elthisboy.highcraft.content.CannabisTier.values()[charge - 1].displayName(),
+                state.getValue(com.elthisboy.highcraft.content.block.VaporizerBlock.PUFFS_LEFT)));
     }
 
     public static void hydroponicTray(Consumer<Component> out, BlockState state) {

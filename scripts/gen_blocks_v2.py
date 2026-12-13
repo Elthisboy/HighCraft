@@ -338,6 +338,85 @@ def tray_assets() -> None:
         path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
+def tea(liquid: RGB) -> Image.Image:
+    """Botella vanilla con el liquido teñido del color del te (botella dibujada si no hay pack)."""
+    bottle, overlay = vanilla("item/potion"), vanilla("item/potion_overlay")
+    if bottle is None or overlay is None:
+        img = canvas()
+        ramp = shades(liquid)
+        for y in range(6, 15):
+            for x in range(4, 12):
+                img.putpixel((x, y), (*ramp[2 if x > 5 else 3], 255))
+        for x in range(4, 12):
+            img.putpixel((x, 15), (*ramp[0], 255))
+        for y in range(2, 6):
+            for x in range(6, 10):
+                img.putpixel((x, y), (200, 214, 222, 255))
+        return img
+    img = recolour(overlay, liquid)
+    img.alpha_composite(bottle)
+    return outline(img)
+
+
+def outline(img: Image.Image, factor: float = 0.55) -> Image.Image:
+    """Oscurece los pixeles del borde (los que tocan transparencia), como el contorno vanilla."""
+    out = img.copy()
+    w, h = img.size
+    for y in range(h):
+        for x in range(w):
+            p = img.getpixel((x, y))
+            if p[3] == 0:
+                continue
+            edge = any(not (0 <= x + dx < w and 0 <= y + dy < h)
+                       or img.getpixel((x + dx, y + dy))[3] == 0
+                       for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+            if edge:
+                out.putpixel((x, y), (*(round(c * factor) for c in p[:3]), 255))
+    return out
+
+
+def vaporizer_assets() -> None:
+    """Vaporizador: base de cobre, camara de cristal y boquilla; cogollo visible si esta cargado."""
+    copper = vanilla("block/copper_block")
+    save(recolour(copper, (176, 104, 70)) if copper is not None else metal((176, 104, 70)),
+         "block/vaporizer_base")
+    body, glass_tex = "highcraft:block/vaporizer_base", "highcraft:block/bong"
+    model("vaporizer", {"body": body, "glass": glass_tex}, [
+        el((4, 0, 4), (12, 4, 12), "body"),
+        el((4.5, 4, 4.5), (11.5, 5, 11.5), "body", uv=(1, 1, 15, 3)),
+        el((5.5, 5, 5.5), (10.5, 10, 10.5), "glass"),
+        el((7, 10, 7), (9, 11, 9), "body", uv=(6, 6, 10, 8)),
+        el((12, 2, 7.25), (13.5, 3, 8.75), "body", uv=(4, 4, 6, 6)),
+    ], render="minecraft:translucent")
+    model("vaporizer_charge", {"charge": "highcraft:block/bong_charge"},
+          [el((6.5, 5, 6.5), (9.5, 6.5, 9.5), "charge",
+              faces=("up", "north", "south", "east", "west"))],
+          render="minecraft:translucent")
+    states = {"multipart": [{"apply": {"model": "highcraft:block/vaporizer"}},
+                            {"when": {"charge": "1|2|3|4"},
+                             "apply": {"model": "highcraft:block/vaporizer_charge"}}]}
+    item = {"model": {"type": "minecraft:model", "model": "highcraft:block/vaporizer"}}
+    for path, data in ((ASSETS / "blockstates" / "vaporizer.json", states),
+                       (ASSETS / "items" / "vaporizer.json", item)):
+        path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+
+TEA_COLOURS: dict[str, RGB] = {"": (124, 140, 58), "premium_": (82, 146, 112),
+                               "primo_": (146, 98, 142), "legendary_": (198, 154, 52)}
+
+
+def tea_items() -> None:
+    for prefix, colour in TEA_COLOURS.items():
+        name = f"{prefix}cannabis_tea"
+        save(tea(colour), f"item/{name}")
+        item_model = {"parent": "minecraft:item/generated",
+                      "textures": {"layer0": f"highcraft:item/{name}"}}
+        item = {"model": {"type": "minecraft:model", "model": f"highcraft:item/{name}"}}
+        for path, data in ((MODELS / "item" / f"{name}.json", item_model),
+                           (ASSETS / "items" / f"{name}.json", item)):
+            path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+
 def main() -> None:
     save(glass(), "block/bong")
     save(metal((176, 132, 62), "block/gold_block"), "block/bong_bowl")
@@ -359,6 +438,8 @@ def main() -> None:
     rack_models()
     table_model()
     tray_assets()
+    vaporizer_assets()
+    tea_items()
     print(f"blocks v2 written to {ASSETS}")
 
 

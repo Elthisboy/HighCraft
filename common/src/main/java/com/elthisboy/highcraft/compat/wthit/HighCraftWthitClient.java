@@ -30,7 +30,8 @@ public class HighCraftWthitClient implements IWailaClientPlugin {
         com.elthisboy.highcraft.compat.Integrations.mark("wthit");
         for (Class<?> block : new Class<?>[] {BongBlock.class, DryingRackBlock.class, CannabisCropBlock.class,
                 GrowLampBlock.class, CuringBarrelBlock.class, RollingTableBlock.class,
-                com.elthisboy.highcraft.content.block.HydroponicTrayBlock.class}) {
+                com.elthisboy.highcraft.content.block.HydroponicTrayBlock.class,
+                com.elthisboy.highcraft.content.block.VaporizerBlock.class}) {
             registrar.body(BODY, block);
         }
     }

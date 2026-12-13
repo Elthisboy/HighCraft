@@ -147,5 +147,12 @@
   "highcraft.strain.hybrid": "Hibrida",
   "highcraft.strain.random": "al azar al plantarla",
   "highcraft.jade.tray.water": "Con agua: aqui crecen mas rapido",
-  "highcraft.jade.tray.dry": "Sin agua: usa un cubo de agua"
+  "highcraft.jade.tray.dry": "Sin agua: usa un cubo de agua",
+  "item.highcraft.cannabis_tea": "Te de Cannabis",
+  "item.highcraft.premium_cannabis_tea": "Te de Cannabis Premium",
+  "item.highcraft.primo_cannabis_tea": "Te de Cannabis Primo",
+  "item.highcraft.legendary_cannabis_tea": "Te de Cannabis Legendaria",
+  "block.highcraft.vaporizer": "Vaporizador",
+  "highcraft.jade.vaporizer.empty": "Vacio: carga un cogollo seco",
+  "highcraft.jade.vaporizer.loaded": "%s, quedan %s caladas"
 }

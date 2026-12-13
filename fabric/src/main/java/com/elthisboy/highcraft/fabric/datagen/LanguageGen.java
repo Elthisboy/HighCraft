@@ -38,6 +38,7 @@ public class LanguageGen extends FabricLanguageProvider {
             builder.add(ModItems.edible(tier), prefix + "Cannabis Brownie");
             builder.add(ModItems.butter(tier), prefix + "Cannabis Butter");
             builder.add(ModItems.cookie(tier), prefix + "Cannabis Cookie");
+            builder.add(ModItems.tea(tier), prefix + "Cannabis Tea");
         }
 
         // ── Resto de items ───────────────────────────────────────────────────
@@ -54,6 +55,9 @@ public class LanguageGen extends FabricLanguageProvider {
         builder.add(ModBlocks.ROLLING_TABLE.get(), "Rolling Table");
         builder.add(ModBlocks.RICH_SOIL.get(), "Rich Soil");
         builder.add(ModBlocks.HYDROPONIC_TRAY.get(), "Hydroponic Tray");
+        builder.add(ModBlocks.VAPORIZER.get(), "Vaporizer");
+        builder.add("highcraft.jade.vaporizer.empty", "Empty: load a dried bud");
+        builder.add("highcraft.jade.vaporizer.loaded", "%s, %s puffs left");
         builder.add("highcraft.strain", "Strain: %s");
         builder.add("highcraft.strain.indica", "Indica");
         builder.add("highcraft.strain.sativa", "Sativa");

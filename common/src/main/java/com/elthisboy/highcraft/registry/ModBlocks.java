@@ -83,6 +83,16 @@ public final class ModBlocks {
                             .requiresCorrectToolForDrops()
                             .sound(SoundType.METAL)));
 
+    /** Vaporizador de mesa: tres caladas suaves por cogollo. */
+    public static final RegistryEntry<Block> VAPORIZER = register("vaporizer",
+            key -> new com.elthisboy.highcraft.content.block.VaporizerBlock(
+                    BlockBehaviour.Properties.of().setId(key)
+                            .mapColor(MapColor.METAL)
+                            .noOcclusion()
+                            .strength(1.0F)
+                            .sound(SoundType.COPPER)
+                            .pushReaction(PushReaction.DESTROY)));
+
     private ModBlocks() {
     }
 

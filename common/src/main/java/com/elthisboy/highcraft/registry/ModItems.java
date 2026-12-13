@@ -36,6 +36,7 @@ public final class ModItems {
     private static final Map<CannabisTier, RegistryEntry<Item>> EDIBLES = new EnumMap<>(CannabisTier.class);
     private static final Map<CannabisTier, RegistryEntry<Item>> BUTTER = new EnumMap<>(CannabisTier.class);
     private static final Map<CannabisTier, RegistryEntry<Item>> COOKIES = new EnumMap<>(CannabisTier.class);
+    private static final Map<CannabisTier, RegistryEntry<Item>> TEAS = new EnumMap<>(CannabisTier.class);
 
     public static final RegistryEntry<Item> CANNABIS_SEED;
     public static final RegistryEntry<Item> BLUNT;
@@ -48,6 +49,7 @@ public final class ModItems {
     public static final RegistryEntry<Item> ROLLING_TABLE;
     public static final RegistryEntry<Item> RICH_SOIL;
     public static final RegistryEntry<Item> HYDROPONIC_TRAY;
+    public static final RegistryEntry<Item> VAPORIZER;
 
     /** Ticks que cuesta fumarse un blunt: es mas grueso que un porro. */
     private static final int BLUNT_USE_TICKS = 120;
@@ -95,6 +97,11 @@ public final class ModItems {
             COOKIES.put(tier, register(tier.id("cannabis_cookie"),
                     key -> new CannabisEdibleItem(product(key), tier)));
         }
+        for (CannabisTier tier : CannabisTier.values()) {
+            TEAS.put(tier, register(tier.id("cannabis_tea"),
+                    key -> new com.elthisboy.highcraft.content.item.CannabisTeaItem(
+                            new Item.Properties().setId(key).stacksTo(16), tier)));
+        }
 
         DRYING_RACK = register("drying_rack",
                 key -> new BlockItem(ModBlocks.DRYING_RACK.get(), new Item.Properties().setId(key).useBlockDescriptionPrefix()));
@@ -110,6 +117,8 @@ public final class ModItems {
                 key -> new BlockItem(ModBlocks.RICH_SOIL.get(), new Item.Properties().setId(key).useBlockDescriptionPrefix()));
         HYDROPONIC_TRAY = register("hydroponic_tray",
                 key -> new BlockItem(ModBlocks.HYDROPONIC_TRAY.get(), new Item.Properties().setId(key).useBlockDescriptionPrefix()));
+        VAPORIZER = register("vaporizer",
+                key -> new BlockItem(ModBlocks.VAPORIZER.get(), product(key).useBlockDescriptionPrefix()));
     }
 
     private ModItems() {
@@ -138,6 +147,10 @@ public final class ModItems {
 
     public static Item edible(CannabisTier tier) {
         return EDIBLES.get(tier).get();
+    }
+
+    public static Item tea(CannabisTier tier) {
+        return TEAS.get(tier).get();
     }
 
     public static Item butter(CannabisTier tier) {

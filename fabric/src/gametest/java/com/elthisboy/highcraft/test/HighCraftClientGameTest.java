@@ -85,6 +85,7 @@ public class HighCraftClientGameTest implements FabricClientGameTest {
                     "setblock 50 99 43 highcraft:rich_soil", "setblock 52 99 43 highcraft:hydroponic_tray[filled=true]",
                     "setblock 50 100 43 highcraft:cannabis_crop[age=4]",
                     "setblock 52 100 43 highcraft:cannabis_crop[age=7,quality=2]",
+                    "setblock 54 100 43 highcraft:vaporizer[charge=3,puffs=2]",
                     "tp @p 46.5 101.0 50.5 180 12")) {
                 sp.getServer().runCommand(command);
             }
