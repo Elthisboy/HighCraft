@@ -57,6 +57,8 @@ tolerance carry over.
 - **CC: Tweaked** computers can read the drying rack, curing barrel and grow
   lamp.
 - **Farmer's Delight**: cook cannabis butter and brownies in the cooking pot.
+- **Patchouli**: a guide book covering growing, processing and consuming.
+  Craft it from a book and a cannabis seed (where Patchouli is available).
 - A **settings screen**, opened from Mod Menu on Fabric and from the mod list
   on NeoForge.
 - Common `c:` tags for seeds, crops and foods.
