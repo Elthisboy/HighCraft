@@ -6,19 +6,25 @@ asi que hay una carpeta por idioma: en_us, es_es y es_419 (estas dos con su
 vocabulario: porro/churro, marihuana/mota). Sin Patchouli nada de esto se carga;
 la receta del libro lleva condiciones de carga para los dos loaders.
 
-Uso: python scripts/gen_guide_book.py
+Uso: python scripts/gen_guide_book.py [--modern]
+
+--modern es para 1.21.2+ (ramas 1.21.11 y 26.x): el cliente ya no recibe las
+recetas, asi que las paginas de receta pasan a ser de objeto destacado, y los
+ingredientes de la receta del libro van como texto.
 """
 
 from __future__ import annotations
 
 import json
 import shutil
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "common" / "src" / "main" / "resources"
 BOOK = "guide"
 BOOK_ID = f"highcraft:{BOOK}"
+MODERN = "--modern" in sys.argv
 
 
 def write(path: Path, payload: dict) -> None:
@@ -35,7 +41,11 @@ def spot(item: str, t: str) -> dict:
 
 
 def craft(recipe: str, t: str = "") -> dict:
-    page = {"type": "patchouli:crafting", "recipe": f"highcraft:{recipe}"}
+    # Cada receta se llama como el objeto que da.
+    if MODERN:
+        page = {"type": "patchouli:spotlight", "item": f"highcraft:{recipe}"}
+    else:
+        page = {"type": "patchouli:crafting", "recipe": f"highcraft:{recipe}"}
     if t:
         page["text"] = t
     return page
@@ -280,6 +290,8 @@ def write_language(folder: str, lang: str, words: dict[str, str]) -> None:
         write(base / "categories" / f"{cat}.json",
               {"name": name, "description": desc, "icon": f"highcraft:{icon}", "sortnum": order})
     for cat, eid, icon, order, name, pages in entries_en():
+        if MODERN and eid == "create":
+            continue  # Create solo existe para 1.21.1
         out = []
         if lang == "es":
             name, texts = ES[eid]
@@ -288,7 +300,7 @@ def write_language(folder: str, lang: str, words: dict[str, str]) -> None:
                 page = dict(page)
                 if t:
                     page["text"] = t
-                elif page["type"] != "patchouli:crafting" or "text" in page:
+                else:
                     page.pop("text", None)
                 out.append(page)
         else:
@@ -320,7 +332,8 @@ def main() -> None:
         "neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": "patchouli"}],
         "type": "minecraft:crafting_shapeless",
         "category": "misc",
-        "ingredients": [{"item": "minecraft:book"}, {"item": "highcraft:cannabis_seed"}],
+        "ingredients": (["minecraft:book", "highcraft:cannabis_seed"] if MODERN
+                        else [{"item": "minecraft:book"}, {"item": "highcraft:cannabis_seed"}]),
         "result": {"count": 1, "id": "patchouli:guide_book", "components": {"patchouli:book": BOOK_ID}},
     })
     print("guide book written")
