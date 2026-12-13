@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "P": "minecraft:paper",
-    "W": "highcraft:legendary_dried_marijuana"
+    "P": {
+      "item": "minecraft:paper"
+    },
+    "W": {
+      "item": "highcraft:legendary_dried_marijuana"
+    }
   },
   "pattern": [
     "PPP",

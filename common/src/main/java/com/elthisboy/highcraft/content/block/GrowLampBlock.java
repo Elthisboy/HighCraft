@@ -3,7 +3,6 @@ package com.elthisboy.highcraft.content.block;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.redstone.Orientation;
 import com.elthisboy.highcraft.content.blockentity.GrowLampBlockEntity;
 import com.elthisboy.highcraft.registry.ModBlockEntities;
 import com.mojang.serialization.MapCodec;
@@ -63,7 +62,7 @@ public class GrowLampBlock extends BaseEntityBlock {
 
     @Override
     protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block,
-                                   @Nullable Orientation orientation, boolean movedByPiston) {
+                                   BlockPos fromPos, boolean movedByPiston) {
         if (level.isClientSide()) {
             return;
         }
@@ -91,11 +90,11 @@ public class GrowLampBlock extends BaseEntityBlock {
 
     /** Neblina de floracion: el magenta que sale de mezclar los diodos rojos y azules. */
     private static final DustParticleOptions HAZE_BLOOM =
-            new DustParticleOptions(0xD952F2, 1.5F);
+            new DustParticleOptions(new org.joml.Vector3f(0xD9 / 255F, 0x52 / 255F, 0xF2 / 255F), 1.5F);
 
     /** Neblina de crecimiento: luz fria, casi blanca. */
     private static final DustParticleOptions HAZE_GROWTH =
-            new DustParticleOptions(0xA8C8FF, 1.5F);
+            new DustParticleOptions(new org.joml.Vector3f(0xA8 / 255F, 0xC8 / 255F, 0xFF / 255F), 1.5F);
 
     private static final int HAZE_PARTICLES = 2;
 

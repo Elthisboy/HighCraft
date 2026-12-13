@@ -9,9 +9,8 @@ import com.elthisboy.highcraft.content.market.Market;
 import com.elthisboy.highcraft.content.market.MarketIndex;
 import com.elthisboy.highcraft.content.menu.DryingRackMenu;
 import com.elthisboy.highcraft.data.MarketData;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.npc.Villager;
 import com.elthisboy.highcraft.content.block.GrowLampBlock;
 import com.elthisboy.highcraft.content.genetics.Genetics;
 import com.elthisboy.highcraft.content.genetics.PlantSex;
@@ -195,8 +194,8 @@ public final class HighCraftChecks {
         for (String[] pair : new String[][] {{"seeds", "cannabis_seed"}, {"crops", "premium_marijuana_leaves"},
                 {"foods", "legendary_cannabis_cookie"}, {"foods", "cannabis_brownie"}}) {
             var tag = net.minecraft.tags.TagKey.create(Registries.ITEM,
-                    net.minecraft.resources.Identifier.fromNamespaceAndPath("c", pair[0]));
-            boolean in = BuiltInRegistries.ITEM.getValue(com.elthisboy.highcraft.HighCraft.id(pair[1]))
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("c", pair[0]));
+            boolean in = BuiltInRegistries.ITEM.get(com.elthisboy.highcraft.HighCraft.id(pair[1]))
                     .builtInRegistryHolder().is(tag);
             r.check("highcraft:" + pair[1] + " is in #c:" + pair[0], in, "");
         }
@@ -239,11 +238,11 @@ public final class HighCraftChecks {
 
     private static void dataChecks(MinecraftServer server, Reporter r) {
         long recipes = server.getRecipeManager().getRecipes().stream()
-                .filter(h -> h.id().identifier().getNamespace().equals(HighCraft.MOD_ID)).count();
+                .filter(h -> h.id().getNamespace().equals(HighCraft.MOD_ID)).count();
         r.check("recipes loaded", recipes >= 25, recipes + " recipes");
         ResourceKey<LootTable> cropLoot = ResourceKey.create(Registries.LOOT_TABLE, HighCraft.id("blocks/cannabis_crop"));
         boolean loot = server.reloadableRegistries().getLootTable(cropLoot) != LootTable.EMPTY;
-        r.check("crop loot table loaded", loot, cropLoot.identifier().toString());
+        r.check("crop loot table loaded", loot, cropLoot.location().toString());
         long advancements = server.getAdvancements().getAllAdvancements().stream()
                 .filter(a -> a.id().getNamespace().equals(HighCraft.MOD_ID)
                         && !a.id().getPath().startsWith("recipes/")).count();
@@ -438,8 +437,7 @@ public final class HighCraftChecks {
      * si no esta (sus condiciones de carga funcionan en los dos sentidos).
      */
     public static boolean farmersDelightRecipesMatch(net.minecraft.server.MinecraftServer server, boolean loaded) {
-        var key = net.minecraft.resources.ResourceKey.create(Registries.RECIPE,
-                com.elthisboy.highcraft.HighCraft.id("compat/farmersdelight/cannabis_butter"));
+        var key = com.elthisboy.highcraft.HighCraft.id("compat/farmersdelight/cannabis_butter");
         return server.getRecipeManager().byKey(key).isPresent() == loaded;
     }
 
@@ -479,14 +477,14 @@ public final class HighCraftChecks {
 
     /** El mercado encarece los tratos del comerciante segun el dia. */
     private static void marketChecks(ServerLevel level, Reporter r) {
-        Villager villager = EntityType.VILLAGER.create(level, EntitySpawnReason.COMMAND);
+        Villager villager = EntityType.VILLAGER.create(level);
         if (villager == null) {
             r.check("market reprices the trader", false, "no villager");
             return;
         }
         villager.setPos(Vec3.atCenterOf(ORIGIN.offset(16, 0, 7)));
-        var profession = BuiltInRegistries.VILLAGER_PROFESSION.get(ModVillagers.CANNABIS_TRADER.id()).orElseThrow();
-        villager.setVillagerData(villager.getVillagerData().withProfession(profession).withLevel(5));
+        var profession = ModVillagers.CANNABIS_TRADER.get();
+        villager.setVillagerData(villager.getVillagerData().setProfession(profession).setLevel(5));
         level.addFreshEntity(villager);
         int offers = villager.getOffers().size();
         MarketData data = MarketData.get(level);
@@ -509,8 +507,8 @@ public final class HighCraftChecks {
         ToleranceData data = new ToleranceData();
         UUID id = UUID.randomUUID();
         data.setTolerance(id, 3, 100L);
-        Tag saved = ToleranceData.CODEC.encodeStart(NbtOps.INSTANCE, data).getOrThrow();
-        ToleranceData loaded = ToleranceData.CODEC.parse(NbtOps.INSTANCE, saved).getOrThrow();
+        Tag saved = data.save(new net.minecraft.nbt.CompoundTag(), server.registryAccess());
+        ToleranceData loaded = ToleranceData.load((net.minecraft.nbt.CompoundTag) saved, server.registryAccess());
         int value = loaded.getTolerance(id, 100L);
         r.check("tolerance survives a save", value == 3, value + " from " + saved);
         r.check("tolerance storage opens", ToleranceData.get(server.overworld()) != null, "overworld");
@@ -524,11 +522,11 @@ public final class HighCraftChecks {
                 player.getActiveEffects().size() + " effects");
 
         // Bong: suma dos puntos, y el colocon dura lo que dice highDuration.
-        ToleranceData.get(player.level()).setTolerance(player.getUUID(), 4, player.level().getGameTime());
+        ToleranceData.get(player.serverLevel()).setTolerance(player.getUUID(), 4, player.level().getGameTime());
         player.removeAllEffects();
         CannabisEffects.applyHigh(player, CannabisTier.NORMAL, CannabisTier.NORMAL.bongDuration(), false,
                 com.elthisboy.highcraft.config.HighCraftConfig.get().bongToleranceGain);
-        int tolerance = ToleranceData.get(player.level()).getTolerance(player.getUUID(), player.level().getGameTime());
+        int tolerance = ToleranceData.get(player.serverLevel()).getTolerance(player.getUUID(), player.level().getGameTime());
         var effect = player.getEffect(ModEffects.HIGH.holder());
         int expected = CannabisEffects.highDuration(CannabisTier.NORMAL.bongDuration(), 4, false,
                 com.elthisboy.highcraft.config.HighCraftConfig.get());
@@ -536,10 +534,10 @@ public final class HighCraftChecks {
         r.check("tolerance shortens the high by a percentage", effect != null
                 && Math.abs(effect.getDuration() - expected) <= 2, (effect == null ? "none" : effect.getDuration())
                 + " vs " + expected);
-        ToleranceData.get(player.level()).setTolerance(player.getUUID(), 0, player.level().getGameTime());
+        ToleranceData.get(player.serverLevel()).setTolerance(player.getUUID(), 0, player.level().getGameTime());
     }
 
-    private static boolean ours(net.minecraft.resources.Identifier id) {
+    private static boolean ours(net.minecraft.resources.ResourceLocation id) {
         return id.getNamespace().equals(HighCraft.MOD_ID);
     }
 

@@ -10,7 +10,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
@@ -38,23 +37,17 @@ public final class ModRegistries {
      * Declara una entrada. La instancia la crea {@code factory} en el momento del
      * registro, no ahora: ver {@link RegistryEntry}.
      */
+    /** Como {@link #register}, para fabricas que reciben su clave (codigo compartido con 1.21.11). */
+    public static <T> RegistryEntry<T> registerKeyed(ResourceKey<? extends Registry<T>> registry, String name,
+                                                     java.util.function.Function<ResourceKey<T>, ? extends T> factory) {
+        ResourceKey<T> key = ResourceKey.create(registry, HighCraft.id(name));
+        return register(registry, name, () -> factory.apply(key));
+    }
+
     public static <T> RegistryEntry<T> register(ResourceKey<? extends Registry<T>> registry, String name,
                                                 Supplier<? extends T> factory) {
         ResourceKey<T> key = ResourceKey.create(registry, HighCraft.id(name));
         RegistryEntry<T> entry = new RegistryEntry<>(key, factory);
-        ENTRIES.computeIfAbsent(registry, unused -> new ArrayList<>()).add(entry);
-        return entry;
-    }
-
-    /**
-     * Igual que {@link #register(ResourceKey, String, Supplier)}, pero la fabrica
-     * recibe la clave: desde 1.21.2 bloques e items la necesitan en sus
-     * {@code Properties} ({@code setId}).
-     */
-    public static <T> RegistryEntry<T> registerKeyed(ResourceKey<? extends Registry<T>> registry, String name,
-                                                     Function<ResourceKey<T>, ? extends T> factory) {
-        ResourceKey<T> key = ResourceKey.create(registry, HighCraft.id(name));
-        RegistryEntry<T> entry = new RegistryEntry<>(key, () -> factory.apply(key));
         ENTRIES.computeIfAbsent(registry, unused -> new ArrayList<>()).add(entry);
         return entry;
     }

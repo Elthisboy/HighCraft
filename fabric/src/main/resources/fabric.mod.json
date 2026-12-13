@@ -29,6 +29,9 @@
 		"jade": [
 			"com.elthisboy.highcraft.compat.jade.HighCraftJadePlugin"
 		],
+		"emi": [
+			"com.elthisboy.highcraft.compat.emi.HighCraftEmiPlugin"
+		],
 		"rei_client": [
 			"com.elthisboy.highcraft.compat.rei.HighCraftReiPlugin"
 		],
@@ -45,6 +48,7 @@
 	"suggests": {
 		"jade": "*",
 		"jei": "*",
+		"emi": "*",
 		"roughlyenoughitems": "*",
 		"wthit": "*",
 		"modmenu": "*",

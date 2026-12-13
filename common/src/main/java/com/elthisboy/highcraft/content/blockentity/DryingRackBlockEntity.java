@@ -26,8 +26,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
@@ -419,18 +419,18 @@ public class DryingRackBlockEntity extends BlockEntity implements WorldlyContain
     // ── Guardado ─────────────────────────────────────────────────────────────
 
     @Override
-    protected void saveAdditional(ValueOutput tag) {
-        super.saveAdditional(tag);
-        ContainerHelper.saveAllItems(tag, items);
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        ContainerHelper.saveAllItems(tag, items, registries);
         tag.putIntArray("stages", stages.clone());
     }
 
     @Override
-    protected void loadAdditional(ValueInput tag) {
-        super.loadAdditional(tag);
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         items.clear();
-        ContainerHelper.loadAllItems(tag, items);
-        int[] saved = tag.getIntArray("stages").orElse(new int[0]);
+        ContainerHelper.loadAllItems(tag, items, registries);
+        int[] saved = tag.getIntArray("stages");
         for (int rack = 0; rack < RACKS; rack++) {
             stages[rack] = rack < saved.length ? saved[rack] : 0;
             track(rack);

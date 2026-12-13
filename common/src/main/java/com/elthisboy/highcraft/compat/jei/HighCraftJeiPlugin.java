@@ -10,7 +10,7 @@ import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -23,10 +23,10 @@ import net.minecraft.world.item.ItemStack;
 @JeiPlugin
 public class HighCraftJeiPlugin implements IModPlugin {
 
-    private static final Identifier ID = HighCraft.id("jei");
+    private static final ResourceLocation ID = HighCraft.id("jei");
 
     @Override
-    public Identifier getPluginUid() {
+    public ResourceLocation getPluginUid() {
         return ID;
     }
 

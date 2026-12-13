@@ -8,7 +8,7 @@ import com.elthisboy.highcraft.registry.ModVillagers;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.trading.MerchantOffer;
@@ -70,7 +70,7 @@ public final class Market {
     }
 
     public static boolean isTrader(Villager villager) {
-        return villager.getVillagerData().profession().is(ModVillagers.CANNABIS_TRADER.id());
+        return villager.getVillagerData().getProfession() == ModVillagers.CANNABIS_TRADER.get();
     }
 
     /**

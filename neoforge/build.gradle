@@ -6,8 +6,8 @@ plugins {
 }
 
 // Prueba en el juego, solo desarrollo: ./gradlew :neoforge:runClientTest
-// Entra con quick play al mundo runs/clientTest/saves/HighCraftTest, monta la
-// escena, comprueba, saca capturas y cierra. El jar publicado no incluye nada de esto.
+// Abre (o crea) el mundo runs/clientTest/saves/HighCraftTest, monta la escena,
+// comprueba, saca capturas y cierra. El jar publicado no incluye nada de esto.
 sourceSets {
     gametest {
         java.srcDir(project(':common').file('src/gametest/java'))
@@ -18,9 +18,20 @@ sourceSets {
 
 neoForge {
     version = neoforge_version
+
+    parchment {
+        minecraftVersion = parchment_minecraft
+        mappingsVersion = parchment_version
+    }
+
     addModdingDependenciesTo(sourceSets.gametest)
 
     runs {
+        clientTest {
+            client()
+            sourceSet = sourceSets.gametest
+            gameDirectory = file('runs/clientTest')
+        }
         client {
             client()
             gameDirectory = file('run')
@@ -28,12 +39,6 @@ neoForge {
         server {
             server()
             gameDirectory = file('run-server')
-        }
-        clientTest {
-            client()
-            sourceSet = sourceSets.gametest
-            gameDirectory = file('runs/clientTest')
-            programArguments.addAll '--quickPlaySingleplayer', 'HighCraftTest'
         }
     }
 
@@ -69,7 +74,11 @@ tasks.register('installTestMods', Copy) {
     into layout.projectDirectory.dir('run/mods')
 }
 
-// La prueba en el juego tambien carga Jade y JEI, para pillar fallos de carga de sus plugins.
+tasks.matching { it.name in ['runClient', 'runServer'] }.configureEach {
+    dependsOn 'installTestMods'
+}
+
+// La prueba en el juego tambien carga las integraciones, para pillar fallos de carga de sus plugins.
 tasks.register('installClientTestMods', Sync) {
     from configurations.testMods
     into layout.projectDirectory.dir('runs/clientTest/mods')
@@ -78,7 +87,7 @@ tasks.matching { it.name == 'runClientTest' }.configureEach {
     dependsOn 'installClientTestMods'
 }
 
-// La primera vez Minecraft muestra la bienvenida de accesibilidad y el quick play no entra al mundo.
+// La primera vez Minecraft muestra la bienvenida de accesibilidad en vez del menu principal.
 tasks.matching { it.name == 'prepareClientTestRun' }.configureEach {
     outputs.upToDateWhen { false }
     doLast {
@@ -90,25 +99,19 @@ tasks.matching { it.name == 'prepareClientTestRun' }.configureEach {
     }
 }
 
-tasks.matching { it.name in ['runClient', 'runServer'] }.configureEach {
-    dependsOn 'installTestMods'
-}
-
 dependencies {
     // Jade es opcional: solo se compila contra el, no se distribuye con el mod.
-    compileOnly "maven.modrinth:jade:${jade_neoforge_version}+neoforge"
-    testMods("maven.modrinth:jade:${jade_neoforge_version}+neoforge") { transitive = false }
+    compileOnly "maven.modrinth:jade:${jade_version}+neoforge"
+    testMods("maven.modrinth:jade:${jade_version}+neoforge") { transitive = false }
 
     // JEI y EMI, opcionales.
-    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
-    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
+    compileOnly "mezz.jei:jei-1.21.1-common-api:${jei_version}"
+    compileOnly "mezz.jei:jei-1.21.1-neoforge-api:${jei_version}"
+    compileOnly "maven.modrinth:emi:${emi_version}+neoforge"
 
     // En el entorno de pruebas se carga JEI, no EMI: los dos a la vez se pisan.
     // Para probar EMI, cambia esta linea por la version de emi.
-    // Sin dependencias transitivas: a run/mods solo pueden ir jars que sean mods,
-    // o NeoForge para en una pantalla de aviso. JEI 27 necesita su mod de config.
-    testMods("mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}") { transitive = false }
-    testMods("net.mezzdev.config:mezz_config-${minecraft_version}-neoforge:0.7.1") { transitive = false }
+    testMods("mezz.jei:jei-1.21.1-neoforge:${jei_version}") { transitive = false }
 
     // REI, WTHIT, The One Probe y CC: Tweaked, opcionales.
     compileOnly "me.shedaniel:RoughlyEnoughItems-api-neoforge:${rei_version}"
@@ -163,5 +166,5 @@ tasks.register('publishCurseForge', TaskPublishCurseForge) {
     file.changelogType = 'markdown'
     file.changelog = rootProject.file('CHANGELOG.md').text
     // Opcionales: el mod funciona sin ellos. NeoForge no necesita Fabric API.
-    file.addOptional('jade', 'jei', 'roughly-enough-items', 'wthit', 'the-one-probe', 'cc-tweaked')
+    file.addOptional('jade', 'jei', 'emi', 'roughly-enough-items', 'wthit', 'the-one-probe', 'cc-tweaked')
 }

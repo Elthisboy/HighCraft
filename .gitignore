@@ -6,6 +6,7 @@ classes/
 
 # Entornos de ejecucion generados por los runs
 run/
+run-test/
 run-server/
 runs/
 

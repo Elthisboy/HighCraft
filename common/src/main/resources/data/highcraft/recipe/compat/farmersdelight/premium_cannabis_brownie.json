@@ -17,10 +17,18 @@
   "cookingtime": 200,
   "experience": 0.35,
   "ingredients": [
-    "highcraft:premium_cannabis_butter",
-    "minecraft:cocoa_beans",
-    "minecraft:sugar",
-    "minecraft:wheat"
+    {
+      "item": "highcraft:premium_cannabis_butter"
+    },
+    {
+      "item": "minecraft:cocoa_beans"
+    },
+    {
+      "item": "minecraft:sugar"
+    },
+    {
+      "item": "minecraft:wheat"
+    }
   ],
   "recipe_book_tab": "meals",
   "result": {

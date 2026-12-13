@@ -156,6 +156,8 @@ public class LanguageGen extends FabricLanguageProvider {
         builder.add("config.jade.plugin_highcraft.drying_rack", "Drying Rack");
         builder.add("config.jade.plugin_highcraft.cannabis_crop", "Cannabis Crop");
         builder.add("config.jade.plugin_highcraft.curing_barrel", "Curing Barrel");
+        builder.add("config.jade.plugin_highcraft.vaporizer", "Vaporizer");
+        builder.add("config.jade.plugin_highcraft.hydroponic_tray", "Hydroponic Tray");
         builder.add("config.jade.plugin_highcraft.rolling_table", "Rolling Table");
         builder.add("config.jade.plugin_highcraft.grow_lamp", "Grow Lamp");
 

@@ -1,5 +1,6 @@
 package com.elthisboy.highcraft.content.block;
 
+import net.minecraft.world.ItemInteractionResult;
 import com.elthisboy.highcraft.content.blockentity.DryingRackBlockEntity;
 import net.minecraft.core.Direction;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -106,12 +107,12 @@ public class DryingRackBlock extends Block implements EntityBlock {
 
     /** La luz del sol atraviesa los huecos entre los listones. */
     @Override
-    protected boolean propagatesSkylightDown(BlockState state) {
+    protected boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
         return true;
     }
 
     @Override
-    protected int getLightBlock(BlockState state) {
+    protected int getLightBlock(BlockState state, BlockGetter level, BlockPos pos) {
         return 0;
     }
 
@@ -123,10 +124,10 @@ public class DryingRackBlock extends Block implements EntityBlock {
     // ── Cargar hojas / abrir la ventana ──────────────────────────────────────
 
     @Override
-    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                           Player player, InteractionHand hand, BlockHitResult hit) {
         if (ModItems.tierOfLeaves(stack) == null) {
-            return InteractionResult.TRY_WITH_EMPTY_HAND;
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!level.isClientSide()) {
             DryingRackBlockEntity rack = DryingRackBlockEntity.get(level, pos);
@@ -136,7 +137,7 @@ public class DryingRackBlock extends Block implements EntityBlock {
                 if (rack != null) {
                     player.openMenu(rack);
                 }
-                return InteractionResult.SUCCESS;
+                return ItemInteractionResult.SUCCESS;
             }
             if (!player.getAbilities().instabuild) {
                 stack.shrink(moved);
@@ -144,7 +145,7 @@ public class DryingRackBlock extends Block implements EntityBlock {
             level.playSound(null, pos, com.elthisboy.highcraft.registry.ModSounds.RACK_HANG.get(),
                     SoundSource.BLOCKS, 0.7F, 0.95F + level.getRandom().nextFloat() * 0.1F);
         }
-        return InteractionResult.SUCCESS;
+        return ItemInteractionResult.SUCCESS;
     }
 
     @Override
@@ -181,14 +182,14 @@ public class DryingRackBlock extends Block implements EntityBlock {
     }
 
     @Override
-    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
         return level.getBlockEntity(pos) instanceof DryingRackBlockEntity rack
                 ? AbstractContainerMenu.getRedstoneSignalFromContainer(rack) : 0;
     }
 
     /** Le da el sol de lleno: cielo despejado encima, de dia y sin lluvia. */
     public static boolean isInSun(Level level, BlockPos pos) {
-        return level.canSeeSky(pos.above()) && level.isBrightOutside() && !level.isRaining();
+        return level.canSeeSky(pos.above()) && level.isDay() && !level.isRaining();
     }
 
     /** Tickea tambien cuando ya esta listo, para poder pasarse. */

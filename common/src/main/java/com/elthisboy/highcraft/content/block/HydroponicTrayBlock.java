@@ -1,5 +1,6 @@
 package com.elthisboy.highcraft.content.block;
 
+import net.minecraft.world.ItemInteractionResult;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
@@ -59,10 +60,10 @@ public class HydroponicTrayBlock extends Block {
     }
 
     @Override
-    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                           Player player, InteractionHand hand, BlockHitResult hit) {
         if (state.getValue(FILLED) || !stack.is(Items.WATER_BUCKET)) {
-            return InteractionResult.TRY_WITH_EMPTY_HAND;
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!level.isClientSide()) {
             fill(level, pos, state);
@@ -70,7 +71,7 @@ public class HydroponicTrayBlock extends Block {
                 player.setItemInHand(hand, new ItemStack(Items.BUCKET));
             }
         }
-        return InteractionResult.SUCCESS;
+        return ItemInteractionResult.SUCCESS;
     }
 
     /** Llena la bandeja de agua. */

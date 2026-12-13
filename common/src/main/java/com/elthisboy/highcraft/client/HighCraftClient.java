@@ -1,21 +1,33 @@
 package com.elthisboy.highcraft.client;
 
+import com.elthisboy.highcraft.HighCraft;
+import com.elthisboy.highcraft.content.CannabisTier;
 import com.elthisboy.highcraft.registry.ModBlocks;
+import com.elthisboy.highcraft.registry.ModItems;
+import net.minecraft.client.renderer.item.ClampedItemPropertyFunction;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Piezas de cliente compartidas por los dos loaders.
  *
- * <p>Desde 1.21.4 los modelos que cambian al usar el item (porros, pipa) se
- * declaran en {@code assets/highcraft/items/*.json}, sin codigo. Lo unico que
- * queda aqui es la capa de render de los bloques con transparencia: Fabric la
- * registra con {@code BlockRenderLayerMap}; NeoForge la lee del {@code render_type}
- * de cada modelo de bloque.
+ * <p>Aqui vive el <em>que</em>; el <em>como</em> lo pone cada loader, porque las
+ * dos cosas que hacen falta en el cliente ({@code ItemProperties.register} y la
+ * capa de renderizado del cultivo) son privadas en vanilla y cada loader las abre
+ * a su manera: Fabric API con un access widener y NeoForge con un parche.
  */
 public final class HighCraftClient {
 
+    /** Propiedad de modelo: 1.0 mientras el jugador esta dando la calada. */
+    public static final ResourceLocation IN_USE = HighCraft.id("in_use");
+
+    /** Implementacion de {@link #IN_USE}. La registra cada loader por su cuenta. */
+    public static final ClampedItemPropertyFunction IN_USE_PROPERTY = (stack, level, entity, seed) ->
+            entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F;
 
     private HighCraftClient() {
     }
@@ -45,5 +57,23 @@ public final class HighCraftClient {
         return List.of(ModBlocks.BONG.get(), ModBlocks.HYDROPONIC_TRAY.get(), ModBlocks.VAPORIZER.get());
     }
 
+    /** Propiedad de modelo de la pipa: 0 vacia, 1..n la calidad cargada. */
+    public static final ResourceLocation PIPE_LOAD = HighCraft.id("pipe_load");
 
+    /** Implementacion de {@link #PIPE_LOAD}. */
+    public static final ClampedItemPropertyFunction PIPE_LOAD_PROPERTY = (stack, level, entity, seed) -> {
+        CannabisTier tier = com.elthisboy.highcraft.content.item.PipeItem.loadedTier(stack);
+        return tier == null ? 0.0F : tier.ordinal() + 1;
+    };
+
+    /** Items que cambian de modelo mientras se usan. */
+    public static List<Item> itemsWithUseModel() {
+        List<Item> items = new ArrayList<>();
+        for (CannabisTier tier : CannabisTier.values()) {
+            items.add(ModItems.joint(tier));
+        }
+        items.add(ModItems.BLUNT.get());
+        items.add(ModItems.WOOD_PIPE.get());
+        return items;
+    }
 }

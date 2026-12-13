@@ -61,18 +61,18 @@ public final class ModItems {
     private static final int PRODUCT_STACK = 16;
 
     private static Item.Properties product(ResourceKey<Item> key) {
-        return new Item.Properties().setId(key).stacksTo(PRODUCT_STACK);
+        return new Item.Properties().stacksTo(PRODUCT_STACK);
     }
 
     static {
         CANNABIS_SEED = register("cannabis_seed",
-                key -> new CannabisSeedItem(ModBlocks.CANNABIS_CROP.get(), new Item.Properties().setId(key).useItemDescriptionPrefix()));
+                key -> new CannabisSeedItem(ModBlocks.CANNABIS_CROP.get(), new Item.Properties()));
 
         for (CannabisTier tier : CannabisTier.values()) {
-            LEAVES.put(tier, register(tier.id("marijuana_leaves"), key -> new CannabisMaterialItem(new Item.Properties().setId(key), tier, CannabisMaterialItem.Kind.LEAVES)));
+            LEAVES.put(tier, register(tier.id("marijuana_leaves"), key -> new CannabisMaterialItem(new Item.Properties(), tier, CannabisMaterialItem.Kind.LEAVES)));
         }
         for (CannabisTier tier : CannabisTier.values()) {
-            DRIED.put(tier, register(tier.id("dried_marijuana"), key -> new CannabisMaterialItem(new Item.Properties().setId(key), tier, CannabisMaterialItem.Kind.DRIED)));
+            DRIED.put(tier, register(tier.id("dried_marijuana"), key -> new CannabisMaterialItem(new Item.Properties(), tier, CannabisMaterialItem.Kind.DRIED)));
         }
         for (CannabisTier tier : CannabisTier.values()) {
             JOINTS.put(tier, register(tier.jointId(),
@@ -81,7 +81,7 @@ public final class ModItems {
 
         BLUNT = register("blunt",
                 key -> new SmokeableItem(product(key), CannabisTier.NORMAL, BLUNT_USE_TICKS));
-        WOOD_PIPE = register("wood_pipe", key -> new PipeItem(new Item.Properties().setId(key)));
+        WOOD_PIPE = register("wood_pipe", key -> new PipeItem(new Item.Properties()));
 
         FILTER_TIP = register("filter_tip", key -> new Item(product(key)));
 
@@ -100,25 +100,25 @@ public final class ModItems {
         for (CannabisTier tier : CannabisTier.values()) {
             TEAS.put(tier, register(tier.id("cannabis_tea"),
                     key -> new com.elthisboy.highcraft.content.item.CannabisTeaItem(
-                            new Item.Properties().setId(key).stacksTo(16), tier)));
+                            new Item.Properties().stacksTo(16), tier)));
         }
 
         DRYING_RACK = register("drying_rack",
-                key -> new BlockItem(ModBlocks.DRYING_RACK.get(), new Item.Properties().setId(key).useBlockDescriptionPrefix()));
+                key -> new BlockItem(ModBlocks.DRYING_RACK.get(), new Item.Properties()));
         BONG = register("bong",
-                key -> new BlockItem(ModBlocks.BONG.get(), product(key).useBlockDescriptionPrefix()));
+                key -> new BlockItem(ModBlocks.BONG.get(), product(key)));
         GROW_LAMP = register("grow_lamp",
-                key -> new BlockItem(ModBlocks.GROW_LAMP.get(), new Item.Properties().setId(key).useBlockDescriptionPrefix()));
+                key -> new BlockItem(ModBlocks.GROW_LAMP.get(), new Item.Properties()));
         CURING_BARREL = register("curing_barrel",
-                key -> new BlockItem(ModBlocks.CURING_BARREL.get(), new Item.Properties().setId(key).useBlockDescriptionPrefix()));
+                key -> new BlockItem(ModBlocks.CURING_BARREL.get(), new Item.Properties()));
         ROLLING_TABLE = register("rolling_table",
-                key -> new BlockItem(ModBlocks.ROLLING_TABLE.get(), new Item.Properties().setId(key).useBlockDescriptionPrefix()));
+                key -> new BlockItem(ModBlocks.ROLLING_TABLE.get(), new Item.Properties()));
         RICH_SOIL = register("rich_soil",
-                key -> new BlockItem(ModBlocks.RICH_SOIL.get(), new Item.Properties().setId(key).useBlockDescriptionPrefix()));
+                key -> new BlockItem(ModBlocks.RICH_SOIL.get(), new Item.Properties()));
         HYDROPONIC_TRAY = register("hydroponic_tray",
-                key -> new BlockItem(ModBlocks.HYDROPONIC_TRAY.get(), new Item.Properties().setId(key).useBlockDescriptionPrefix()));
+                key -> new BlockItem(ModBlocks.HYDROPONIC_TRAY.get(), new Item.Properties()));
         VAPORIZER = register("vaporizer",
-                key -> new BlockItem(ModBlocks.VAPORIZER.get(), product(key).useBlockDescriptionPrefix()));
+                key -> new BlockItem(ModBlocks.VAPORIZER.get(), product(key)));
     }
 
     private ModItems() {

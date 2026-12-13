@@ -17,11 +17,11 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
-import net.minecraft.world.entity.npc.villager.VillagerTrades;
+import net.minecraft.world.entity.npc.VillagerTrades;
 import net.minecraft.world.item.CreativeModeTab;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.api.distmarker.Dist;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.common.NeoForge;
@@ -37,7 +37,7 @@ import java.util.function.Supplier;
 @Mod(HighCraft.MOD_ID)
 public final class HighCraftNeoForge {
 
-    public HighCraftNeoForge(IEventBus modEventBus, Dist dist) {
+    public HighCraftNeoForge(IEventBus modEventBus) {
         HighCraftConfig.load(FMLPaths.CONFIGDIR.get());
         NeoForgePlatform platform = new NeoForgePlatform();
         Platform.install(platform);
@@ -61,7 +61,7 @@ public final class HighCraftNeoForge {
         NeoForge.EVENT_BUS.addListener(HighCraftNeoForge::onServerTick);
         NeoForge.EVENT_BUS.addListener(HighCraftNeoForge::onServerStopped);
 
-        if (dist.isClient()) {
+        if (FMLEnvironment.dist.isClient()) {
             HighCraftNeoForgeClient.init(modEventBus);
         }
 
@@ -87,7 +87,7 @@ public final class HighCraftNeoForge {
         // reconstruye solo el mapa de estado de bloque a punto de interes, asi que
         // basta con registrar el tipo.
         if (Registries.POINT_OF_INTEREST_TYPE.equals(registryKey)) {
-            event.register(Registries.POINT_OF_INTEREST_TYPE, ModVillagers.TRADER_POI.identifier(),
+            event.register(Registries.POINT_OF_INTEREST_TYPE, ModVillagers.TRADER_POI.location(),
                     () -> new PoiType(
                             Set.copyOf(ModBlocks.DRYING_RACK.get().getStateDefinition().getPossibleStates()),
                             ModVillagers.POI_TICKET_COUNT,
@@ -117,7 +117,7 @@ public final class HighCraftNeoForge {
     }
 
     private static void onVillagerTrades(VillagerTradesEvent event) {
-        if (!event.getType().equals(ModVillagers.CANNABIS_TRADER.key())) {
+        if (!event.getType().equals(ModVillagers.CANNABIS_TRADER.get())) {
             return;
         }
         ModTrades.byLevel().forEach((level, listings) -> {

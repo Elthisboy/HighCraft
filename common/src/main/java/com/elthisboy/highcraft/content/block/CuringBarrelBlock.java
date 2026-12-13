@@ -6,6 +6,7 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -65,25 +66,25 @@ public class CuringBarrelBlock extends BaseEntityBlock {
     @Nullable
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state,
                                                                   BlockEntityType<T> type) {
-        if (level.isClientSide()) {
+        if (level.isClientSide) {
             return null;
         }
         return createTickerHelper(type, ModBlockEntities.curingBarrel(), CuringBarrelBlockEntity::serverTick);
     }
 
     @Override
-    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hit) {
         if (!(level.getBlockEntity(pos) instanceof CuringBarrelBlockEntity barrel)) {
-            return InteractionResult.TRY_WITH_EMPTY_HAND;
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!barrel.canAccept(stack)) {
-            return InteractionResult.TRY_WITH_EMPTY_HAND;
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
-        if (!level.isClientSide()) {
+        if (!level.isClientSide) {
             barrel.insert(stack, player);
         }
-        return InteractionResult.SUCCESS;
+        return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 
     @Override
@@ -92,7 +93,7 @@ public class CuringBarrelBlock extends BaseEntityBlock {
         if (!(level.getBlockEntity(pos) instanceof CuringBarrelBlockEntity barrel)) {
             return InteractionResult.PASS;
         }
-        if (!level.isClientSide()) {
+        if (!level.isClientSide) {
             // Agachado se saca lo que haya aunque no este curado del todo.
             if (player.isSecondaryUseActive()) {
                 barrel.retrieve(player);
@@ -100,7 +101,15 @@ public class CuringBarrelBlock extends BaseEntityBlock {
                 barrel.takeOrReport(player);
             }
         }
-        return InteractionResult.SUCCESS;
+        return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
+    /** Al romperlo se devuelve lo que hubiera dentro. */
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof CuringBarrelBlockEntity barrel) {
+            barrel.dropContents(level, pos);
+        }
+        super.onRemove(state, level, pos, newState, moved);
+    }
 }

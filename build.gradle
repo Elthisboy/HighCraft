@@ -37,8 +37,6 @@ subprojects {
             url = 'https://maven.blamejared.com/'
             content {
                 includeGroup 'mezz.jei'
-                // JEI 27 (1.21.11) depende de su libreria de configuracion.
-                includeGroupAndSubgroups 'net.mezzdev'
             }
         }
         // Integraciones opcionales: cada repositorio limitado a sus grupos.

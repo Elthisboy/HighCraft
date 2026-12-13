@@ -5,9 +5,10 @@ import com.elthisboy.highcraft.content.market.MarketIndex;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.minecraft.world.level.saveddata.SavedDataType;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,12 +30,23 @@ public final class MarketData extends SavedData {
             Codec.DOUBLE.listOf().optionalFieldOf("pressure", List.of()).forGetter(MarketData::pressureList)
     ).apply(i, MarketData::fromStored));
 
-    // Sin datafixer propio, como ToleranceData.
-    private static final SavedDataType<MarketData> TYPE = new SavedDataType<>(
-            FILE_ID, MarketData::new, CODEC, DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
-
+    // Sin datafixer propio, como ToleranceData. En 1.21.1 se guarda en NBT: el
+    // codec se reutiliza para que el formato sea el mismo que en 1.21.11.
     public static MarketData get(ServerLevel level) {
-        return level.getServer().overworld().getDataStorage().computeIfAbsent(TYPE);
+        return level.getServer().overworld().getDataStorage().computeIfAbsent(
+                new SavedData.Factory<>(MarketData::new, MarketData::load, null), FILE_ID);
+    }
+
+    private static MarketData load(CompoundTag tag, HolderLookup.Provider registries) {
+        return CODEC.parse(NbtOps.INSTANCE, tag).result().orElseGet(MarketData::new);
+    }
+
+    @Override
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+        CODEC.encodeStart(NbtOps.INSTANCE, this).result()
+                .filter(CompoundTag.class::isInstance)
+                .ifPresent(encoded -> tag.merge((CompoundTag) encoded));
+        return tag;
     }
 
     private static MarketData fromStored(long day, List<Double> values) {

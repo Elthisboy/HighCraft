@@ -2,13 +2,27 @@
   "type": "minecraft:crafting_shapeless",
   "category": "building",
   "ingredients": [
-    "minecraft:dirt",
-    "minecraft:dirt",
-    "minecraft:dirt",
-    "minecraft:dirt",
-    "minecraft:bone_meal",
-    "minecraft:bone_meal",
-    "highcraft:marijuana_leaves"
+    {
+      "item": "minecraft:dirt"
+    },
+    {
+      "item": "minecraft:dirt"
+    },
+    {
+      "item": "minecraft:dirt"
+    },
+    {
+      "item": "minecraft:dirt"
+    },
+    {
+      "item": "minecraft:bone_meal"
+    },
+    {
+      "item": "minecraft:bone_meal"
+    },
+    {
+      "item": "highcraft:marijuana_leaves"
+    }
   ],
   "result": {
     "count": 4,

@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "highcraft:item/cannabis_tea"
+    "layer0": "highcraft:item/legendary_cannabis_tea"
   }
 }

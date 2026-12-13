@@ -20,16 +20,16 @@ import java.util.function.Function;
 public final class ModBlocks {
 
     public static final RegistryEntry<Block> CANNABIS_CROP = register("cannabis_crop",
-            key -> new CannabisCropBlock(BlockBehaviour.Properties.of().setId(key)
+            key -> new CannabisCropBlock(BlockBehaviour.Properties.of()
                     .noOcclusion()
-                    .noCollision()
+                    .noCollission()
                     .randomTicks()
                     .instabreak()
                     .sound(SoundType.CROP)
                     .pushReaction(PushReaction.DESTROY)));
 
     public static final RegistryEntry<Block> DRYING_RACK = register("drying_rack",
-            key -> new DryingRackBlock(BlockBehaviour.Properties.of().setId(key)
+            key -> new DryingRackBlock(BlockBehaviour.Properties.of()
                     .noOcclusion()
                     .strength(0.5F)
                     .sound(SoundType.BAMBOO)
@@ -37,14 +37,14 @@ public final class ModBlocks {
                     .pushReaction(PushReaction.DESTROY)));
 
     public static final RegistryEntry<Block> BONG = register("bong",
-            key -> new BongBlock(BlockBehaviour.Properties.of().setId(key)
+            key -> new BongBlock(BlockBehaviour.Properties.of()
                     .noOcclusion()
                     .strength(0.5F, 2.0F)
                     .sound(SoundType.GLASS)
                     .pushReaction(PushReaction.DESTROY)));
 
     public static final RegistryEntry<Block> GROW_LAMP = register("grow_lamp",
-            key -> new GrowLampBlock(BlockBehaviour.Properties.of().setId(key)
+            key -> new GrowLampBlock(BlockBehaviour.Properties.of()
                     .strength(1.5F, 3.0F)
                     .sound(SoundType.LANTERN)
                     .lightLevel(state -> 15)
@@ -54,13 +54,13 @@ public final class ModBlocks {
                     .requiresCorrectToolForDrops()));
 
     public static final RegistryEntry<Block> CURING_BARREL = register("curing_barrel",
-            key -> new CuringBarrelBlock(BlockBehaviour.Properties.of().setId(key)
+            key -> new CuringBarrelBlock(BlockBehaviour.Properties.of()
                     .strength(2.5F)
                     .sound(SoundType.WOOD)
                     .ignitedByLava()));
 
     public static final RegistryEntry<Block> ROLLING_TABLE = register("rolling_table",
-            key -> new RollingTableBlock(BlockBehaviour.Properties.of().setId(key)
+            key -> new RollingTableBlock(BlockBehaviour.Properties.of()
                     .noOcclusion()
                     .strength(2.0F)
                     .sound(SoundType.WOOD)
@@ -68,7 +68,7 @@ public final class ModBlocks {
 
     /** Sustrato abonado: tierra de cultivo que no se seca y hace crecer mas rapido. */
     public static final RegistryEntry<Block> RICH_SOIL = register("rich_soil",
-            key -> new Block(BlockBehaviour.Properties.of().setId(key)
+            key -> new Block(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.DIRT)
                     .strength(0.6F)
                     .sound(SoundType.ROOTED_DIRT)));
@@ -76,7 +76,7 @@ public final class ModBlocks {
     /** Bandeja hidroponica: con agua, la mejor tierra para el cultivo. */
     public static final RegistryEntry<Block> HYDROPONIC_TRAY = register("hydroponic_tray",
             key -> new com.elthisboy.highcraft.content.block.HydroponicTrayBlock(
-                    BlockBehaviour.Properties.of().setId(key)
+                    BlockBehaviour.Properties.of()
                             .mapColor(MapColor.METAL)
                             .noOcclusion()
                             .strength(1.5F)
@@ -86,7 +86,7 @@ public final class ModBlocks {
     /** Vaporizador de mesa: tres caladas suaves por cogollo. */
     public static final RegistryEntry<Block> VAPORIZER = register("vaporizer",
             key -> new com.elthisboy.highcraft.content.block.VaporizerBlock(
-                    BlockBehaviour.Properties.of().setId(key)
+                    BlockBehaviour.Properties.of()
                             .mapColor(MapColor.METAL)
                             .noOcclusion()
                             .strength(1.0F)

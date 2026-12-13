@@ -9,7 +9,7 @@ import com.elthisboy.highcraft.registry.ModMenus;
 import com.elthisboy.highcraft.registry.ModRegistries;
 import com.elthisboy.highcraft.registry.ModSounds;
 import com.elthisboy.highcraft.registry.ModVillagers;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -56,7 +56,7 @@ public final class HighCraft {
         LOGGER.info("{} preparado: {} entradas de registro declaradas.", MOD_NAME, ModRegistries.size());
     }
 
-    public static Identifier id(String path) {
-        return Identifier.fromNamespaceAndPath(MOD_ID, path);
+    public static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
     }
 }

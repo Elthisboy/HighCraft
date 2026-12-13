@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": "minecraft:bamboo",
-    "G": "minecraft:glass"
+    "B": {
+      "item": "minecraft:bamboo"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    }
   },
   "pattern": [
     " G ",

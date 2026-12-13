@@ -1,15 +1,13 @@
 package com.elthisboy.highcraft.content.item;
 
-import net.minecraft.world.item.component.TooltipDisplay;
-import java.util.function.Consumer;
 import com.elthisboy.highcraft.content.CannabisTier;
 import com.elthisboy.highcraft.content.effect.CannabisEffects;
 import com.elthisboy.highcraft.config.HighCraftConfig;
 import com.elthisboy.highcraft.util.ServerScheduler;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -17,9 +15,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.ItemUseAnimation;
+import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
 
+import java.util.List;
 
 /**
  * Comestible de cannabis (brownie).
@@ -50,24 +49,23 @@ public class CannabisEdibleItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
-                                Consumer<Component> tooltip, TooltipFlag flag) {
-        CannabisTooltips.quality(tooltip, this.tier);
-        CannabisTooltips.duration(tooltip, this.tier.edibleDuration());
-        tooltip.accept(Component.translatable("highcraft.tooltip.onset",
+    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        CannabisTooltips.quality(tooltip::add, this.tier);
+        CannabisTooltips.duration(tooltip::add, this.tier.edibleDuration());
+        tooltip.add(Component.translatable("highcraft.tooltip.onset",
                         CannabisTooltips.seconds(HighCraftConfig.get().edibleOnsetTicks))
                 .withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
     }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         player.startUsingItem(hand);
-        return InteractionResult.CONSUME;
+        return InteractionResultHolder.consume(player.getItemInHand(hand));
     }
 
     @Override
-    public ItemUseAnimation getUseAnimation(ItemStack stack) {
-        return ItemUseAnimation.EAT;
+    public UseAnim getUseAnimation(ItemStack stack) {
+        return UseAnim.EAT;
     }
 
     @Override
@@ -77,7 +75,7 @@ public class CannabisEdibleItem extends Item {
 
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
-        if (level.isClientSide() || !(entity instanceof Player player)) {
+        if (level.isClientSide || !(entity instanceof Player player)) {
             return stack;
         }
 
@@ -86,7 +84,7 @@ public class CannabisEdibleItem extends Item {
         int onset = HighCraftConfig.get().edibleOnsetTicks;
 
         // Mareo leve mientras "sube".
-        player.addEffect(new MobEffectInstance(MobEffects.NAUSEA, Math.max(20, onset), 0, false, false, false));
+        player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, Math.max(20, onset), 0, false, false, false));
 
         MinecraftServer server = level.getServer();
         if (server != null) {

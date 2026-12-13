@@ -6,7 +6,7 @@ import com.elthisboy.highcraft.content.CannabisTier;
 import com.elthisboy.highcraft.content.item.CannabisSeedItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -22,7 +22,7 @@ import java.util.function.Consumer;
 public final class ModCreativeTab {
 
     public static final String NAME = "main";
-    public static final Identifier ID = HighCraft.id(NAME);
+    public static final ResourceLocation ID = HighCraft.id(NAME);
     public static final String TITLE_KEY = "itemGroup." + HighCraft.MOD_ID + "." + NAME;
 
     private ModCreativeTab() {

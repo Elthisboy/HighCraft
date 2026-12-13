@@ -4,7 +4,6 @@ import com.elthisboy.highcraft.compat.CannabisProcess;
 import java.util.List;
 import java.util.Optional;
 import me.shedaniel.rei.api.common.category.CategoryIdentifier;
-import me.shedaniel.rei.api.common.display.DisplaySerializer;
 import me.shedaniel.rei.api.common.display.basic.BasicDisplay;
 import me.shedaniel.rei.api.common.util.EntryIngredients;
 
@@ -32,8 +31,4 @@ public class CannabisProcessDisplay extends BasicDisplay {
         return CannabisProcessCategory.ID;
     }
 
-    @Override
-    public DisplaySerializer<? extends CannabisProcessDisplay> getSerializer() {
-        return null;
-    }
 }

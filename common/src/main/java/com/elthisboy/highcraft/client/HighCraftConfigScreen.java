@@ -64,8 +64,8 @@ public class HighCraftConfigScreen extends Screen {
         for (int i = from; i < Math.min(from + PER_PAGE, this.fields.size()); i++) {
             Field field = this.fields.get(i);
             int y = top + (i - from) * ROW;
-            this.addRenderableWidget(new StringWidget(labelX, y + 6, label(field), this.font)
-                    .setMaxWidth(320 - FIELD_WIDTH - 8));
+            this.addRenderableWidget(new StringWidget(labelX, y + 6, 320 - FIELD_WIDTH - 8, 9, label(field), this.font)
+                    .alignLeft());
             if (field.getType() == boolean.class) {
                 this.addRenderableWidget(CycleButton.onOffBuilder(get(field) instanceof Boolean b && b)
                         .displayOnlyValue()

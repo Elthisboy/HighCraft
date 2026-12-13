@@ -5,7 +5,7 @@
   "name": "HighCraft in-game test (dev only)",
   "environment": "*",
   "entrypoints": {
-    "fabric-client-gametest": ["com.elthisboy.highcraft.test.HighCraftClientGameTest"]
+    "client": ["com.elthisboy.highcraft.test.HighCraftFabricSmokeTest"]
   },
   "depends": { "highcraft": "*" }
 }

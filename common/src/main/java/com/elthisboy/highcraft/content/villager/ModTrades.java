@@ -2,10 +2,9 @@ package com.elthisboy.highcraft.content.villager;
 
 import com.elthisboy.highcraft.content.CannabisTier;
 import com.elthisboy.highcraft.registry.ModItems;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.npc.villager.VillagerTrades;
+import net.minecraft.world.entity.npc.VillagerTrades;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.trading.ItemCost;
@@ -85,7 +84,7 @@ public final class ModTrades {
 
         @Override
         @Nullable
-        public MerchantOffer getOffer(ServerLevel level, Entity trader, RandomSource random) {
+        public MerchantOffer getOffer(Entity trader, RandomSource random) {
             return new MerchantOffer(this.cost, this.result.copy(), this.maxUses, this.xp, PRICE_MULTIPLIER);
         }
     }

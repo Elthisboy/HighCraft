@@ -17,32 +17,35 @@ fabricApi {
         addToResources = false
         modId = mod_id
     }
+}
 
-    // Prueba en el juego, solo desarrollo: ./gradlew :fabric:runClientGameTest
-    // Crea un mundo, monta la escena, comprueba, saca capturas y cierra.
-    // El jar publicado no incluye nada de esto.
-    configureTests {
-        createSourceSet = true
-        modId = "highcraft_test"
-        enableGameTests = false
-        enableClientGameTests = true
-        eula = false
+// Prueba en el juego, solo desarrollo: ./gradlew :fabric:runClientTest
+// (en 1.21.1 no hay client gametest de Fabric; ver ClientTestScript en common).
+sourceSets {
+    gametest {
+        java.srcDir(project(':common').file('src/gametest/java'))
+        compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+        runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output
     }
 }
 
-// REI y WTHIT mueven paquetes por debajo del sincronizador de red de la prueba,
-// que entonces se cuelga al azar ("interfacing with packets at a lower level").
-// La prueba ya espera ticks entre pasos, asi que no lo necesita.
-tasks.matching { it.name == 'runClientGameTest' }.configureEach {
-    jvmArgs '-Dfabric.client.gametest.disableNetworkSynchronizer=true'
-}
-
-// Comprobaciones compartidas con la prueba de NeoForge.
-sourceSets.gametest.java.srcDir(project(':common').file('src/gametest/java'))
-
 loom {
     accessWidenerPath = file("src/main/resources/highcraft.accesswidener")
+    mods {
+        highcraft {
+            sourceSet sourceSets.main
+        }
+        highcraft_test {
+            sourceSet sourceSets.gametest
+        }
+    }
     runs {
+        clientTest {
+            client()
+            name 'Client Test'
+            source sourceSets.gametest
+            runDir 'run-test'
+        }
         client {
             client()
             ideConfigGenerated true
@@ -67,19 +70,26 @@ configurations {
 
 dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
-    mappings loom.officialMojangMappings()
+    mappings loom.layered {
+        officialMojangMappings()
+        parchment("org.parchmentmc.data:parchment-${parchment_minecraft}:${parchment_version}@zip")
+    }
 
-    modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    // fabric_loader_dev_version: loader mas nuevo solo para desarrollo y pruebas (Farmer's Delight
+    // lo pide); fabric.mod.json sigue pidiendo fabric_loader_version.
+    modImplementation "net.fabricmc:fabric-loader:${findProperty('fabric_loader_dev_version') ?: fabric_loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
 
     // Jade, opcional. modCompileOnly para que Loom remapee su API.
-    modCompileOnly "maven.modrinth:jade:${jade_fabric_version}+fabric"
-    modLocalRuntime "maven.modrinth:jade:${jade_fabric_version}+fabric"
+    modCompileOnly "maven.modrinth:jade:${jade_version}+fabric"
+    modLocalRuntime "maven.modrinth:jade:${jade_version}+fabric"
 
     // JEI y EMI, opcionales.
-    modCompileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
-    modCompileOnly "mezz.jei:jei-${minecraft_version}-fabric-api:${jei_version}"
+    modCompileOnly "mezz.jei:jei-1.21.1-common-api:${jei_version}"
+    modCompileOnly "mezz.jei:jei-1.21.1-fabric-api:${jei_version}"
+    modCompileOnly "maven.modrinth:emi:${emi_version}+fabric"
     // En Fabric se prueba con EMI; en NeoForge, con JEI. Los dos a la vez se pisan.
+    modLocalRuntime "maven.modrinth:emi:${emi_version}+fabric"
 
     // REI, WTHIT, CC: Tweaked y Mod Menu, opcionales; se cargan en las pruebas.
     modCompileOnly "me.shedaniel:RoughlyEnoughItems-api-fabric:${rei_version}"
@@ -100,6 +110,17 @@ dependencies {
     compileOnly project(':common')
     commonJava project(path: ':common', configuration: 'commonJava')
     commonResources project(path: ':common', configuration: 'commonResources')
+}
+
+// La primera vez Minecraft muestra la bienvenida de accesibilidad en vez del menu principal.
+tasks.matching { it.name == 'runClientTest' }.configureEach {
+    doFirst {
+        def options = file('run-test/options.txt')
+        options.parentFile.mkdirs()
+        def fixed = [onboardAccessibility: 'false', joinedFirstServer: 'true', tutorialStep: 'none']
+        def lines = options.exists() ? options.readLines().findAll { l -> !fixed.keySet().any { l.startsWith(it + ':') } } : []
+        options.text = (lines + fixed.collect { k, v -> "${k}:${v}" }).join('\n') + '\n'
+    }
 }
 
 tasks.named('compileJava', JavaCompile) {
@@ -139,5 +160,5 @@ tasks.register('publishCurseForge', TaskPublishCurseForge) {
     file.changelog = rootProject.file('CHANGELOG.md').text
     file.addRequirement('fabric-api')
     // Opcionales: el mod funciona sin ellos.
-    file.addOptional('jade', 'jei', 'roughly-enough-items', 'wthit', 'cc-tweaked', 'modmenu', 'farmers-delight-refabricated')
+    file.addOptional('jade', 'jei', 'emi', 'roughly-enough-items', 'wthit', 'cc-tweaked', 'modmenu', 'farmers-delight-refabricated')
 }

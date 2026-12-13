@@ -202,10 +202,10 @@ public final class BlockInfo {
             return;
         }
 
-        CannabisTier tier = tierOf(data.getStringOr(KEY_TIER, ""));
-        int count = data.getIntOr(KEY_COUNT, 0);
-        long ticks = data.getLongOr(KEY_TICKS, 0L);
-        int percent = Math.round(data.getFloatOr(KEY_PROGRESS, 0.0F) * 100.0F);
+        CannabisTier tier = tierOf(data.getString(KEY_TIER));
+        int count = data.getInt(KEY_COUNT);
+        long ticks = data.getLong(KEY_TICKS);
+        int percent = Math.round(data.getFloat(KEY_PROGRESS) * 100.0F);
 
         out.accept(Component.translatable("highcraft.jade.barrel.contents", count, tier.displayName()));
 
@@ -226,8 +226,8 @@ public final class BlockInfo {
             return;
         }
 
-        int paper = data.getIntOr(KEY_PAPER, 0);
-        int dried = data.getIntOr(KEY_DRIED, 0);
+        int paper = data.getInt(KEY_PAPER);
+        int dried = data.getInt(KEY_DRIED);
 
         if (paper == 0 && dried == 0) {
             out.accept(Component.translatable("highcraft.jade.table.empty").withStyle(ChatFormatting.GRAY));
@@ -242,7 +242,7 @@ public final class BlockInfo {
         }
 
         // Lo que saldria si liaras ahora mismo.
-        CannabisTier result = tierOf(data.getStringOr(KEY_RESULT, ""));
+        CannabisTier result = tierOf(data.getString(KEY_RESULT));
         int joints = dried * HighCraftConfig.get().jointsPerDried;
 
         if (paper < dried) {

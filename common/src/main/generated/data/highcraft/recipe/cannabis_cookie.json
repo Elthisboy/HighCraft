@@ -2,9 +2,15 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "minecraft:wheat",
-    "minecraft:wheat",
-    "highcraft:cannabis_butter"
+    {
+      "item": "minecraft:wheat"
+    },
+    {
+      "item": "minecraft:wheat"
+    },
+    {
+      "item": "highcraft:cannabis_butter"
+    }
   ],
   "result": {
     "count": 4,

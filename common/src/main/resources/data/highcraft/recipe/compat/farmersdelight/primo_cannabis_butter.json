@@ -17,8 +17,12 @@
   "cookingtime": 200,
   "experience": 0.35,
   "ingredients": [
-    "highcraft:primo_dried_marijuana",
-    "#c:drinks/milk"
+    {
+      "item": "highcraft:primo_dried_marijuana"
+    },
+    {
+      "tag": "c:drinks/milk"
+    }
   ],
   "recipe_book_tab": "misc",
   "result": {

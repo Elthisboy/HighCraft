@@ -9,7 +9,7 @@ import mcjty.theoneprobe.api.IProbeInfoProvider;
 import mcjty.theoneprobe.api.ITheOneProbe;
 import mcjty.theoneprobe.api.ProbeMode;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -26,7 +26,7 @@ public final class TheOneProbeCompat implements Function<ITheOneProbe, Void> {
         com.elthisboy.highcraft.compat.Integrations.mark("top");
         probe.registerProvider(new IProbeInfoProvider() {
             @Override
-            public Identifier getID() {
+            public ResourceLocation getID() {
                 return HighCraft.id("probe");
             }
 

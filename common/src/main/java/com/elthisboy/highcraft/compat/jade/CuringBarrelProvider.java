@@ -7,7 +7,7 @@ import com.elthisboy.highcraft.content.blockentity.CuringBarrelBlockEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IBlockComponentProvider;
@@ -27,7 +27,7 @@ public enum CuringBarrelProvider implements IBlockComponentProvider {
 
     INSTANCE;
 
-    private static final Identifier UID = HighCraft.id("curing_barrel");
+    private static final ResourceLocation UID = HighCraft.id("curing_barrel");
 
     private static final String KEY_TIER = "tier";
     private static final String KEY_COUNT = "count";
@@ -41,7 +41,7 @@ public enum CuringBarrelProvider implements IBlockComponentProvider {
     private static final long REAL_SECONDS_PER_DAY = 1200L;
 
     @Override
-    public Identifier getUid() {
+    public ResourceLocation getUid() {
         return UID;
     }
 
@@ -67,7 +67,7 @@ public enum CuringBarrelProvider implements IBlockComponentProvider {
         INSTANCE;
 
         @Override
-        public Identifier getUid() {
+        public ResourceLocation getUid() {
             return UID;
         }
         @Override

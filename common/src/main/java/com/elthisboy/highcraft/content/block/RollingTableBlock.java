@@ -5,6 +5,7 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
@@ -82,7 +83,7 @@ public class RollingTableBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected boolean propagatesSkylightDown(BlockState state) {
+    protected boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
         return true;
     }
 
@@ -92,18 +93,18 @@ public class RollingTableBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hit) {
         if (!(level.getBlockEntity(pos) instanceof RollingTableBlockEntity table)) {
-            return InteractionResult.TRY_WITH_EMPTY_HAND;
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!table.canAccept(stack)) {
-            return InteractionResult.TRY_WITH_EMPTY_HAND;
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
-        if (!level.isClientSide()) {
+        if (!level.isClientSide) {
             table.insert(stack, player);
         }
-        return InteractionResult.SUCCESS;
+        return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 
     @Override
@@ -112,7 +113,7 @@ public class RollingTableBlock extends BaseEntityBlock {
         if (!(level.getBlockEntity(pos) instanceof RollingTableBlockEntity table)) {
             return InteractionResult.PASS;
         }
-        if (!level.isClientSide()) {
+        if (!level.isClientSide) {
             // Agachado se recupera lo cargado; de pie, se lia.
             if (player.isSecondaryUseActive()) {
                 table.retrieve(player);
@@ -120,7 +121,14 @@ public class RollingTableBlock extends BaseEntityBlock {
                 table.roll(player);
             }
         }
-        return InteractionResult.SUCCESS;
+        return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof RollingTableBlockEntity table) {
+            table.dropContents(level, pos);
+        }
+        super.onRemove(state, level, pos, newState, moved);
+    }
 }

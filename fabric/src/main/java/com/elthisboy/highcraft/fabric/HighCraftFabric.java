@@ -62,9 +62,9 @@ public final class HighCraftFabric implements ModInitializer {
     @SuppressWarnings("unchecked")
     private static void flushRegistries() {
         for (ResourceKey<? extends Registry<?>> registryKey : ModRegistries.registries()) {
-            Registry<Object> registry = (Registry<Object>) BuiltInRegistries.REGISTRY.getValue(registryKey.identifier());
+            Registry<Object> registry = (Registry<Object>) BuiltInRegistries.REGISTRY.get(registryKey.location());
             if (registry == null) {
-                HighCraft.LOGGER.error("No existe el registro {}, se omiten sus entradas.", registryKey.identifier());
+                HighCraft.LOGGER.error("No existe el registro {}, se omiten sus entradas.", registryKey.location());
                 continue;
             }
             for (RegistryEntry<?> entry : ModRegistries.entriesFor(registryKey)) {
@@ -82,7 +82,7 @@ public final class HighCraftFabric implements ModInitializer {
      */
     private static void registerPointOfInterest() {
         PointOfInterestHelper.register(
-                ModVillagers.TRADER_POI.identifier(),
+                ModVillagers.TRADER_POI.location(),
                 ModVillagers.POI_TICKET_COUNT,
                 ModVillagers.POI_SEARCH_DISTANCE,
                 ModBlocks.DRYING_RACK.get());
@@ -90,7 +90,7 @@ public final class HighCraftFabric implements ModInitializer {
 
     private static void registerTrades() {
         ModTrades.byLevel().forEach((level, listings) ->
-                TradeOfferHelper.registerVillagerOffers(ModVillagers.CANNABIS_TRADER.key(), level,
+                TradeOfferHelper.registerVillagerOffers(ModVillagers.CANNABIS_TRADER.get(), level,
                         factories -> factories.addAll(listings)));
     }
 

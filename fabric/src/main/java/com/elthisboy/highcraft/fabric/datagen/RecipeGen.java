@@ -8,7 +8,11 @@ import net.fabricmc.fabric.api.datagen.v1.provider.FabricRecipeProvider;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.data.recipes.RecipeProvider;
+import net.minecraft.data.recipes.ShapedRecipeBuilder;
+import net.minecraft.data.recipes.ShapelessRecipeBuilder;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.ItemLike;
 import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
@@ -26,8 +30,8 @@ public class RecipeGen extends FabricRecipeProvider {
     }
 
     @Override
-    protected RecipeProvider createRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
-        return new Recipes(registries, output);
+    public void buildRecipes(RecipeOutput output) {
+        new Recipes(output).buildRecipes();
     }
 
     @Override
@@ -35,14 +39,36 @@ public class RecipeGen extends FabricRecipeProvider {
         return "HighCraft recipes";
     }
 
-    private static final class Recipes extends RecipeProvider {
+    /** Misma forma que el proveedor de 1.21.11, para compartir el cuerpo de las recetas. */
+    private static final class Recipes {
 
-        private Recipes(HolderLookup.Provider registries, RecipeOutput output) {
-            super(registries, output);
+        private final RecipeOutput output;
+
+        private Recipes(RecipeOutput output) {
+            this.output = output;
         }
 
-        @Override
-        public void buildRecipes() {
+        private static ShapedRecipeBuilder shaped(RecipeCategory category, ItemLike result) {
+            return ShapedRecipeBuilder.shaped(category, result);
+        }
+
+        private static ShapedRecipeBuilder shaped(RecipeCategory category, ItemLike result, int count) {
+            return ShapedRecipeBuilder.shaped(category, result, count);
+        }
+
+        private static ShapelessRecipeBuilder shapeless(RecipeCategory category, ItemLike result) {
+            return ShapelessRecipeBuilder.shapeless(category, result);
+        }
+
+        private static ShapelessRecipeBuilder shapeless(RecipeCategory category, ItemLike result, int count) {
+            return ShapelessRecipeBuilder.shapeless(category, result, count);
+        }
+
+        private static Ingredient tag(TagKey<Item> tag) {
+            return Ingredient.of(tag);
+        }
+
+        void buildRecipes() {
             generalRecipes();
 
             for (CannabisTier tier : CannabisTier.values()) {

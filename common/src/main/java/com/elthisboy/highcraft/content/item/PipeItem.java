@@ -1,16 +1,14 @@
 package com.elthisboy.highcraft.content.item;
 
-import net.minecraft.world.item.component.TooltipDisplay;
-import java.util.function.Consumer;
 import com.elthisboy.highcraft.content.CannabisTier;
 import com.elthisboy.highcraft.registry.ModComponents;
 import com.elthisboy.highcraft.registry.ModItems;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -19,6 +17,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 
 /**
  * Pipa de madera reutilizable.
@@ -67,7 +66,7 @@ public class PipeItem extends SmokeableItem {
     }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
 
         if (loadedTier(stack) != null) {
@@ -75,8 +74,8 @@ public class PipeItem extends SmokeableItem {
             return super.use(level, player, hand);
         }
 
-        if (level.isClientSide()) {
-            return InteractionResult.SUCCESS;
+        if (level.isClientSide) {
+            return InteractionResultHolder.success(stack);
         }
 
         CannabisTier tier = takeFromInventory(player);
@@ -85,7 +84,7 @@ public class PipeItem extends SmokeableItem {
                     .withStyle(ChatFormatting.GRAY), true);
             level.playSound(null, player.blockPosition(), SoundEvents.FIRE_EXTINGUISH,
                     SoundSource.PLAYERS, 0.3F, 1.4F);
-            return InteractionResult.FAIL;
+            return InteractionResultHolder.fail(stack);
         }
 
         setLoaded(stack, tier);
@@ -93,7 +92,7 @@ public class PipeItem extends SmokeableItem {
                 SoundSource.PLAYERS, 0.6F, 1.1F);
         player.displayClientMessage(Component.translatable("item.highcraft.wood_pipe.loaded",
                 tier.displayName()), true);
-        return InteractionResult.CONSUME;
+        return InteractionResultHolder.consume(stack);
     }
 
     /** Coge una unidad de marihuana seca del inventario, la mejor que lleves. */
@@ -131,20 +130,19 @@ public class PipeItem extends SmokeableItem {
 
     @Override
     protected void afterSmoke(Player player, ItemStack stack) {
-        stack.hurtAndBreak(1, player, player.getUsedItemHand());
+        stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(player.getUsedItemHand()));
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
-                                Consumer<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         CannabisTier tier = loadedTier(stack);
         if (tier == null) {
-            CannabisTooltips.hint(tooltip, "item.highcraft.wood_pipe.empty");
+            CannabisTooltips.hint(tooltip::add, "item.highcraft.wood_pipe.empty");
         } else {
-            tooltip.accept(Component.translatable("item.highcraft.wood_pipe.loaded", tier.displayName())
+            tooltip.add(Component.translatable("item.highcraft.wood_pipe.loaded", tier.displayName())
                     .withStyle(ChatFormatting.GRAY));
-            CannabisTooltips.duration(tooltip, tier.smokeDuration());
+            CannabisTooltips.duration(tooltip::add, tier.smokeDuration());
         }
-        CannabisTooltips.hint(tooltip, "highcraft.tooltip.pipe");
+        CannabisTooltips.hint(tooltip::add, "highcraft.tooltip.pipe");
     }
 }

@@ -1,5 +1,6 @@
 package com.elthisboy.highcraft.content.block;
 
+import net.minecraft.world.ItemInteractionResult;
 import com.elthisboy.highcraft.content.CannabisTier;
 import com.elthisboy.highcraft.content.effect.CannabisEffects;
 import com.elthisboy.highcraft.registry.ModItems;
@@ -66,11 +67,11 @@ public class VaporizerBlock extends Block {
 
     /** Cargar: un cogollo seco de cualquier calidad, si esta vacio. */
     @Override
-    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                           Player player, InteractionHand hand, BlockHitResult hit) {
         CannabisTier tier = ModItems.tierOfDried(stack);
         if (tier == null || state.getValue(CHARGE) != 0) {
-            return InteractionResult.TRY_WITH_EMPTY_HAND;
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!level.isClientSide()) {
             level.setBlockAndUpdate(pos, load(state, tier));
@@ -79,7 +80,7 @@ public class VaporizerBlock extends Block {
             }
             level.playSound(null, pos, SoundEvents.GRASS_PLACE, SoundSource.BLOCKS, 0.5F, 1.1F);
         }
-        return InteractionResult.SUCCESS;
+        return ItemInteractionResult.SUCCESS;
     }
 
     /** Dar una calada con la mano vacia. */

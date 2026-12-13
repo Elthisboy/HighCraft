@@ -13,6 +13,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -97,48 +98,48 @@ public class BongBlock extends Block {
     }
 
     @Override
-    protected boolean propagatesSkylightDown(BlockState state) {
+    protected boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
         return true;
     }
 
     @Override
-    protected int getLightBlock(BlockState state) {
+    protected int getLightBlock(BlockState state, BlockGetter level, BlockPos pos) {
         return 0;
     }
 
     // ── Llenar de agua / cargar con material ─────────────────────────────────
 
     @Override
-    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hit) {
         boolean filled = state.getValue(FILLED);
 
         if (!filled && stack.is(Items.WATER_BUCKET)) {
-            if (!level.isClientSide()) {
+            if (!level.isClientSide) {
                 level.setBlockAndUpdate(pos, state.setValue(FILLED, true));
                 if (!player.getAbilities().instabuild) {
                     player.setItemInHand(hand, new ItemStack(Items.BUCKET));
                 }
                 level.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
             }
-            return InteractionResult.SUCCESS;
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
 
         if (filled && state.getValue(CHARGE) == 0) {
             CannabisTier tier = ModItems.tierOfDried(stack);
             if (tier != null) {
-                if (!level.isClientSide()) {
+                if (!level.isClientSide) {
                     level.setBlockAndUpdate(pos, state.setValue(CHARGE, tier.ordinal() + 1));
                     if (!player.getAbilities().instabuild) {
                         stack.shrink(1);
                     }
                     level.playSound(null, pos, SoundEvents.GRASS_PLACE, SoundSource.BLOCKS, 0.6F, 0.9F);
                 }
-                return InteractionResult.SUCCESS;
+                return ItemInteractionResult.sidedSuccess(level.isClientSide);
             }
         }
 
-        return InteractionResult.TRY_WITH_EMPTY_HAND;
+        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
     // ── Fumar ────────────────────────────────────────────────────────────────
@@ -154,7 +155,7 @@ public class BongBlock extends Block {
             activate(serverLevel, pos, tierOf(state));
             level.setBlockAndUpdate(pos, state.setValue(CHARGE, 0));
         }
-        return InteractionResult.SUCCESS;
+        return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
     private void activate(ServerLevel level, BlockPos pos, CannabisTier tier) {

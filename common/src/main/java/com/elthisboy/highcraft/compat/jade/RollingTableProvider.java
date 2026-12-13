@@ -8,7 +8,7 @@ import com.elthisboy.highcraft.content.blockentity.RollingTableBlockEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IBlockComponentProvider;
@@ -24,14 +24,14 @@ public enum RollingTableProvider implements IBlockComponentProvider {
 
     INSTANCE;
 
-    private static final Identifier UID = HighCraft.id("rolling_table");
+    private static final ResourceLocation UID = HighCraft.id("rolling_table");
 
     private static final String KEY_PAPER = "paper";
     private static final String KEY_DRIED = "dried";
     private static final String KEY_RESULT = "result";
 
     @Override
-    public Identifier getUid() {
+    public ResourceLocation getUid() {
         return UID;
     }
 
@@ -51,7 +51,7 @@ public enum RollingTableProvider implements IBlockComponentProvider {
         INSTANCE;
 
         @Override
-        public Identifier getUid() {
+        public ResourceLocation getUid() {
             return UID;
         }
         @Override

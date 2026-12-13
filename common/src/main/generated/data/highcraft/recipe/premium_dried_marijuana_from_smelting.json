@@ -3,7 +3,9 @@
   "category": "misc",
   "cookingtime": 200,
   "experience": 0.5,
-  "ingredient": "highcraft:premium_marijuana_leaves",
+  "ingredient": {
+    "item": "highcraft:premium_marijuana_leaves"
+  },
   "result": {
     "id": "highcraft:premium_dried_marijuana"
   }

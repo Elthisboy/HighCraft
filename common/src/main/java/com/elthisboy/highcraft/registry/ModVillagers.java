@@ -6,8 +6,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.npc.villager.VillagerProfession;
+import net.minecraft.world.entity.npc.VillagerProfession;
 
 /**
  * El aldeano traficante y su puesto de trabajo.
@@ -35,8 +34,9 @@ public final class ModVillagers {
     public static final RegistryEntry<VillagerProfession> CANNABIS_TRADER =
             ModRegistries.register(Registries.VILLAGER_PROFESSION, TRADER_NAME,
                     () -> new VillagerProfession(
-                            // Misma clave de traduccion que en 1.21.1 (los idiomas ya la tienen).
-                            Component.translatable("entity.minecraft.villager." + TRADER_NAME),
+                            // Sin namespace: de este nombre salen la clave de
+                            // traduccion y la ruta de la textura del aldeano.
+                            TRADER_NAME,
                             holder -> holder.is(TRADER_POI),
                             holder -> holder.is(TRADER_POI),
                             ImmutableSet.of(),
