@@ -167,8 +167,8 @@ public class DryingRackBlockEntity extends BlockEntity implements WorldlyContain
         }
 
         if (finished) {
-            level.playSound(null, worldPosition, net.minecraft.sounds.SoundEvents.GRASS_BREAK,
-                    net.minecraft.sounds.SoundSource.BLOCKS, 0.5F, 1.3F);
+            level.playSound(null, worldPosition, com.elthisboy.highcraft.registry.ModSounds.RACK_DONE.get(),
+                    net.minecraft.sounds.SoundSource.BLOCKS, 0.6F, 1.0F);
         }
         setChanged();
     }

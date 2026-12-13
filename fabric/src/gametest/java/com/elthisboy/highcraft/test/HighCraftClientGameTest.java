@@ -64,6 +64,10 @@ public class HighCraftClientGameTest implements FabricClientGameTest {
                     mc.screen instanceof com.elthisboy.highcraft.client.DryingRackScreen, String.valueOf(mc.screen)));
             ctx.takeScreenshot("highcraft_drying_rack");
             ctx.runOnClient(mc -> mc.player.closeContainer());
+            ctx.runOnClient(mc -> {
+                List<String> missing = HighCraftChecks.missingSounds(mc);
+                check("every mod sound resolves on the client", missing.isEmpty(), missing.toString());
+            });
         }
         writeResults();
         if (failures > 0) {

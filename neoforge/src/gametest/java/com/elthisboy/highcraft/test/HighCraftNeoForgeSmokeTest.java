@@ -85,6 +85,8 @@ public final class HighCraftNeoForgeSmokeTest {
                 check("drying rack screen opens on the client",
                         mc.screen instanceof com.elthisboy.highcraft.client.DryingRackScreen, String.valueOf(mc.screen));
                 mc.player.closeContainer();
+                List<String> missing = HighCraftChecks.missingSounds(mc);
+                check("every mod sound resolves on the client", missing.isEmpty(), missing.toString());
             }
             case 350 -> finish(mc);
             default -> { }

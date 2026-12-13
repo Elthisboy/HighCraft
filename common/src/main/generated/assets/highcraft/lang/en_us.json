@@ -131,6 +131,13 @@
   "item.highcraft.wood_pipe.requires": "You need dried marijuana to load it",
   "itemGroup.highcraft.main": "HighCraft: Mental Journey",
   "subtitles.highcraft.bong_bubble": "Bong bubbling",
+  "subtitles.highcraft.comedown": "The high fades",
+  "subtitles.highcraft.high_onset": "The high kicks in",
+  "subtitles.highcraft.lamp_switch": "Grow lamp switches",
+  "subtitles.highcraft.lighter": "Lighter flicks",
+  "subtitles.highcraft.pollinate": "Pollen drifts",
+  "subtitles.highcraft.rack_done": "Leaves crackle dry",
+  "subtitles.highcraft.rack_hang": "Leaves hung to dry",
   "subtitles.highcraft.rolling": "Rolling a joint",
   "subtitles.highcraft.smoke_exhale": "Blowing out smoke",
   "subtitles.highcraft.smoke_inhale": "Taking a drag"

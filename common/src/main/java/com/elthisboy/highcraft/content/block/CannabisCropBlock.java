@@ -31,6 +31,8 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import com.elthisboy.highcraft.content.genetics.Genetics;
 import com.elthisboy.highcraft.content.genetics.PlantSex;
 import com.elthisboy.highcraft.content.item.CannabisSeedItem;
+import com.elthisboy.highcraft.registry.ModSounds;
+import net.minecraft.sounds.SoundSource;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -482,6 +484,10 @@ public class CannabisCropBlock extends CropBlock {
                         6, 0.3D, 0.3D, 0.3D, 0.0D);
                 pollinated++;
             }
+        }
+        if (pollinated > 0) {
+            level.playSound(null, pos, ModSounds.POLLINATE.get(), SoundSource.BLOCKS, 0.7F,
+                    0.9F + level.getRandom().nextFloat() * 0.2F);
         }
         return pollinated;
     }

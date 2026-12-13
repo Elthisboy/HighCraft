@@ -22,5 +22,61 @@
     "sounds": [
       "highcraft:rolling"
     ]
+  },
+  "pollinate": {
+    "subtitle": "subtitles.highcraft.pollinate",
+    "sounds": [
+      "highcraft:pollinate_1",
+      "highcraft:pollinate_2",
+      "highcraft:pollinate_3"
+    ]
+  },
+  "lamp_switch": {
+    "subtitle": "subtitles.highcraft.lamp_switch",
+    "sounds": [
+      "highcraft:lamp_switch_1",
+      "highcraft:lamp_switch_2",
+      "highcraft:lamp_switch_3"
+    ]
+  },
+  "rack_hang": {
+    "subtitle": "subtitles.highcraft.rack_hang",
+    "sounds": [
+      "highcraft:rack_hang_1",
+      "highcraft:rack_hang_2",
+      "highcraft:rack_hang_3"
+    ]
+  },
+  "rack_done": {
+    "subtitle": "subtitles.highcraft.rack_done",
+    "sounds": [
+      "highcraft:rack_done_1",
+      "highcraft:rack_done_2",
+      "highcraft:rack_done_3"
+    ]
+  },
+  "lighter": {
+    "subtitle": "subtitles.highcraft.lighter",
+    "sounds": [
+      "highcraft:lighter_1",
+      "highcraft:lighter_2",
+      "highcraft:lighter_3"
+    ]
+  },
+  "high_onset": {
+    "subtitle": "subtitles.highcraft.high_onset",
+    "sounds": [
+      "highcraft:high_onset_1",
+      "highcraft:high_onset_2",
+      "highcraft:high_onset_3"
+    ]
+  },
+  "comedown": {
+    "subtitle": "subtitles.highcraft.comedown",
+    "sounds": [
+      "highcraft:comedown_1",
+      "highcraft:comedown_2",
+      "highcraft:comedown_3"
+    ]
   }
 }

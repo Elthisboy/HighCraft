@@ -141,7 +141,8 @@ public class DryingRackBlock extends Block implements EntityBlock {
             if (!player.getAbilities().instabuild) {
                 stack.shrink(moved);
             }
-            level.playSound(null, pos, SoundEvents.GRASS_PLACE, SoundSource.BLOCKS, 0.6F, 1.2F);
+            level.playSound(null, pos, com.elthisboy.highcraft.registry.ModSounds.RACK_HANG.get(),
+                    SoundSource.BLOCKS, 0.7F, 0.95F + level.getRandom().nextFloat() * 0.1F);
         }
         return InteractionResult.SUCCESS;
     }

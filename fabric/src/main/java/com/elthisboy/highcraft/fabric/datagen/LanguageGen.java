@@ -78,6 +78,13 @@ public class LanguageGen extends FabricLanguageProvider {
 
         // ── Subtitulos de los sonidos propios ────────────────────────────────
         builder.add("subtitles.highcraft.smoke_inhale", "Taking a drag");
+        builder.add("subtitles.highcraft.pollinate", "Pollen drifts");
+        builder.add("subtitles.highcraft.lamp_switch", "Grow lamp switches");
+        builder.add("subtitles.highcraft.rack_hang", "Leaves hung to dry");
+        builder.add("subtitles.highcraft.rack_done", "Leaves crackle dry");
+        builder.add("subtitles.highcraft.lighter", "Lighter flicks");
+        builder.add("subtitles.highcraft.high_onset", "The high kicks in");
+        builder.add("subtitles.highcraft.comedown", "The high fades");
         builder.add("subtitles.highcraft.smoke_exhale", "Blowing out smoke");
         builder.add("subtitles.highcraft.bong_bubble", "Bong bubbling");
         builder.add("subtitles.highcraft.rolling", "Rolling a joint");

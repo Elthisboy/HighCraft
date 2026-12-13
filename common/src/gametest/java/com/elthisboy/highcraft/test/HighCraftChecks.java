@@ -326,6 +326,17 @@ public final class HighCraftChecks {
         r.check("old drying racks keep their leaves", kept, migrated == null ? "none" : migrated.getItem(0).toString());
     }
 
+    /** Sonidos del mod que el cliente no encuentra en sounds.json (vacio = todos bien). */
+    public static List<String> missingSounds(net.minecraft.client.Minecraft mc) {
+        List<String> missing = new java.util.ArrayList<>();
+        for (var entry : com.elthisboy.highcraft.registry.ModRegistries.entriesFor(Registries.SOUND_EVENT)) {
+            if (mc.getSoundManager().getSoundEvent(entry.id()) == null) {
+                missing.add(entry.id().toString());
+            }
+        }
+        return missing;
+    }
+
     /** Abre el secadero de las pruebas con algo dentro, para la captura. */
     public static void openDryingRack(MinecraftServer server) {
         ServerLevel level = server.overworld();

@@ -1,5 +1,7 @@
 package com.elthisboy.highcraft.content.effect;
 
+import com.elthisboy.highcraft.registry.ModSounds;
+import net.minecraft.sounds.SoundSource;
 import com.elthisboy.highcraft.config.HighCraftConfig;
 import com.elthisboy.highcraft.content.CannabisTier;
 import com.elthisboy.highcraft.data.ToleranceManager;
@@ -58,6 +60,10 @@ public final class CannabisEffects {
         int tolerance = ToleranceManager.get(player);
         int duration = highDuration(baseDuration, tolerance, filtered, config);
 
+        // Solo suena al empezar, no al alargar un colocon que ya estaba.
+        if (!player.hasEffect(ModEffects.HIGH.holder())) {
+            level.playSound(null, player.blockPosition(), ModSounds.HIGH_ONSET.get(), SoundSource.PLAYERS, 0.5F, 1.0F);
+        }
         player.addEffect(new MobEffectInstance(
                 ModEffects.HIGH.holder(), duration, tier.amplifier(), false, true, true));
 
@@ -168,6 +174,8 @@ public final class CannabisEffects {
             add(player, MobEffects.HUNGER, length, 0);
             add(player, MobEffects.SLOWNESS, length, 0);
             add(player, MobEffects.WEAKNESS, length, 0);
+            player.level().playSound(null, player.blockPosition(), ModSounds.COMEDOWN.get(),
+                    SoundSource.PLAYERS, 0.5F, 1.0F);
             player.displayClientMessage(
                     Component.translatable("highcraft.message.comedown").withStyle(ChatFormatting.GRAY), true);
         });

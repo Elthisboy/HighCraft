@@ -70,6 +70,8 @@ public class GrowLampBlock extends BaseEntityBlock {
         boolean powered = level.hasNeighborSignal(pos);
         if (powered != state.getValue(BLOOM)) {
             level.setBlock(pos, state.setValue(BLOOM, powered), Block.UPDATE_CLIENTS);
+            level.playSound(null, pos, com.elthisboy.highcraft.registry.ModSounds.LAMP_SWITCH.get(),
+                    net.minecraft.sounds.SoundSource.BLOCKS, 0.6F, powered ? 0.9F : 1.1F);
         }
     }
 

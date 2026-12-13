@@ -132,5 +132,12 @@
   "highcraft.jade.lamp.growth": "Ciclo de crecimiento: las plantas no florecen",
   "highcraft.jade.lamp.bloom": "Ciclo de floracion: las plantas florecen",
   "highcraft.jade.lamp.hint": "Con senal de redstone pasa a floracion",
-  "container.highcraft.drying_rack": "Secadero"
+  "container.highcraft.drying_rack": "Secadero",
+  "subtitles.highcraft.pollinate": "Vuela el polen",
+  "subtitles.highcraft.lamp_switch": "La lampara cambia de ciclo",
+  "subtitles.highcraft.rack_hang": "Hojas colgadas",
+  "subtitles.highcraft.rack_done": "Crujen las hojas secas",
+  "subtitles.highcraft.lighter": "Chasquido de mechero",
+  "subtitles.highcraft.high_onset": "Empieza el colocon",
+  "subtitles.highcraft.comedown": "Se pasa el colocon"
 }

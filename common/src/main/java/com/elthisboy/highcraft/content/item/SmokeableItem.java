@@ -80,6 +80,8 @@ public class SmokeableItem extends Item {
         // La calada suena una sola vez al empezar. Antes habia un crepitar cada
         // segundo; con una grabacion real de 3 s eso se solaparia consigo mismo.
         if (!level.isClientSide()) {
+            level.playSound(null, player.blockPosition(), ModSounds.LIGHTER.get(),
+                    SoundSource.PLAYERS, 0.5F, 0.95F + level.random.nextFloat() * 0.1F);
             level.playSound(null, player.blockPosition(), ModSounds.SMOKE_INHALE.get(),
                     SoundSource.PLAYERS, 0.7F, 0.95F + level.random.nextFloat() * 0.1F);
         }
